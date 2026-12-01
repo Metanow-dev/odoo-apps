@@ -11,8 +11,8 @@ assert company.metanow_fiscal_webhook_status and "public https" in company.metan
     company.metanow_fiscal_webhook_status
 assert not company.metanow_fiscal_webhook_secret, "an Odoo efis cannot reach got a webhook secret"
 
-base = parameters.get_str("web.base.url")
-parameters.set_str("web.base.url", "https://odoo-ci.example.com")
+base = parameters.get_param("web.base.url")
+parameters.set_param("web.base.url", "https://odoo-ci.example.com")
 try:
     assert company._metanow_fiscal_register_webhook(), company.metanow_fiscal_webhook_status
     first = company.metanow_fiscal_webhook_id
@@ -28,7 +28,7 @@ try:
     # Leave nothing for efis to post to.
     client.disable_webhook(second)
 finally:
-    parameters.set_str("web.base.url", base)
+    parameters.set_param("web.base.url", base)
 env.cr.commit()  # noqa: F821
 
 # The test certificate provision.py uploaded is valid for 30 days, which efis calls expiring.

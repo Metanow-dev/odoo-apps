@@ -233,7 +233,7 @@ class ResCompany(models.Model):
 
     def _metanow_fiscal_webhook_address(self):
         self.ensure_one()
-        base = self.env["ir.config_parameter"].sudo().get_str("web.base.url")
+        base = self.env["ir.config_parameter"].sudo().get_param("web.base.url")
         return efis_webhooks.address(base, self.id), base
 
     def _metanow_fiscal_register_webhook(self):

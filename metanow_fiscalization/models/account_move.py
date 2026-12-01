@@ -257,8 +257,9 @@ class AccountMove(models.Model):
 
     def _metanow_fiscal_key(self, attempt):
         self.ensure_one()
-        # Odoo 20 reads parameters by type; get_param is gone (pipeline #5322, job 40950).
-        database = self.env["ir.config_parameter"].sudo().get_str("database.uuid") or "db"
+        # Odoo 19 reads parameters with get_param; the typed readers are Odoo 20's (the 20.0
+        # branch uses get_str here).
+        database = self.env["ir.config_parameter"].sudo().get_param("database.uuid") or "db"
         return f"odoo-{database}-{self.id}-{attempt}"
 
     def _metanow_fiscal_trigger(self, xml_id):
@@ -779,7 +780,7 @@ class AccountMove(models.Model):
         count; efis already takes the credit note off what is owed.
         """
         self.ensure_one()
-        database = self.env["ir.config_parameter"].sudo().get_str("database.uuid") or "db"
+        database = self.env["ir.config_parameter"].sudo().get_param("database.uuid") or "db"
         profile = self.company_id._metanow_fiscal_profile()
         known = profile.codes(PAYMENT_METHODS) if profile is not None else set()
         wanted = {}
@@ -856,7 +857,7 @@ class AccountMove(models.Model):
                                         "metanow_fiscal_payments_error": "\n".join(problems)})
             return
         document = self.metanow_fiscal_document_id
-        database = self.env["ir.config_parameter"].sudo().get_str("database.uuid") or "db"
+        database = self.env["ir.config_parameter"].sudo().get_param("database.uuid") or "db"
         try:
             client = self.company_id._metanow_fiscal_client()
             listing = client.list_payments_received(document)

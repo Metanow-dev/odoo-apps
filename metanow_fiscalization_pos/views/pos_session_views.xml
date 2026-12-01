@@ -6,7 +6,10 @@
         <field name="model">pos.session</field>
         <field name="inherit_id" ref="point_of_sale.view_pos_session_form"/>
         <field name="arch" type="xml">
-            <xpath expr="//field[@name='closing_balance']" position="after">
+            <!-- Odoo 19 shows the session's cash as cash_register_balance_start and
+                 cash_register_balance_end_real; Odoo 20 renamed them opening_balance and
+                 closing_balance, which the 20.0 branch anchors on. -->
+            <xpath expr="//field[@name='cash_register_balance_end_real']" position="after">
                 <field name="metanow_fiscal_initial_state" invisible="not metanow_fiscal_initial_state"/>
                 <field name="metanow_fiscal_initial_registration_code" invisible="not metanow_fiscal_initial_registration_code"/>
                 <field name="metanow_fiscal_initial_error" invisible="not metanow_fiscal_initial_error"/>

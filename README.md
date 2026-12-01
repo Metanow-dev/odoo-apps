@@ -20,24 +20,42 @@ year. The two meet only at efis's public API (`contract/README.md`).
 
 ## Branches and releases
 
-- **`develop`**: day-to-day work. Merge requests target it. Its pipeline runs the tests, builds the
-  zip and installs it into Odoo beside efis.
-- **`main`**: releases. Merge `develop` into `main` to release. Bump `version` in the
-  `__manifest__.py` of each module that changed first: a version is released once. A module whose
-  zip is the released one, byte for byte, is left as it is; one that changed under a released
-  version stops the release.
-- **`20.0`**: written only by the release job on `main`. It is what GitHub mirrors and what the Odoo
-  Apps store reads. Never commit to it, here or on GitHub; the release push is not forced, so a
-  stray commit there stops the next release.
+One series per branch line. A branch states its series in three places that must agree: `ODOO_SERIES`
+in `.gitlab-ci.yml`, `SERIES` in `tests/test_module.py`, and the `version` in each module's
+`__manifest__.py`. The release job moves the series branch of that name, which GitHub mirrors and
+what the Odoo Apps store reads.
+
+**This branch is the Odoo 19 line.** Odoo 19 is the older series, so its work does not pass through
+`develop`: `release/19.0` is both its trunk and the branch that releases it. Merge requests for Odoo
+19 target it, and every push to it runs the tests, builds the zips, installs them into Odoo 19
+beside efis, and releases whatever has a new version. Its series branch is `19.0`.
+
+Odoo 19 is maintained because Metanow's platform runs it (`metanow/odoo-platform`: one Odoo 19
+release, one database per client, a shared module pool, where a client installs the module instead
+of downloading it), and so do self-hosted customers who have not moved to Odoo 20.
+
+The **Odoo 20 line** is `develop` (day-to-day work) and `main` (releases), series branch `20.0`.
+The two lines are separate code: a fix both need is made once and cherry-picked, and every place
+where they differ carries a comment saying so. Today that is three places, all of them Odoo's doing:
+`ir.config_parameter.get_param` (Odoo 20 reads parameters by type), the Point of Sale session's cash
+lines (`statement_line_ids` in 19, `bank_statement_line_ids` through an `account.bank.statement` in
+20, which also drops `try_cash_in_out`'s `extras`), and the session form's balance fields
+(`cash_register_balance_*` in 19, `opening_balance`/`closing_balance` in 20).
 
 A release publishes each module's zip, its SHA-256 and its `manifest.json` to this project's
-package registry (Deploy › Package registry, `metanow_fiscalization/<version>` and
-`metanow_fiscalization_stock/<version>` and `metanow_fiscalization_pos/<version>`), then moves `20.0`.
+package registry (Deploy > Package registry, `metanow_fiscalization/<version>` and
+`metanow_fiscalization_stock/<version>` and `metanow_fiscalization_pos/<version>`), then moves the
+series branch. Bump `version` in the `__manifest__.py` of each module that changed first: a version
+is released once. A module whose zip is the released one, byte for byte, is left as it is; one that
+changed under a released version stops the release, and so does a release in which no module has a
+new version.
 
-When Odoo 21 comes, first branch `release/20.0` from `main` if 20.0 will still need fixes. Then, on
-`develop`, set `ODOO_SERIES` and `EFIS_ODOO_IMAGE` in `.gitlab-ci.yml` to 21.0 and the manifest's
-version to `21.0.1.0.0`. The first release from `main` then creates branch `21.0`, which is
-registered on the store as a new series.
+Never commit to a series branch (`19.0`, `20.0`), here or on GitHub; the release push is not forced,
+so a stray commit there stops the next release.
+
+When Odoo 21 comes, it is the `develop`/`main` line's turn: branch `release/20.0` from `main` if
+20.0 will still need fixes, then set `ODOO_SERIES`, `EFIS_ODOO_IMAGE`, `SERIES` and the manifests to
+21.0 on `develop`. This branch is unaffected; it ends when Odoo 19 does.
 
 ## Working on it
 
@@ -60,5 +78,6 @@ The install check needs Docker and the efis image: see `ci/odoo-install.sh`.
 3. **GitHub mirror.** Create `Metanow-dev/odoo-apps` on GitHub, empty. Here, Settings › Repository ›
    Mirroring repositories: push to `ssh://git@github.com/Metanow-dev/odoo-apps.git`, SSH public key
    authentication. Add the key GitLab shows to the GitHub repository's Deploy keys with write access.
-4. **Odoo Apps store.** Register `ssh://git@github.com/Metanow-dev/odoo-apps.git#20.0` at
-   apps.odoo.com/apps/upload.
+4. **Odoo Apps store.** Register `ssh://git@github.com/Metanow-dev/odoo-apps.git#19.0` at
+   apps.odoo.com/apps/upload. Each series is its own entry there: `#20.0` is registered the
+   same way from the Odoo 20 line.

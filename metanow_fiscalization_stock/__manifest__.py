@@ -12,7 +12,7 @@ the number and both codes. Transfers of goods sent to another person for process
 examination or repair can issue a transport invoice instead, once the company turns them on.
 The module does not sign, number or compute a code, and it holds no certificate or key.
 """,
-    "version": "20.0.1.0.0",
+    "version": "19.0.1.0.0",
     "category": "Inventory/Inventory",
     "author": "Metanow",
     "website": "https://metanow.com",

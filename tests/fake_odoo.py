@@ -79,8 +79,9 @@ class Parameters:
     def sudo(self):
         return self
 
-    # Odoo 20's typed readers; it has no get_param, so a call to it fails here as it does there.
-    def get_str(self, name, default=""):
+    # Odoo 19 reads parameters with get_param; the typed readers are Odoo 20's, so a call to one
+    # fails here as it does there.
+    def get_param(self, name, default=False):
         return self.values.get(name, default)
 
 

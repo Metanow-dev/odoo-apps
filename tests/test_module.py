@@ -15,6 +15,10 @@ from pathlib import Path
 
 import support
 
+# The Odoo series this branch builds. It is stated here, in ODOO_SERIES in .gitlab-ci.yml, and
+# in each module's manifest version, which the two tests below hold to it.
+SERIES = "19.0"
+
 MODULE = support.MODULE_DIR
 STOCK = support.STOCK_DIR
 POS = support.POS_DIR
@@ -173,7 +177,8 @@ class ManifestTests(unittest.TestCase):
     FROZEN = FROZEN_XML_IDS
 
     def test_one_major_version(self):
-        self.assertTrue(manifest(self.MODULE)["version"].startswith("20.0."), "this tree builds the Odoo 20 module only")
+        self.assertTrue(manifest(self.MODULE)["version"].startswith(SERIES + "."),
+                        f"this tree builds the Odoo {SERIES.split('.')[0]} module only")
 
     def test_every_data_file_exists_and_parses(self):
         for name in manifest(self.MODULE)["data"]:
@@ -226,7 +231,7 @@ class ManifestTests(unittest.TestCase):
 
 
 class AppsStoreTests(unittest.TestCase):
-    """The Odoo Apps store lists the module from branch 20.0 (README.md). It reads the icon and
+    """The Odoo Apps store lists the module from branch 19.0 (README.md). It reads the icon and
     the description page from static/description, and a manifest with a price is a paid app."""
 
     MODULE = MODULE
@@ -284,7 +289,7 @@ class AppsStoreTests(unittest.TestCase):
     def test_the_version_is_the_series_then_major_minor_bugfix(self):
         # Vendor guidelines: the version includes the Odoo version and is major.minor.bugfix.
         version = manifest(self.MODULE)["version"]
-        self.assertRegex(version, r"^20\.0\.\d+\.\d+\.\d+$", version)
+        self.assertRegex(version, r"^" + SERIES.replace(".", r"\.") + r"\.\d+\.\d+\.\d+$", version)
         self.assertGreaterEqual(tuple(int(part) for part in version.split(".")[2:]), (1, 0, 0),
                                 "a version below 1.0 tells the store the module is beta")
 
@@ -330,7 +335,7 @@ class AppsStoreTests(unittest.TestCase):
 
 
 # DEV-2429: the stock add-on is held to the same invariants, manifest checks and store rules. It
-# ships in the same repository and branch 20.0, where the store reads every module folder.
+# ships in the same repository and branch 19.0, where the store reads every module folder.
 class StockInvariantTests(InvariantTests):
     MODULE = STOCK
     REPORT = "report_deliveryslip.xml"

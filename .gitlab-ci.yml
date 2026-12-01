@@ -1,14 +1,17 @@
 # The Odoo module's pipeline. README.md, "Branches and releases".
 #
-# develop: test, package, install into Odoo beside efis.
-# main:    the same, then release: publish the zip to the package registry and move the series
-#          branch (20.0), which GitHub mirrors and the Odoo Apps store reads.
-# 20.0:    written only by the release job. No pipeline runs on it.
+# This is the Odoo 19 line. Odoo 19 is the older series, so its work does not pass through
+# develop: release/19.0 is both its trunk and the branch that releases it.
+#
+# release/19.0: test, package, install into Odoo beside efis, then release: publish the zips to
+#               the package registry and move the series branch (19.0), which GitHub mirrors and
+#               the Odoo Apps store reads.
+# 19.0:         written only by the release job. No pipeline runs on it.
 
 workflow:
   rules:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
-    - if: $CI_COMMIT_BRANCH == "develop" || $CI_COMMIT_BRANCH == "main"
+    - if: $CI_COMMIT_BRANCH == "release/19.0"
 
 default:
   # The shared runner takes tagged jobs only.
@@ -23,11 +26,14 @@ stages:
 
 variables:
   # The Odoo series this branch builds. The manifest's version must start with it.
-  ODOO_SERIES: "20.0"
+  ODOO_SERIES: "19.0"
   # The efis version the module is tested against. Move it together with the two copies listed
   # in contract/README.md, never on its own.
   EFIS_IMAGE: "cloud3.cloud-blueberry.com/efis/efis:fe095180feb4401f04f6c531fe687637a79e8b08"
-  EFIS_ODOO_IMAGE: "odoo:20.0"
+  # Odoo 19.0. The platform (metanow/odoo-platform) runs this series by digest
+  # sha256:c30b26d599d06c2fe9ce5c215725f034ad7636326b4f9ce2469eabb5e59ea1a3, which is what
+  # odoo:19.0 was when this branch was made.
+  EFIS_ODOO_IMAGE: "odoo:19.0"
 
 test:
   stage: test
@@ -89,7 +95,7 @@ install:
       - odoo-install-efis.log
     expire_in: 30 days
   rules:
-    - if: $CI_COMMIT_BRANCH == "develop" || $CI_COMMIT_BRANCH == "main"
+    - if: $CI_COMMIT_BRANCH == "release/19.0"
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
       when: manual
       allow_failure: true
@@ -99,7 +105,7 @@ install:
 # released is left as it is only if its zip is the released one, byte for byte; one that changed
 # under a released version fails the release, and so does a release in which no module has a new
 # version. So bump `version` in the manifest of each module that changed first. Then the series branch moves to this
-# commit. The push is not forced, so a commit made on 20.0 by hand fails the release instead of
+# commit. The push is not forced, so a commit made on 19.0 by hand fails the release instead of
 # being overwritten.
 release:
   stage: release
@@ -108,7 +114,7 @@ release:
   variables:
     GIT_DEPTH: "0"
   rules:
-    - if: $CI_COMMIT_BRANCH == "main"
+    - if: $CI_COMMIT_BRANCH == "release/19.0"
   before_script:
     - apk add --no-cache git curl
   script:
@@ -123,7 +129,7 @@ release:
         PACKAGE_URL="${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/generic/${MODULE}/${VERSION}"
         if RELEASED="$(curl -fsS --header "JOB-TOKEN: $CI_JOB_TOKEN" "$PACKAGE_URL/$(basename "$ZIP").sha256")"; then
           # The zip is byte-identical on every rebuild, so an unchanged module has the released
-          # checksum. A module that changed under a released version would reach 20.0 unbumped.
+          # checksum. A module that changed under a released version would reach 19.0 unbumped.
           if [ "$RELEASED" != "$(cat "$ZIP.sha256")" ]; then
             echo "$MODULE changed, but $VERSION is already released. Bump version in $MODULE/__manifest__.py." >&2; exit 1
           fi

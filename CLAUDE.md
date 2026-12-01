@@ -20,5 +20,6 @@ certificate or key, or talks to the tax authority. `tests/test_module.py` enforc
 An invoice sent for fiscalisation is never edited, cancelled or deleted, and a resend uses the same
 key, never a new document. Never retry a client fault. Format money with exactly two decimals.
 
-Merge requests target `develop`. A human merges anything touching the payload, the XML IDs, or
-`contract/`. Never commit to `20.0`.
+This branch is the Odoo 19 line: merge requests target `release/19.0`, not `develop`, which is the
+Odoo 20 line (README.md, "Branches and releases"). A human merges anything touching the payload,
+the XML IDs, or `contract/`. Never commit to a series branch (`19.0`, `20.0`).

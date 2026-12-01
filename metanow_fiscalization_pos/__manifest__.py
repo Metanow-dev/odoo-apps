@@ -10,7 +10,7 @@ opened, and each cash in or out, to efis, which registers them with the tax auth
 does not fiscalise Point of Sale orders, does not sign or number anything, and holds no
 certificate or key.
 """,
-    "version": "20.0.1.0.0",
+    "version": "19.0.1.0.0",
     "category": "Sales/Point of Sale",
     "author": "Metanow",
     "website": "https://metanow.com",

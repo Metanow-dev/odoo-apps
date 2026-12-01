@@ -245,7 +245,7 @@ class StockPicking(models.Model):
             issued_at = self._metanow_fiscal_now()
             body = picking._metanow_fiscal_wtn_body(issued_at, kind)
             attempt = (picking.metanow_fiscal_wtn_attempt or 0) + 1
-            database = self.env["ir.config_parameter"].sudo().get_str("database.uuid") or "db"
+            database = self.env["ir.config_parameter"].sudo().get_param("database.uuid") or "db"
             picking.write({
                 "metanow_fiscal_transport_kind": kind,
                 "metanow_fiscal_wtn_state": "to_send",

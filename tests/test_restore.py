@@ -1,7 +1,6 @@
 """DEV-2443: fiscal values read back from efis after the module was uninstalled and reinstalled."""
 
 import unittest
-from types import SimpleNamespace
 from datetime import date
 from unittest import mock
 
@@ -423,27 +422,7 @@ class BackfillTests(unittest.TestCase):
         record.search = lambda domain, order=None, limit=None: []
         self.assertEqual(record._metanow_fiscal_backfill_notes(), 0)
 
-    def test_the_upgrade_runs_the_backfill_and_a_new_install_does_not(self):
-        import importlib.util
-        path = support.MODULE_DIR / "migrations" / "20.0.1.1.0" / "post-migrate.py"
-        spec = importlib.util.spec_from_file_location("post_migrate_2443", path)
-        script = importlib.util.module_from_spec(spec)
-        calls = []
-        fake_api = type("api", (), {"Environment": staticmethod(lambda cr, uid, context: {"account.move": SimpleNamespace(
-            _metanow_fiscal_backfill_notes=lambda: calls.append(uid))})})
-        import odoo
-        odoo.api_backup, odoo.SUPERUSER_ID_backup = odoo.api, getattr(odoo, "SUPERUSER_ID", None)
-        odoo.api, odoo.SUPERUSER_ID = fake_api, 1
-        try:
-            spec.loader.exec_module(script)
-            script.migrate(None, None)
-            self.assertEqual(calls, [])
-            script.migrate(None, "20.0.1.0.3")
-            self.assertEqual(calls, [1])
-        finally:
-            odoo.api = odoo.api_backup
-            if odoo.SUPERUSER_ID_backup is None:
-                del odoo.SUPERUSER_ID
-            else:
-                odoo.SUPERUSER_ID = odoo.SUPERUSER_ID_backup
-            del odoo.api_backup, odoo.SUPERUSER_ID_backup
+    # The 20.0 branch has a third test here, for migrations/20.0.1.1.0/post-migrate.py: it runs
+    # the backfill above when an existing install is upgraded to 20.0.1.1.0. This branch ships no
+    # migration, because 19.0.1.0.0 is the first release of the 19.0 series and no install can
+    # predate it, so there is no upgrade for one to run on. The backfill itself is tested above.

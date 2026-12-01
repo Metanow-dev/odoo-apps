@@ -25,19 +25,22 @@ class PosSession(models.Model):
     metanow_fiscal_cash_summary = fields.Text(
         string="Futjet dhe tërheqjet në efis / Cash in and out in efis", compute="_compute_metanow_fiscal_cash_summary")
 
-    @api.depends("bank_statement_line_ids.metanow_fiscal_deposit_state")
+    # Odoo 19 hangs the session's cash lines off the session itself (statement_line_ids, inverse
+    # pos_session_id); Odoo 20 hangs them off an account.bank.statement and calls them
+    # bank_statement_line_ids. Same records either way.
+    @api.depends("statement_line_ids.metanow_fiscal_deposit_state")
     def _compute_metanow_fiscal_cash_summary(self):
         labels = dict(deposit.STATES)
         for session in self:
             lines = [
                 f"{line.amount:+.2f}  {labels.get(line.metanow_fiscal_deposit_state, '')}"
                 + (f"  {line.metanow_fiscal_deposit_error}" if line.metanow_fiscal_deposit_error else "")
-                for line in session.bank_statement_line_ids if line.metanow_fiscal_deposit_state
+                for line in session.statement_line_ids if line.metanow_fiscal_deposit_state
             ]
             session.metanow_fiscal_cash_summary = "\n".join(lines) or False
 
     def _metanow_fiscal_key(self, kind, record_id):
-        database = self.env["ir.config_parameter"].sudo().get_str("database.uuid") or "db"
+        database = self.env["ir.config_parameter"].sudo().get_param("database.uuid") or "db"
         return f"odoo-{database}-pos-{kind}-{record_id}"
 
     # ------------------------------------------------------------------ opening
@@ -71,13 +74,15 @@ class PosSession(models.Model):
 
     # ------------------------------------------------------------------ cash in and out
 
-    def try_cash_in_out(self, _type, amount, reason, partner_id):
-        before = {session.id: set(session.bank_statement_line_ids.ids) for session in self}
-        result = super().try_cash_in_out(_type, amount, reason, partner_id)
+    def try_cash_in_out(self, _type, amount, reason, partner_id, extras):
+        # `extras` is Odoo 19's: it reaches _prepare_account_bank_statement_line_vals. Odoo 20
+        # has no such argument, so the 20.0 branch's override takes four.
+        before = {session.id: set(session.statement_line_ids.ids) for session in self}
+        result = super().try_cash_in_out(_type, amount, reason, partner_id, extras)
         for session in self:
             if not session.config_id._metanow_fiscal_declares():
                 continue
-            new_lines = session.bank_statement_line_ids.filtered(lambda line: line.id not in before.get(session.id, set()))
+            new_lines = session.statement_line_ids.filtered(lambda line: line.id not in before.get(session.id, set()))
             for line in new_lines:
                 deposit.queue(line, "metanow_fiscal_deposit", deposits.DEPOSIT if line.amount > 0 else deposits.WITHDRAW,
                               abs(line.amount), session.config_id.metanow_fiscal_device_code, deposit.tirana_time(),
