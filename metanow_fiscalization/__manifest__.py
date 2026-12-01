@@ -40,5 +40,11 @@ company.
         "static/description/efis_pairing_screenshot.png",
     ],
     "installable": True,
-    "application": False,
+    # An application, so a client finds it by searching Apps: Odoo opens that list with the
+    # "Apps" filter on (application = True), and an add-on is reached only by clearing it. On
+    # Metanow's platform the client installs the module themselves, so being findable is the
+    # point. It adds no menu of its own, so nothing new appears on the home screen, and its
+    # settings stay inside Invoicing's block. The two add-ons stay add-ons: a business looking
+    # for invoice fiscalisation must not install Point of Sale or Inventory by accident.
+    "application": True,
 }
