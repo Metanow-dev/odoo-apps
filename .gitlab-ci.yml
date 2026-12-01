@@ -113,8 +113,13 @@ release:
   needs: [test, package, install]
   variables:
     GIT_DEPTH: "0"
+  # A button, not every push. On the Odoo 20 line the gate is merging develop into main; this
+  # line's trunk and release branch are the same branch, so without a button every push here
+  # would publish a version and move the series branch the store reads. The tests, the zips and
+  # the install check still run on every push; only the publishing waits for a person.
   rules:
     - if: $CI_COMMIT_BRANCH == "release/19.0"
+      when: manual
   before_script:
     - apk add --no-cache git curl
   script:
