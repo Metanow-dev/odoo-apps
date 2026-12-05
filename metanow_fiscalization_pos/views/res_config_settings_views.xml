@@ -15,6 +15,11 @@ depends on where Odoo happens to put a field in its own form. -->
                          help="Printed on every Kosovo fiscal receipt. Enter it exactly as efis shows it; without it a sale is refused before it is issued.">
                     <field name="metanow_fiscal_xk_sef_identifier"/>
                 </setting>
+                <setting invisible="not metanow_fiscal_receipts_first" string="Invoices as receipts"
+                         help="An invoice is issued as a receipt without a buyer. Its sale location and business unit address, which every receipt states.">
+                    <field name="metanow_fiscal_xk_location"/>
+                    <field name="metanow_fiscal_xk_business_unit_address"/>
+                </setting>
             </xpath>
         </field>
     </record>

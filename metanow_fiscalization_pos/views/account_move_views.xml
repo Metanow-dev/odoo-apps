@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- XML IDs in this module are frozen for its life (BUILD_SPEC 10.1). Never rename one.
+
+An invoice issued as a receipt (models/account_move.py) shows what efis answered under the names
+the receipt prints them by: the receipt number, the NUIKF and the transaction number, with the
+print decision and the QR. They are the invoice's own fiscal fields, shown again here only where
+the company's efis profile sends documents before they are printed. -->
+<odoo>
+    <record id="view_move_form_metanow_fiscal_xk" model="ir.ui.view">
+        <field name="name">account.move.form.metanow_fiscal_xk</field>
+        <field name="model">account.move</field>
+        <field name="inherit_id" ref="metanow_fiscalization.view_move_form_metanow_fiscal"/>
+        <field name="arch" type="xml">
+            <xpath expr="//page[@name='metanow_fiscal']/group[1]" position="after">
+                <group name="metanow_fiscal_xk" string="Receipt" invisible="not metanow_fiscal_receipts_first">
+                    <group>
+                        <field name="metanow_fiscal_xk_kind"/>
+                        <field name="metanow_fiscal_number" string="Receipt number"/>
+                        <field name="metanow_fiscal_security_code" string="NUIKF"/>
+                        <field name="metanow_fiscal_registration_code" string="Transaction number"/>
+                        <field name="metanow_fiscal_xk_verdict"/>
+                    </group>
+                    <group>
+                        <field name="metanow_fiscal_xk_qr_src" widget="image_url" options="{'size': [120, 120]}"
+                               invisible="not metanow_fiscal_xk_qr_src"/>
+                    </group>
+                </group>
+            </xpath>
+        </field>
+    </record>
+</odoo>

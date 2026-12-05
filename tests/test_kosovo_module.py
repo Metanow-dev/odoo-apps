@@ -71,6 +71,10 @@ FROZEN_XML_IDS = {
     # point-of-sale receipt. Added, none renamed; a human merges this.
     "pos_receipt_fiscal_values_metanow_fiscal_xk",
     "pos_order_receipt_metanow_fiscal_xk",
+    # An invoice issued as a receipt: its form and its printed block. Added, none renamed; a
+    # human merges this.
+    "view_move_form_metanow_fiscal_xk",
+    "report_invoice_document_metanow_fiscal_xk",
 }
 
 # The models this module defines, each with its access rule (security/ir.access.csv). Both are
