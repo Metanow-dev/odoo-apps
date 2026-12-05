@@ -102,6 +102,21 @@ class CompanyTests(unittest.TestCase):
         with self.assertRaises(fake_odoo.ValidationError):
             paired(env, metanow_fiscal_operator_code="typo")._check_metanow_fiscal_codes()
 
+    def test_a_kosovo_company_types_its_branch_device_and_software_as_whole_numbers(self):
+        env = environment()
+        kosovo = support.kosovo_profile().to_json()
+        company(env, metanow_fiscal_profile=kosovo, metanow_fiscal_business_unit_code="1",
+                metanow_fiscal_device_code="2", metanow_fiscal_software_code="4",
+                metanow_fiscal_operator_code="op-3")._check_metanow_fiscal_codes()
+        for name in ("metanow_fiscal_business_unit_code", "metanow_fiscal_device_code", "metanow_fiscal_software_code"):
+            with self.subTest(name=name), self.assertRaises(fake_odoo.ValidationError):
+                company(env, metanow_fiscal_profile=kosovo, **{name: "bb123"})._check_metanow_fiscal_codes()
+
+    def test_an_albanian_company_keeps_its_codes_as_they_are(self):
+        # Albania's codes are the authority's own strings, such as bb123bb123.
+        env = environment()
+        company(env, metanow_fiscal_device_code="dd123dd123")._check_metanow_fiscal_codes()
+
     def test_a_code_stored_before_the_registry_was_read_is_left_alone(self):
         env = environment()
         company(env, metanow_fiscal_operator_code="typed")._check_metanow_fiscal_codes()
