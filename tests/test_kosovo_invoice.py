@@ -9,18 +9,14 @@ import support
 from metanow_fiscalization.efis import kosovo, outcome
 from metanow_fiscalization.efis.client import EfisClient
 from metanow_fiscalization.models.account_move import AccountMove as AlbaniaMove
-from metanow_fiscalization.models.res_company import ResCompany as AlbaniaCompany
+from metanow_fiscalization.models.account_move_receipt import AccountMoveReceipt
+from metanow_fiscalization.models.res_company import ResCompany as Company
 from metanow_fiscalization.models.res_users import ResUsers
-from odoo.addons.metanow_fiscalization_pos.models.account_move import AccountMove as KosovoMove
-from odoo.addons.metanow_fiscalization_pos.models.res_company import ResCompany as KosovoCompany
 
 
-class Company(AlbaniaCompany, KosovoCompany):
-    """The company as Odoo sees it with both layers installed."""
-
-
-class Move(KosovoMove, AlbaniaMove):
-    """The invoice as Odoo sees it with the Point of Sale add-on installed over the base module."""
+class Move(AccountMoveReceipt, AlbaniaMove):
+    """The invoice as Odoo sees it: account_move_receipt.py over account_move.py, both in the
+    base module. The Point of Sale add-on is not installed."""
 
 
 def environment():
@@ -187,13 +183,13 @@ class PostingTests(unittest.TestCase):
             record._post()
         self.assertIn("EUR", str(raised.exception))
 
-    def test_without_the_point_of_sale_add_on_nothing_is_sent_the_albania_way(self):
-        env = environment()
-        record = move(env, company(env, cls=AlbaniaCompany), cls=AlbaniaMove)
-        with self.assertRaises(fake_odoo.UserError) as raised:
-            record._post()
-        self.assertIn("metanow_fiscalization_pos", str(raised.exception))
-        self.assertEqual(record.writes, [])
+    def test_the_receipt_path_is_the_base_modules_own(self):
+        # A Kosovo company invoices with the base module alone: nothing here comes from the
+        # Point of Sale add-on, and the Albania builder is never reached.
+        import inspect
+        source = inspect.getsource(AccountMoveReceipt)
+        self.assertNotIn("metanow_fiscalization_pos", source)
+        self.assertEqual(AccountMoveReceipt.__module__.split(".")[0], "metanow_fiscalization")
 
     def test_a_receipt_efis_refused_before_numbering_returns_to_draft_without_its_kind(self):
         env = environment()

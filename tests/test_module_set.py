@@ -18,7 +18,7 @@ from types import SimpleNamespace
 
 import support
 from metanow_fiscalization.efis.profile import Profile
-from odoo.addons.metanow_fiscalization_pos.models import mapping
+from metanow_fiscalization.models import mapping
 
 MODULES = {
     "metanow_fiscalization": support.MODULE_DIR,
@@ -91,19 +91,23 @@ class OneModuleSetTests(unittest.TestCase):
         # An Albanian company sees none of the Kosovo till's settings: each one is shown only when
         # the paired efis's profile sends a receipt before it is printed.
         gate = "not metanow_fiscal_receipts_first"
-        views = support.POS_DIR / "views"
+        pos = support.POS_DIR / "views"
+        base = support.MODULE_DIR / "views"
         settings = {
-            "mapping_views.xml": ".//field[@name='{}']",
-            "pos_config_receipt_views.xml": ".//group[@name='metanow_fiscal_xk']",
-            "res_users_views.xml": ".//group[@name='metanow_fiscal_xk']",
-            "res_config_settings_views.xml": ".//setting",
+            pos / "mapping_views.xml": ".//field[@name='{}']",
+            base / "kosovo_views.xml": ".//field[@name='{}']",
+            pos / "pos_config_receipt_views.xml": ".//group[@name='metanow_fiscal_xk']",
+            pos / "res_users_views.xml": ".//group[@name='metanow_fiscal_xk']",
+            base / "account_move_views.xml": ".//group[@name='metanow_fiscal_xk']",
         }
-        for name, xpath in settings.items():
-            root = ElementTree.parse(views / name).getroot()
-            if name == "mapping_views.xml":
+        mapped = {pos / "mapping_views.xml": 1, base / "kosovo_views.xml": 4}
+        for path, xpath in settings.items():
+            name = path.name
+            root = ElementTree.parse(path).getroot()
+            if path in mapped:
                 elements = [element for element in root.iter("field")
                             if (element.get("name") or "").startswith("metanow_fiscal_xk_")]
-                self.assertEqual(len(elements), 5)
+                self.assertEqual(len(elements), mapped[path], name)
             else:
                 elements = root.findall(xpath)
                 self.assertTrue(elements, name)

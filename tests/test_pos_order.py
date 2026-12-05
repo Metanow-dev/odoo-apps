@@ -15,7 +15,7 @@ from odoo.addons.metanow_fiscalization_pos.models.ir_ui_view import IrUiView
 from odoo.addons.metanow_fiscalization_pos.models.pos_order import (
     POS_FIELDS, PRINTED_TAX_GROUPS, PRINTED_TOTALS, QR_SRC, PosOrder, PosOrderLine)
 from odoo.addons.metanow_fiscalization_pos.models.res_company import ResCompany
-from odoo.addons.metanow_fiscalization_pos.models.product import (
+from metanow_fiscalization.models.product import (
     ProductCategory,
     ProductProduct,
     ProductTemplate,

@@ -77,6 +77,14 @@ FROZEN_XML_IDS = {
     "view_base_module_uninstall_metanow_fiscal",
     # DEV-1704: the job that reads the certificate's state from efis.
     "ir_cron_metanow_fiscal_health",
+    # The Kosovo mappings an invoice needs, moved from the Point of Sale add-on with their IDs'
+    # names (decided 5 Dec 2026, before any release of either), and the receipt block an invoice
+    # issued as a receipt prints. A human merges this.
+    "product_uom_form_view_metanow_fiscal_xk",
+    "product_category_form_view_metanow_fiscal_xk",
+    "product_template_form_view_metanow_fiscal_xk",
+    "view_tax_form_metanow_fiscal_xk",
+    "report_invoice_document_metanow_fiscal_xk",
 }
 
 

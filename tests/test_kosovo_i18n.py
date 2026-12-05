@@ -32,7 +32,6 @@ import support
 from metanow_fiscalization.efis import kosovo
 from metanow_fiscalization.efis import profile as efis_profile
 from odoo.addons.metanow_fiscalization_pos import paper
-from odoo.addons.metanow_fiscalization_pos.models import mapping
 from test_pos_order import company, environment, order, order_line, till
 
 MODULE = support.KOSOVO_MODULE_DIR
@@ -479,21 +478,6 @@ class ReaderLanguageTests(unittest.TestCase):
                     names = re.findall(r"%\((\w+)\)s", template)
                     values = {name: "1" for name in names}
                     self.assertTrue((said[template] % values if values else said[template]).strip())
-
-    def test_a_mapping_refusal_names_the_field_by_its_label_in_the_users_language(self):
-        # The label is the one Odoo translated from the field's string (Field._description_string),
-        # so the refusal reads as the form the code was typed into.
-        for lang in LANGUAGES:
-            with self.subTest(lang=lang):
-                said = _catalogue(lang)
-                env = _in(lang)
-                env.company = company(env)
-                record = _Configured(env, "metanow_fiscal_xk_unit", "XX", label=said["ATK unit"])
-                with self.assertRaises(fake_odoo.ValidationError) as caught:
-                    mapping.check([record], "metanow_fiscal_xk_unit", efis_profile.UNITS)
-                first = str(caught.exception).splitlines()[0]
-                self.assertEqual(first, said["%(label)s: %(code)s is not a code efis publishes."]
-                                 % {"label": said["ATK unit"], "code": "XX"})
 
     def test_a_problem_reads_as_its_english_text_and_keeps_what_it_was_made_of(self):
         problem = kosovo.Problem("Line %(line)s: efis does not know the unit %(unit)s.", line=2, unit="XX")

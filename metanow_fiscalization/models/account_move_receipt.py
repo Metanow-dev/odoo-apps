@@ -7,19 +7,22 @@ a credit note as a return or a cancellation of it, through the same receipt buil
 (efis/kosovo.py), with the same unit, category and VAT mappings. The buyer stays on Odoo's own
 document only; nothing about them is sent.
 
-The base module posts, queues, sends and stores efis's answers as for any invoice; this file only
-supplies the receipt and reads efis's print decision, which carries the QR the receipt prints.
-Nothing here decides a number, a code or whether the receipt may be printed: all are efis's.
+account_move.py posts, queues, sends and stores efis's answers as for any invoice and calls this
+file's methods where the profile sets sendBeforePrint; this file supplies the receipt and reads
+efis's print decision, which carries the QR the receipt prints. It is loaded after
+account_move.py (models/__init__.py). Nothing here decides a number, a code or whether the receipt
+may be printed: all are efis's. The Point of Sale add-on is not needed for any of it.
 """
 
 from odoo import api, fields, models
 from odoo.exceptions import UserError
 
-from odoo.addons.metanow_fiscalization.efis import kosovo, outcome
-from odoo.addons.metanow_fiscalization.efis import qr as efis_qr
+from ..efis import kosovo, outcome
+from ..efis import qr as efis_qr
 
-# Every label, help and message here is English, Odoo's source language; the user's language picks
-# its Albanian or Serbian (Latin) text from i18n/ (DEV-2585).
+# Unlike the rest of this module, whose texts are written in Albanian and English side by side,
+# every label, help and message here is English, Odoo's source language, and the user's language
+# picks its Albanian or Serbian (Latin) text from i18n/: Kosovo reads both (DEV-2585).
 VERDICTS = [
     (kosovo.WAIT, "Waiting for the answer"),
     (kosovo.FISCALISED, "Fiscalised"),
@@ -32,7 +35,7 @@ VERDICTS = [
 RETURNABLE_STATES = (outcome.SENT, outcome.DEFERRED, outcome.REGISTERED, outcome.SUPERSEDED)
 
 
-class AccountMove(models.Model):
+class AccountMoveReceipt(models.Model):
     _inherit = "account.move"
 
     metanow_fiscal_xk_qr = fields.Char(

@@ -197,7 +197,7 @@ class AccountMove(models.Model):
 
     # Whether this company's documents reach the authority before they are printed: its efis
     # profile's sendBeforePrint (Kosovo). Such an invoice goes to efis as a receipt without a
-    # buyer, built by the Point of Sale add-on, which holds that country's till and mappings.
+    # buyer (account_move_receipt.py).
     metanow_fiscal_receipts_first = fields.Boolean(
         string="Regjistrohet para printimit / Registered before printing",
         compute="_compute_metanow_fiscal_receipts_first")
@@ -401,31 +401,8 @@ class AccountMove(models.Model):
 
     # Where the company's profile sends documents before they are printed (Kosovo), an invoice is
     # issued as that country's receipt, without a buyer, by the receipt builder the till uses
-    # (efis/kosovo.py). The unit, category and VAT mappings, the SEF identifier and the sale
-    # location it needs belong to the Point of Sale add-on, which overrides these four methods.
-    # Without it, nothing is sent the Albania way: posting is refused and says why.
-
-    def _metanow_fiscal_receipt_missing(self):
-        raise UserError(
-            f"{self.name}: kjo kompani i regjistron dokumentet para printimit; faturat e saj fiskalizohen nga "
-            "shtesa \"Fiskalizimi POS me efis\" (metanow_fiscalization_pos). Instalojeni. "
-            "/ This company registers its documents before they are printed; its invoices are fiscalised by "
-            "the add-on \"Fiskalizimi POS me efis\" (metanow_fiscalization_pos). Install it.")
-
-    def _metanow_fiscal_receipt_payload(self, operator=None):
-        """The invoice as the country's receipt: the request body, or a UserError with every reason."""
-        self.ensure_one()
-        self._metanow_fiscal_receipt_missing()
-
-    def _metanow_fiscal_receipt_check_credit_note(self):
-        """Refuse, before anything is posted, a credit note the country's receipt cannot carry."""
-        self.ensure_one()
-        self._metanow_fiscal_receipt_missing()
-
-    def _metanow_fiscal_receipt_poll(self, client):
-        """efis's answer for an invoice sent as a receipt, read and stored. False if none was read."""
-        self.ensure_one()
-        return False
+    # (efis/kosovo.py): _metanow_fiscal_receipt_payload, _receipt_check_credit_note and
+    # _receipt_poll are in account_move_receipt.py.
 
     # ------------------------------------------------------------------ write-back
 

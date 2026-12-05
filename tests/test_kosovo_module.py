@@ -52,14 +52,9 @@ KOSOVO_WIRE_VOCABULARY = [
 FROZEN_XML_IDS = {
     "ir_cron_metanow_fiscal_xk_send",
     "ir_cron_metanow_fiscal_xk_decide",
-    "res_config_settings_view_form_metanow_fiscal_xk",
     "pos_config_view_form_metanow_fiscal_xk",
     "view_pos_pos_form_metanow_fiscal_xk",
     "view_users_form_metanow_fiscal_xk",
-    "product_uom_form_view_metanow_fiscal_xk",
-    "product_category_form_view_metanow_fiscal_xk",
-    "product_template_form_view_metanow_fiscal_xk",
-    "view_tax_form_metanow_fiscal_xk",
     "pos_payment_method_view_form_metanow_fiscal_xk",
     "pos_receipt_fiscal_block_metanow_fiscal_xk",
     # DEV-2586: a paper receipt from the special block. Added, none renamed; a human merges this.
@@ -71,11 +66,12 @@ FROZEN_XML_IDS = {
     # point-of-sale receipt. Added, none renamed; a human merges this.
     "pos_receipt_fiscal_values_metanow_fiscal_xk",
     "pos_order_receipt_metanow_fiscal_xk",
-    # An invoice issued as a receipt: its form and its printed block. Added, none renamed; a
-    # human merges this.
-    "view_move_form_metanow_fiscal_xk",
-    "report_invoice_document_metanow_fiscal_xk",
 }
+# Moved to the base module (decided 5 Dec 2026, before any release): the unit, category and VAT
+# mapping views (product_uom_form_view_metanow_fiscal_xk, product_category_form_view_metanow_fiscal_xk,
+# product_template_form_view_metanow_fiscal_xk, view_tax_form_metanow_fiscal_xk) and the SEF
+# identifier's setting (res_config_settings_view_form_metanow_fiscal_xk, now in the base module's
+# own settings block). Their records go from this add-on when it is upgraded.
 
 # The models this module defines, each with its access rule (security/ir.access.csv). Both are
 # the special block's form, transient, and reachable by whoever works at a point of sale.

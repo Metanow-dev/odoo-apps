@@ -27,6 +27,13 @@ class ResConfigSettings(models.TransientModel):
         help="Vetëm për faturat me para në dorë. / Only for cash invoices.")
     metanow_fiscal_registry_notice = fields.Text(compute="_compute_metanow_fiscal_registry_notice")
     metanow_fiscal_vat_status = fields.Selection(related="company_id.metanow_fiscal_vat_status", readonly=False)
+    # Where documents reach the authority before they are printed (Kosovo).
+    metanow_fiscal_receipts_first = fields.Boolean(related="company_id.metanow_fiscal_receipts_first")
+    metanow_fiscal_xk_sef_identifier = fields.Char(
+        related="company_id.metanow_fiscal_xk_sef_identifier", readonly=False)
+    metanow_fiscal_xk_location = fields.Char(related="company_id.metanow_fiscal_xk_location", readonly=False)
+    metanow_fiscal_xk_business_unit_address = fields.Char(
+        related="company_id.metanow_fiscal_xk_business_unit_address", readonly=False)
     metanow_fiscal_einvoice = fields.Boolean(related="company_id.metanow_fiscal_einvoice", readonly=False)
     # DEV-2451: why an invoice to a business goes out as a plain fiscal invoice although the switch
     # above is on -- e-invoices are off in the efis platform.

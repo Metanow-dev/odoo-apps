@@ -26,6 +26,7 @@ company.
         "views/res_config_settings_views.xml",
         "views/account_journal_views.xml",
         "views/account_tax_views.xml",
+        "views/kosovo_views.xml",
         "views/res_partner_views.xml",
         "views/res_country_views.xml",
         "views/res_users_views.xml",
