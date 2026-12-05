@@ -1,6 +1,8 @@
 from odoo import api, fields, models
 from odoo.exceptions import ValidationError
 
+from odoo.addons.metanow_fiscalization.efis.profile import SEND_BEFORE_PRINT
+
 TRANSACTIONS = [
     ("TRANSFER", "Transferim / Transfer"),
     ("DOOR", "Shitje derë më derë / Door to door"),
@@ -42,8 +44,16 @@ class StockPickingType(models.Model):
                     "/ An operation issues a transfer note or a transport invoice, never both.")
 
     def _metanow_fiscal_document(self, company):
-        """Which transport document this operation's transfers issue at the company, if any."""
+        """Which transport document this operation's transfers issue at the company, if any.
+
+        None where the company's efis profile sends documents before they are printed: that
+        country (Kosovo) has no transfer note or transport invoice, so nothing is offered or sent.
+        The question is the profile's flag, never a country code.
+        """
         self.ensure_one()
+        profile = company._metanow_fiscal_profile() if company else None
+        if profile is not None and profile.has_flag(SEND_BEFORE_PRINT):
+            return None, None
         if self.metanow_fiscal_wtn_transaction:
             return "wtn", self.metanow_fiscal_wtn_transaction
         if self.metanow_fiscal_ti_transaction and company.metanow_fiscal_ti_enabled:

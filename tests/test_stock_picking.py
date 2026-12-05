@@ -133,6 +133,25 @@ ACCEPTED = {
 }
 
 
+class KosovoTests(unittest.TestCase):
+    """Where efis's profile sends documents before they are printed there is no transfer note."""
+
+    def test_a_kosovo_company_is_offered_no_transport_document_and_issues_none(self):
+        env = environment()
+        opener = support.FakeOpener()
+        owner = company(env, opener=opener, metanow_fiscal_profile=support.kosovo_profile().to_json(),
+                        metanow_fiscal_ti_enabled=True)
+        for document, transaction in ((transport.TRANSFER_NOTE, "TRANSFER"), (transport.TRANSPORT_INVOICE, "REPAIR")):
+            with self.subTest(document=document):
+                record = picking(env, owner, document=document, transaction=transaction)
+                self.assertFalse(record.metanow_fiscal_wtn_applies)
+                self.assertFalse(record.metanow_fiscal_transport_document)
+                with self.assertRaises(fake_odoo.UserError):
+                    record.action_metanow_fiscal_issue_wtn()
+                self.assertEqual(record.writes, [])
+        self.assertEqual(opener.requests, [])
+
+
 class IssuingTests(unittest.TestCase):
     def test_the_request_is_kept_as_sent_with_the_goods_at_cost(self):
         record, _ = queued((200, dict(ACCEPTED)))
