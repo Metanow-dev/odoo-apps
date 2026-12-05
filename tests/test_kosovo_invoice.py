@@ -279,6 +279,14 @@ class CreditNoteTests(unittest.TestCase):
         self.assertEqual(body["total"], "23.60")
         self.assertNotIn("corrects", body)
 
+    def test_an_invoice_reversed_by_this_credit_note_alone_is_still_cancelled(self):
+        # Odoo reconciles the credit note with the invoice on posting: reversed, not paid.
+        env = environment()
+        opener = support.FakeOpener((202, support.kosovo_document_response(id="d-18")))
+        owner = company(env, opener=opener)
+        body = self.sent(credit_note(env, owner, fiscalised(env, owner, payment_state="reversed")), opener)
+        self.assertEqual(body["extension"]["kind"], kosovo.CANCEL)
+
     def test_a_paid_invoice_is_taken_back_by_a_return(self):
         env = environment()
         opener = support.FakeOpener((202, support.kosovo_document_response(id="d-18")))
