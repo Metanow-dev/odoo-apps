@@ -330,6 +330,34 @@ class CreditNoteTests(unittest.TestCase):
 
 
 class RestoreTests(unittest.TestCase):
+    def document(self):
+        return support.kosovo_document_response(
+            state="registered", registrationCode="d9b0b4a1-0000-4000-8000-000000000001",
+            issuedAt="2026-12-05T10:00:00+01:00", clientReference="INV/2026/00001", total="23.60")
+
+    def test_a_restored_receipt_gets_its_qr_back_from_the_print_decision(self):
+        env = environment()
+        opener = support.FakeOpener((200, support.print_decision()))
+        owner = company(env, opener=opener)
+        record = move(env, owner)
+        self.assertIsNone(record._metanow_fiscal_restore_one(owner._metanow_fiscal_client(), self.document()))
+        self.assertTrue(opener.requests[0]["url"].endswith("/print-decision"), "no e-invoice is read for a receipt")
+        self.assertEqual(len(opener.requests), 1)
+        self.assertEqual(record.metanow_fiscal_xk_qr, support.KOSOVO_QR)
+        self.assertEqual(record.metanow_fiscal_security_code, "0123456789012345")
+        self.assertEqual(record.metanow_fiscal_xk_kind, kosovo.SALE)
+        self.assertEqual(record.metanow_fiscal_state, outcome.REGISTERED)
+        self.assertTrue(record.metanow_fiscal_restored)
+
+    def test_no_answer_leaves_the_invoice_for_the_next_run(self):
+        env = environment()
+        owner = company(env, opener=support.FakeOpener(OSError("refused")))
+        record = move(env, owner)
+        from metanow_fiscalization.efis import restore
+        self.assertEqual(record._metanow_fiscal_restore_one(owner._metanow_fiscal_client(), self.document()),
+                         restore.DECISION_UNREAD)
+        self.assertEqual(record.writes, [])
+
     def test_a_receipt_is_matched_without_a_buyer_and_a_credit_note_positive(self):
         env = environment()
         owner = company(env)

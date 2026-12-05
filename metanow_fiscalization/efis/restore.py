@@ -25,6 +25,7 @@ BUYER_DIFFERS = "buyer_differs"
 NO_TOTAL = "no_total"
 TAKEN = "taken"
 EINVOICE_UNREAD = "einvoice_unread"
+DECISION_UNREAD = "decision_unread"
 CONFLICT = "conflict"
 
 REASONS = {
@@ -44,6 +45,8 @@ REASONS = {
            "/ The matching document in efis is already linked to another invoice.",
     EINVOICE_UNREAD: "efis nuk dha gjendjen e faturës elektronike; provoni përsëri. "
                      "/ efis did not return the e-invoice state; try again.",
+    DECISION_UNREAD: "efis nuk u përgjigj për kuponin e kësaj fature; rikthimi provohet përsëri herën tjetër. "
+                     "/ efis did not answer for this invoice's receipt; the restore tries again next time.",
     CONFLICT: "Një vlerë e ruajtur ndryshon nga ajo e efis; vlera e ruajtur u mbajt. "
               "/ A stored value differs from efis's; the stored value was kept.",
 }
