@@ -290,6 +290,29 @@
         ],
         "type": "object"
       },
+      "AuthorityNoticeResponse": {
+        "properties": {
+          "notifiedBy": {
+            "type": "string"
+          },
+          "notifiedOn": {
+            "format": "date",
+            "type": "string"
+          },
+          "reference": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "required": [
+          "notifiedOn",
+          "notifiedBy",
+          "reference"
+        ],
+        "type": "object"
+      },
       "AuthorityOnlyInvoice": {
         "properties": {
           "buyerIdentifier": {
@@ -426,6 +449,35 @@
         "required": [
           "kinds",
           "checkRequested"
+        ],
+        "type": "object"
+      },
+      "AuthorityRegistrationRequest": {
+        "properties": {
+          "fiscalisationNumber": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "notifiedOn": {
+            "format": "date",
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "reference": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "required": [
+          "fiscalisationNumber",
+          "notifiedOn",
+          "reference"
         ],
         "type": "object"
       },
@@ -911,6 +963,42 @@
         ],
         "type": "object"
       },
+      "BuildIdentityResponse": {
+        "properties": {
+          "attestation": {
+            "type": "string"
+          },
+          "certifiedFor": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "coreVersion": {
+            "type": "string"
+          },
+          "digest": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "revision": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "required": [
+          "coreVersion",
+          "digest",
+          "revision",
+          "attestation",
+          "certifiedFor"
+        ],
+        "type": "object"
+      },
       "BusinessListResponse": {
         "properties": {
           "businesses": {
@@ -1127,6 +1215,16 @@
               }
             ]
           },
+          "subscription": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/BusinessSubscriptionResponse"
+              }
+            ]
+          },
           "suspended": {
             "type": "boolean"
           },
@@ -1169,6 +1267,98 @@
           "codesConfirmed",
           "paired",
           "registered"
+        ],
+        "type": "object"
+      },
+      "BusinessSubscriptionRequest": {
+        "properties": {
+          "dueAt": {
+            "format": "date-time",
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "graceEndsAt": {
+            "format": "date-time",
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "periodEnd": {
+            "format": "date-time",
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "periodStart": {
+            "format": "date-time",
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "plan": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "required": [
+          "plan",
+          "periodStart",
+          "periodEnd",
+          "dueAt",
+          "graceEndsAt"
+        ],
+        "type": "object"
+      },
+      "BusinessSubscriptionResponse": {
+        "properties": {
+          "dueAt": {
+            "format": "date-time",
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "graceEndsAt": {
+            "format": "date-time",
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "periodEnd": {
+            "format": "date-time",
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "periodStart": {
+            "format": "date-time",
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "plan": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "required": [
+          "plan",
+          "periodStart",
+          "periodEnd",
+          "dueAt",
+          "graceEndsAt"
         ],
         "type": "object"
       },
@@ -1883,6 +2073,9 @@
       },
       "CertificationResponse": {
         "properties": {
+          "build": {
+            "$ref": "#/components/schemas/BuildIdentityResponse"
+          },
           "businesses": {
             "items": {
               "$ref": "#/components/schemas/CertificationBusinessResponse"
@@ -1913,7 +2106,8 @@
           "coreVersion",
           "records",
           "softwareCode",
-          "businesses"
+          "businesses",
+          "build"
         ],
         "type": "object"
       },
@@ -2749,6 +2943,12 @@
             },
             "type": "array"
           },
+          "flags": {
+            "additionalProperties": {
+              "type": "boolean"
+            },
+            "type": "object"
+          },
           "limits": {
             "additionalProperties": {
               "format": "int32",
@@ -2783,7 +2983,8 @@
           "limits",
           "enumerations",
           "rules",
-          "profiles"
+          "profiles",
+          "flags"
         ],
         "type": "object"
       },
@@ -2843,6 +3044,33 @@
         ],
         "type": "object"
       },
+      "CreateInviteRequest": {
+        "properties": {
+          "email": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "name": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "role": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "required": [
+          "email",
+          "name"
+        ],
+        "type": "object"
+      },
       "CreatePartnerRequest": {
         "properties": {
           "kind": {
@@ -2897,6 +3125,20 @@
           "currency",
           "seatPrice",
           "callPrice"
+        ],
+        "type": "object"
+      },
+      "CreateSignInLinkRequest": {
+        "properties": {
+          "email": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "required": [
+          "email"
         ],
         "type": "object"
       },
@@ -3056,6 +3298,129 @@
         ],
         "type": "object"
       },
+      "DeviceIncidentListResponse": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/DeviceIncidentResponse"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "type": "object"
+      },
+      "DeviceIncidentOpenRequest": {
+        "properties": {
+          "businessUnitCode": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "cause": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "deviceCode": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "stoppedAt": {
+            "format": "date-time",
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "type": "object"
+      },
+      "DeviceIncidentResponse": {
+        "properties": {
+          "businessUnitCode": {
+            "type": "string"
+          },
+          "cause": {
+            "type": "string"
+          },
+          "deviceCode": {
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "openedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "receipts": {
+            "items": {
+              "$ref": "#/components/schemas/RegisteredPaperReceipt"
+            },
+            "type": "array"
+          },
+          "registerBy": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "registerSource": {
+            "type": "string"
+          },
+          "repairBy": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "repairSource": {
+            "type": "string"
+          },
+          "restoredAt": {
+            "format": "date-time",
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "stoppedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "businessUnitCode",
+          "deviceCode",
+          "stoppedAt",
+          "cause",
+          "openedAt",
+          "restoredAt",
+          "repairBy",
+          "registerBy",
+          "repairSource",
+          "registerSource",
+          "receipts"
+        ],
+        "type": "object"
+      },
+      "DeviceIncidentRestoreRequest": {
+        "properties": {
+          "restoredAt": {
+            "format": "date-time",
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "type": "object"
+      },
       "DeviceRegistrationListResponse": {
         "properties": {
           "registrations": {
@@ -3188,6 +3553,19 @@
       },
       "DocumentActivity": {
         "properties": {
+          "actingPerson": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ActingPersonView"
+              }
+            ]
+          },
+          "actor": {
+            "type": "string"
+          },
           "occurredAt": {
             "format": "date-time",
             "type": "string"
@@ -3205,7 +3583,8 @@
         "required": [
           "occurredAt",
           "verb",
-          "summary"
+          "summary",
+          "actor"
         ],
         "type": "object"
       },
@@ -3676,6 +4055,131 @@
           "requestBytesRef",
           "responseBytesRef"
         ],
+        "type": "object"
+      },
+      "DocumentExtensionInput": {
+        "properties": {
+          "businessUnitAddress": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "cancellationReason": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "kind": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/DocumentExtensionLineInput"
+            },
+            "type": [
+              "null",
+              "array"
+            ]
+          },
+          "location": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "originalFiscalNumber": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "originalSecurityCode": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "specialBlock": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/SpecialBlockInput"
+              }
+            ]
+          },
+          "taxTotal": {
+            "format": "double",
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "null",
+              "number",
+              "string"
+            ]
+          },
+          "totalDiscount": {
+            "format": "double",
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "null",
+              "number",
+              "string"
+            ]
+          },
+          "untaxedTotal": {
+            "format": "double",
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "null",
+              "number",
+              "string"
+            ]
+          }
+        },
+        "type": "object"
+      },
+      "DocumentExtensionLineInput": {
+        "properties": {
+          "category": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "originalLineIndex": {
+            "format": "int32",
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ]
+          },
+          "taxAmount": {
+            "format": "double",
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "null",
+              "number",
+              "string"
+            ]
+          },
+          "untaxedAmount": {
+            "format": "double",
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "null",
+              "number",
+              "string"
+            ]
+          }
+        },
         "type": "object"
       },
       "DocumentListBuyer": {
@@ -5005,6 +5509,87 @@
           "email",
           "name",
           "password"
+        ],
+        "type": "object"
+      },
+      "InviteResponse": {
+        "properties": {
+          "email": {
+            "type": "string"
+          },
+          "expiresAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string"
+          },
+          "tenantId": {
+            "type": "string"
+          },
+          "token": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "tenantId",
+          "email",
+          "name",
+          "role",
+          "token",
+          "expiresAt"
+        ],
+        "type": "object"
+      },
+      "InviteTargetResponse": {
+        "properties": {
+          "businessName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "email": {
+            "type": "string"
+          },
+          "kind": {
+            "default": "business",
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "partnerId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "partnerName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "role": {
+            "type": "string"
+          },
+          "tenantId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "required": [
+          "tenantId",
+          "businessName",
+          "email",
+          "name",
+          "role"
         ],
         "type": "object"
       },
@@ -6363,6 +6948,83 @@
         ],
         "type": "object"
       },
+      "OnboardingResponse": {
+        "properties": {
+          "authorityNotice": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/AuthorityNoticeResponse"
+              }
+            ]
+          },
+          "blocking": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "fiscalisationNumber": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "ready": {
+            "type": "boolean"
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/OnboardingStepResponse"
+            },
+            "type": "array"
+          },
+          "tenantId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "tenantId",
+          "ready",
+          "steps",
+          "blocking",
+          "fiscalisationNumber",
+          "authorityNotice"
+        ],
+        "type": "object"
+      },
+      "OnboardingStepResponse": {
+        "properties": {
+          "blocks": {
+            "type": "boolean"
+          },
+          "code": {
+            "type": "string"
+          },
+          "detail": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "source": {
+            "type": "string"
+          },
+          "state": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "state",
+          "blocks",
+          "detail",
+          "source"
+        ],
+        "type": "object"
+      },
       "OutageBusinessResponse": {
         "properties": {
           "interruptionCause": {
@@ -6686,6 +7348,38 @@
         "required": [
           "contact",
           "billing"
+        ],
+        "type": "object"
+      },
+      "PartnerInviteResponse": {
+        "properties": {
+          "email": {
+            "type": "string"
+          },
+          "expiresAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "partnerId": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string"
+          },
+          "token": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "partnerId",
+          "email",
+          "name",
+          "role",
+          "token",
+          "expiresAt"
         ],
         "type": "object"
       },
@@ -7905,6 +8599,9 @@
           "certificateStatus": {
             "type": "string"
           },
+          "country": {
+            "type": "string"
+          },
           "deferred": {
             "format": "int32",
             "pattern": "^-?(?:0|[1-9]\\d*)$",
@@ -7963,6 +8660,7 @@
           "tenantId",
           "taxId",
           "name",
+          "country",
           "status",
           "attention",
           "certificateStatus",
@@ -7972,6 +8670,133 @@
           "rejected",
           "oldestDeferredIssuedAt",
           "lastRegisteredAt"
+        ],
+        "type": "object"
+      },
+      "PosCertificateListResponse": {
+        "properties": {
+          "certifiesEachPointOfSale": {
+            "type": "boolean"
+          },
+          "expiryAlerts": {
+            "items": {
+              "format": "int32",
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ]
+            },
+            "type": "array"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/PosCertificateView"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "certifiesEachPointOfSale",
+          "expiryAlerts",
+          "items"
+        ],
+        "type": "object"
+      },
+      "PosCertificateView": {
+        "properties": {
+          "businessUnitCode": {
+            "type": "string"
+          },
+          "daysLeft": {
+            "format": "int32",
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ]
+          },
+          "deviceCode": {
+            "type": "string"
+          },
+          "expiryAlert": {
+            "format": "int32",
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ]
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "issuedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "revokeReason": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "revokedAt": {
+            "format": "date-time",
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "serialNumber": {
+            "type": "string"
+          },
+          "state": {
+            "type": "string"
+          },
+          "supersededAt": {
+            "format": "date-time",
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "supersededBy": {
+            "format": "uuid",
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "thumbprint": {
+            "type": "string"
+          },
+          "validFrom": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "validUntil": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "businessUnitCode",
+          "deviceCode",
+          "state",
+          "thumbprint",
+          "serialNumber",
+          "validFrom",
+          "validUntil",
+          "daysLeft",
+          "expiryAlert",
+          "issuedAt",
+          "supersededAt",
+          "supersededBy",
+          "revokedAt",
+          "revokeReason"
         ],
         "type": "object"
       },
@@ -8030,6 +8855,179 @@
           "seatPrice",
           "callPrice",
           "createdAt"
+        ],
+        "type": "object"
+      },
+      "PrintDecisionLine": {
+        "properties": {
+          "taxLetter": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "taxLetter"
+        ],
+        "type": "object"
+      },
+      "PrintDecisionResponse": {
+        "properties": {
+          "fiscalNumber": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/PrintDecisionLine"
+            },
+            "type": [
+              "null",
+              "array"
+            ]
+          },
+          "qr": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "reason": {
+            "type": "string"
+          },
+          "registrationCode": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "retryAfterSeconds": {
+            "format": "int32",
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ]
+          },
+          "securityCode": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "taxGroups": {
+            "items": {
+              "$ref": "#/components/schemas/PrintDecisionTaxGroup"
+            },
+            "type": [
+              "null",
+              "array"
+            ]
+          },
+          "totals": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/PrintDecisionTotals"
+              }
+            ]
+          },
+          "unsent": {
+            "format": "int32",
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ]
+          },
+          "verdict": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "verdict",
+          "reason",
+          "fiscalNumber",
+          "securityCode",
+          "registrationCode",
+          "qr",
+          "unsent",
+          "retryAfterSeconds"
+        ],
+        "type": "object"
+      },
+      "PrintDecisionTaxGroup": {
+        "properties": {
+          "taxAmount": {
+            "format": "double",
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "number",
+              "string"
+            ]
+          },
+          "taxLetter": {
+            "type": "string"
+          },
+          "taxRate": {
+            "format": "double",
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "number",
+              "string"
+            ]
+          },
+          "taxableAmount": {
+            "format": "double",
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "number",
+              "string"
+            ]
+          }
+        },
+        "required": [
+          "taxLetter",
+          "taxRate",
+          "taxableAmount",
+          "taxAmount"
+        ],
+        "type": "object"
+      },
+      "PrintDecisionTotals": {
+        "properties": {
+          "tax": {
+            "format": "double",
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "number",
+              "string"
+            ]
+          },
+          "total": {
+            "format": "double",
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "number",
+              "string"
+            ]
+          },
+          "untaxed": {
+            "format": "double",
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "number",
+              "string"
+            ]
+          }
+        },
+        "required": [
+          "untaxed",
+          "tax",
+          "total"
         ],
         "type": "object"
       },
@@ -8434,6 +9432,9 @@
       },
       "QueueRowResponse": {
         "properties": {
+          "country": {
+            "type": "string"
+          },
           "documentId": {
             "format": "uuid",
             "type": "string"
@@ -8463,6 +9464,7 @@
         "required": [
           "tenantId",
           "taxId",
+          "country",
           "documentId",
           "fiscalNumber",
           "state",
@@ -8522,6 +9524,569 @@
           "admittedUntil",
           "source",
           "anchorUnconfirmed"
+        ],
+        "type": "object"
+      },
+      "ReceiptCopyResponse": {
+        "properties": {
+          "copy": {
+            "format": "int32",
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ]
+          },
+          "fiscalNumber": {
+            "type": "string"
+          },
+          "marker": {
+            "type": "string"
+          },
+          "offline": {
+            "type": "boolean"
+          },
+          "qr": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "registrationCode": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "securityCode": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "required": [
+          "marker",
+          "copy",
+          "offline",
+          "fiscalNumber",
+          "securityCode",
+          "registrationCode",
+          "qr"
+        ],
+        "type": "object"
+      },
+      "ReceiptDeliveryConsent": {
+        "properties": {
+          "electronicOnly": {
+            "type": "boolean"
+          },
+          "givenAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "givenAt",
+          "electronicOnly"
+        ],
+        "type": "object"
+      },
+      "ReceiptDeliveryConsentInput": {
+        "properties": {
+          "electronicOnly": {
+            "type": [
+              "null",
+              "boolean"
+            ]
+          },
+          "given": {
+            "type": [
+              "null",
+              "boolean"
+            ]
+          },
+          "givenAt": {
+            "format": "date-time",
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "type": "object"
+      },
+      "ReceiptDeliveryOutcomeRequest": {
+        "properties": {
+          "outcome": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "reason": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "type": "object"
+      },
+      "ReceiptDeliveryRequest": {
+        "properties": {
+          "channel": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "consent": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ReceiptDeliveryConsentInput"
+              }
+            ]
+          },
+          "contact": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "operatorCode": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "paper": {
+            "type": [
+              "null",
+              "boolean"
+            ]
+          }
+        },
+        "type": "object"
+      },
+      "ReceiptDeliveryResponse": {
+        "properties": {
+          "channel": {
+            "type": "string"
+          },
+          "consent": {
+            "$ref": "#/components/schemas/ReceiptDeliveryConsent"
+          },
+          "contact": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "contactErasedBy": {
+            "format": "date-time",
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "documentId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "failureReason": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "fallback": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "fiscalNumber": {
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "operatorCode": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "paper": {
+            "type": "boolean"
+          },
+          "receiptHref": {
+            "type": "string"
+          },
+          "receiptLink": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "receiptLinkExpiresAt": {
+            "format": "date-time",
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "reportBy": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "requestedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "settledAt": {
+            "format": "date-time",
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "status": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "documentId",
+          "fiscalNumber",
+          "channel",
+          "status",
+          "paper",
+          "consent",
+          "operatorCode",
+          "requestedAt",
+          "reportBy",
+          "settledAt",
+          "failureReason",
+          "fallback",
+          "contact",
+          "contactErasedBy",
+          "receiptHref",
+          "receiptLink",
+          "receiptLinkExpiresAt"
+        ],
+        "type": "object"
+      },
+      "ReceiptKindFigures": {
+        "properties": {
+          "receipts": {
+            "format": "int32",
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ]
+          },
+          "tax": {
+            "format": "double",
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "number",
+              "string"
+            ]
+          },
+          "total": {
+            "format": "double",
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "number",
+              "string"
+            ]
+          },
+          "untaxed": {
+            "format": "double",
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "number",
+              "string"
+            ]
+          }
+        },
+        "required": [
+          "receipts",
+          "total",
+          "tax",
+          "untaxed"
+        ],
+        "type": "object"
+      },
+      "ReceiptPaymentFigures": {
+        "properties": {
+          "amount": {
+            "format": "double",
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "number",
+              "string"
+            ]
+          },
+          "method": {
+            "type": "string"
+          },
+          "payments": {
+            "format": "int32",
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ]
+          }
+        },
+        "required": [
+          "method",
+          "payments",
+          "amount"
+        ],
+        "type": "object"
+      },
+      "ReceiptPreviewResponse": {
+        "properties": {
+          "rows": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "verdict": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "verdict",
+          "rows"
+        ],
+        "type": "object"
+      },
+      "ReceiptReportFigures": {
+        "properties": {
+          "byPaymentMethod": {
+            "items": {
+              "$ref": "#/components/schemas/ReceiptPaymentFigures"
+            },
+            "type": "array"
+          },
+          "byTaxLetter": {
+            "items": {
+              "$ref": "#/components/schemas/ReceiptTaxLetterFigures"
+            },
+            "type": "array"
+          },
+          "cancellations": {
+            "$ref": "#/components/schemas/ReceiptKindFigures"
+          },
+          "offlinePrinted": {
+            "format": "int32",
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ]
+          },
+          "pointOfSale": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "receipts": {
+            "format": "int32",
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ]
+          },
+          "refused": {
+            "format": "int32",
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ]
+          },
+          "returns": {
+            "$ref": "#/components/schemas/ReceiptKindFigures"
+          },
+          "sales": {
+            "$ref": "#/components/schemas/ReceiptKindFigures"
+          },
+          "tax": {
+            "format": "double",
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "number",
+              "string"
+            ]
+          },
+          "total": {
+            "format": "double",
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "number",
+              "string"
+            ]
+          },
+          "turnover": {
+            "format": "double",
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "number",
+              "string"
+            ]
+          },
+          "turnoverTax": {
+            "format": "double",
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "number",
+              "string"
+            ]
+          },
+          "unaccepted": {
+            "format": "int32",
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ]
+          },
+          "unit": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "untaxed": {
+            "format": "double",
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "number",
+              "string"
+            ]
+          }
+        },
+        "required": [
+          "unit",
+          "pointOfSale",
+          "receipts",
+          "sales",
+          "returns",
+          "cancellations",
+          "offlinePrinted",
+          "unaccepted",
+          "refused",
+          "total",
+          "tax",
+          "untaxed",
+          "turnover",
+          "turnoverTax",
+          "byTaxLetter",
+          "byPaymentMethod"
+        ],
+        "type": "object"
+      },
+      "ReceiptReportResponse": {
+        "properties": {
+          "currency": {
+            "type": "string"
+          },
+          "from": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "pointsOfSale": {
+            "items": {
+              "$ref": "#/components/schemas/ReceiptReportFigures"
+            },
+            "type": "array"
+          },
+          "to": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "totals": {
+            "$ref": "#/components/schemas/ReceiptReportFigures"
+          },
+          "units": {
+            "items": {
+              "$ref": "#/components/schemas/ReceiptReportFigures"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "from",
+          "to",
+          "currency",
+          "totals",
+          "units",
+          "pointsOfSale"
+        ],
+        "type": "object"
+      },
+      "ReceiptTaxLetterFigures": {
+        "properties": {
+          "base": {
+            "format": "double",
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "number",
+              "string"
+            ]
+          },
+          "letter": {
+            "type": "string"
+          },
+          "rate": {
+            "format": "double",
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "number",
+              "string"
+            ]
+          },
+          "rateFromProfile": {
+            "type": "boolean"
+          },
+          "receipts": {
+            "format": "int32",
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ]
+          },
+          "tax": {
+            "format": "double",
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "number",
+              "string"
+            ]
+          }
+        },
+        "required": [
+          "letter",
+          "receipts",
+          "base",
+          "tax",
+          "rate",
+          "rateFromProfile"
         ],
         "type": "object"
       },
@@ -8777,6 +10342,20 @@
         ],
         "type": "object"
       },
+      "RedeemInviteRequest": {
+        "properties": {
+          "password": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "required": [
+          "password"
+        ],
+        "type": "object"
+      },
       "RefusalExplanation": {
         "properties": {
           "causeEn": {
@@ -8811,6 +10390,27 @@
           "causeEn",
           "nextSq",
           "nextEn"
+        ],
+        "type": "object"
+      },
+      "RegisteredPaperReceipt": {
+        "properties": {
+          "documentId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "recordedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "serial": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "serial",
+          "documentId",
+          "recordedAt"
         ],
         "type": "object"
       },
@@ -8859,6 +10459,17 @@
           "software",
           "devices"
         ],
+        "type": "object"
+      },
+      "ReprintRequest": {
+        "properties": {
+          "operatorCode": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
         "type": "object"
       },
       "ResetCodeResponse": {
@@ -9055,6 +10666,12 @@
       },
       "SessionResponse": {
         "properties": {
+          "country": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
           "level": {
             "default": "business",
             "type": "string"
@@ -9125,6 +10742,7 @@
           "tenantId",
           "taxId",
           "tenantName",
+          "country",
           "tenants"
         ],
         "type": "object"
@@ -9139,6 +10757,9 @@
               "null",
               "array"
             ]
+          },
+          "country": {
+            "type": "string"
           },
           "role": {
             "type": [
@@ -9159,7 +10780,8 @@
         "required": [
           "tenantId",
           "taxId",
-          "tenantName"
+          "tenantName",
+          "country"
         ],
         "type": "object"
       },
@@ -9173,6 +10795,65 @@
           }
         },
         "required": [
+          "role"
+        ],
+        "type": "object"
+      },
+      "SignInLinkResponse": {
+        "properties": {
+          "email": {
+            "type": "string"
+          },
+          "expiresAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string"
+          },
+          "tenantId": {
+            "type": "string"
+          },
+          "token": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "tenantId",
+          "email",
+          "name",
+          "role",
+          "token",
+          "expiresAt"
+        ],
+        "type": "object"
+      },
+      "SignInLinkTargetResponse": {
+        "properties": {
+          "businessName": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string"
+          },
+          "tenantId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "tenantId",
+          "businessName",
+          "email",
+          "name",
           "role"
         ],
         "type": "object"
@@ -9263,6 +10944,24 @@
           "reference",
           "recordedAt"
         ],
+        "type": "object"
+      },
+      "SpecialBlockInput": {
+        "properties": {
+          "incidentId": {
+            "format": "uuid",
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "serial": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
         "type": "object"
       },
       "StampPdfRequest": {
@@ -9541,6 +11240,16 @@
               "boolean"
             ]
           },
+          "extension": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/DocumentExtensionInput"
+              }
+            ]
+          },
           "fees": {
             "items": {
               "$ref": "#/components/schemas/FeeInput"
@@ -9707,6 +11416,58 @@
         ],
         "type": "object"
       },
+      "SubscriptionHealth": {
+        "properties": {
+          "dueAt": {
+            "format": "date-time",
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "endsIn": {
+            "format": "int32",
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ]
+          },
+          "graceEndsAt": {
+            "format": "date-time",
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "overdue": {
+            "type": "boolean"
+          },
+          "periodEnd": {
+            "format": "date-time",
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "plan": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "required": [
+          "plan",
+          "periodEnd",
+          "dueAt",
+          "graceEndsAt",
+          "endsIn",
+          "overdue"
+        ],
+        "type": "object"
+      },
       "SupplyPeriodInput": {
         "properties": {
           "end": {
@@ -9839,6 +11600,9 @@
           "authorityEnvironment": {
             "type": "string"
           },
+          "build": {
+            "$ref": "#/components/schemas/BuildIdentityResponse"
+          },
           "certificate": {
             "oneOf": [
               {
@@ -9879,7 +11643,8 @@
           "signer",
           "certificate",
           "authorityEnvironment",
-          "einvoicing"
+          "einvoicing",
+          "build"
         ],
         "type": "object"
       },
@@ -10135,8 +11900,28 @@
           "status": {
             "type": "string"
           },
+          "subscription": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/SubscriptionHealth"
+              }
+            ]
+          },
           "tenantId": {
             "type": "string"
+          },
+          "webhooks": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/WebhookEndpointHealth"
+              }
+            ]
           }
         },
         "required": [
@@ -11431,6 +13216,34 @@
         ],
         "type": "object"
       },
+      "TwoFactorEnrolmentResponse": {
+        "properties": {
+          "challenge": {
+            "type": "string"
+          },
+          "expiresAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "link": {
+            "type": "string"
+          },
+          "qrSvg": {
+            "type": "string"
+          },
+          "secret": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "challenge",
+          "expiresAt",
+          "secret",
+          "link",
+          "qrSvg"
+        ],
+        "type": "object"
+      },
       "TwoFactorRemoveRequest": {
         "properties": {
           "code": {
@@ -11665,6 +13478,30 @@
         ],
         "type": "object"
       },
+      "UpdateWebhookRequest": {
+        "properties": {
+          "events": {
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "null",
+              "array"
+            ]
+          },
+          "url": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "required": [
+          "url",
+          "events"
+        ],
+        "type": "object"
+      },
       "UploadLinkCertificateRequest": {
         "properties": {
           "passphrase": {
@@ -11861,8 +13698,30 @@
               "string"
             ]
           },
+          "resends": {
+            "default": 0,
+            "format": "int32",
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ]
+          },
+          "resentAt": {
+            "format": "date-time",
+            "type": [
+              "null",
+              "string"
+            ]
+          },
           "state": {
             "type": "string"
+          },
+          "type": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         },
         "required": [
@@ -11875,6 +13734,30 @@
           "createdAt",
           "nextAttemptAt",
           "deliveredAt"
+        ],
+        "type": "object"
+      },
+      "WebhookEndpointHealth": {
+        "properties": {
+          "oldestFailingSince": {
+            "format": "date-time",
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "switchedOff": {
+            "format": "int32",
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ]
+          }
+        },
+        "required": [
+          "switchedOff",
+          "oldestFailingSince"
         ],
         "type": "object"
       },
@@ -11905,15 +13788,35 @@
               "string"
             ]
           },
+          "disabledReason": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
           "events": {
             "items": {
               "type": "string"
             },
             "type": "array"
           },
+          "failingSince": {
+            "format": "date-time",
+            "type": [
+              "null",
+              "string"
+            ]
+          },
           "id": {
             "format": "uuid",
             "type": "string"
+          },
+          "previousSecretUntil": {
+            "format": "date-time",
+            "type": [
+              "null",
+              "string"
+            ]
           },
           "secret": {
             "type": [
@@ -15402,6 +17305,89 @@
         ]
       }
     },
+    "/v1/billing/businesses/{tenantId}/subscription": {
+      "post": {
+        "operationId": "BillingSetBusinessSubscription",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Billing-Key",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "tenantId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "$ref": "#/components/schemas/BusinessSubscriptionRequest"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BusinessResponse"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformError"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformError"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformError"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        },
+        "tags": [
+          "Billing"
+        ]
+      }
+    },
     "/v1/billing/businesses/{tenantId}/suspension": {
       "post": {
         "operationId": "BillingSetBusinessSuspension",
@@ -15517,6 +17503,64 @@
               }
             },
             "description": "Unauthorized"
+          }
+        },
+        "tags": [
+          "Usage"
+        ]
+      }
+    },
+    "/v1/billing/partners/{partnerId}/businesses": {
+      "get": {
+        "operationId": "BillingListPartnerBusinesses",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Billing-Key",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "partnerId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BusinessListResponse"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformError"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformError"
+                }
+              }
+            },
+            "description": "Not Found"
           }
         },
         "tags": [
@@ -19214,6 +21258,7 @@
     },
     "/v1/certificates": {
       "get": {
+        "description": "The business's certificates as metadata: no keystore and no password. A partner key naming its own business may read this, so a connected system can say whether a certificate is installed and when it expires, but installing or replacing one is refused to a key with certificate_is_the_taxpayers.",
         "operationId": "ListCertificates",
         "parameters": [
           {
@@ -19226,6 +21271,13 @@
           {
             "in": "header",
             "name": "X-Session",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Credential",
             "schema": {
               "type": "string"
             }
@@ -19251,6 +21303,16 @@
               }
             },
             "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformError"
+                }
+              }
+            },
+            "description": "Forbidden"
           }
         },
         "tags": [
@@ -21025,6 +23087,355 @@
         ]
       }
     },
+    "/v1/device-incidents": {
+      "get": {
+        "description": "The business's device incidents, latest stop first, each with its deadlines and the paper receipts registered under it.",
+        "operationId": "ListDeviceIncidents",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Tenant-Id",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Session",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Credential",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeviceIncidentListResponse"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformError"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformError"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformError"
+                }
+              }
+            },
+            "description": "Conflict"
+          }
+        },
+        "tags": [
+          "Device incidents"
+        ]
+      },
+      "post": {
+        "description": "Records that a point of sale stopped working completely, and when. Receipts written meanwhile on paper from the special block are registered through POST /v1/documents with extension.specialBlock naming this incident and the paper's serial, and issuedAt the time written on the paper. The answer carries the two deadlines the stop starts: repairBy and registerBy. 409 device_incident_already_open when the point of sale already has an open incident; 422 stopped_at_in_the_future, incident_incomplete; 409 device_incident_not_applicable where the taxpayer's country has no special block.",
+        "operationId": "OpenDeviceIncident",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Tenant-Id",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Session",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Credential",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "With a partner key only: your own opaque id for the person who acted (not an email). Recorded on the activity this call writes, beside the partner's client system. Never used for authorisation.",
+            "in": "header",
+            "name": "X-Acting-User-Id",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "With a partner key only, optional: the person's display name, percent-encoded UTF-8; up to 200 characters once decoded.",
+            "in": "header",
+            "name": "X-Acting-User-Name",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "With a partner key only, sent with X-Acting-User-Id: ui (pressed in your interface), api (through your API), or concierge (the person confirmed a Concierge proposal).",
+            "in": "header",
+            "name": "X-Acting-Via",
+            "schema": {
+              "enum": [
+                "api",
+                "concierge",
+                "ui"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "$ref": "#/components/schemas/DeviceIncidentOpenRequest"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeviceIncidentResponse"
+                }
+              }
+            },
+            "description": "Created"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformError"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformError"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformError"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformError"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        },
+        "tags": [
+          "Device incidents"
+        ]
+      }
+    },
+    "/v1/device-incidents/{id}/restore": {
+      "post": {
+        "description": "Records that the point of sale works again, or a replacement does. Once, and never before the stop or later than now (422 restored_at_out_of_order), nor before the time on a paper receipt already registered under the incident (409 restore_before_a_registered_receipt). 409 device_incident_already_restored, 404 not_found.",
+        "operationId": "RestoreDeviceIncident",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Tenant-Id",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Session",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Credential",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "With a partner key only: your own opaque id for the person who acted (not an email). Recorded on the activity this call writes, beside the partner's client system. Never used for authorisation.",
+            "in": "header",
+            "name": "X-Acting-User-Id",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "With a partner key only, optional: the person's display name, percent-encoded UTF-8; up to 200 characters once decoded.",
+            "in": "header",
+            "name": "X-Acting-User-Name",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "With a partner key only, sent with X-Acting-User-Id: ui (pressed in your interface), api (through your API), or concierge (the person confirmed a Concierge proposal).",
+            "in": "header",
+            "name": "X-Acting-Via",
+            "schema": {
+              "enum": [
+                "api",
+                "concierge",
+                "ui"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "$ref": "#/components/schemas/DeviceIncidentRestoreRequest"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeviceIncidentResponse"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformError"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformError"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformError"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformError"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformError"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        },
+        "tags": [
+          "Device incidents"
+        ]
+      }
+    },
     "/v1/devices": {
       "get": {
         "operationId": "ListDeviceRegistrations",
@@ -21224,7 +23635,7 @@
     },
     "/v1/document-batches": {
       "post": {
-        "description": "Rate limited per taxpayer: a budget of submissions per minute (Efis:RateLimits:DocumentWritesPerMinute, 600 unless the deployment says otherwise), per caller of a taxpayer; a batch costs one per document and is refused whole when it does not fit. Every answer carries RateLimit-Limit, RateLimit-Remaining and RateLimit-Reset; a refusal is 429 rate_limited with Retry-After, and spends no number.",
+        "description": "With a partner key, X-Acting-User-Id and X-Acting-Via are required: they name the person who acted, which efis records on the document and shows the taxpayer. Without them the call is refused with 400 acting_person_required and no number is spent. A signed-in person and a paired business credential send neither. Rate limited per taxpayer: a budget of submissions per minute (Efis:RateLimits:DocumentWritesPerMinute, 600 unless the deployment says otherwise), per caller of a taxpayer; a batch costs one per document and is refused whole when it does not fit. Every answer carries RateLimit-Limit, RateLimit-Remaining and RateLimit-Reset; a refusal is 429 rate_limited with Retry-After, and spends no number.",
         "operationId": "SubmitDocumentBatch",
         "parameters": [
           {
@@ -21522,7 +23933,7 @@
         ]
       },
       "post": {
-        "description": "Issues the document. 202 means it is issued (state numbered, with its fiscal number and security code) and not yet registered by the authority: registrationCode is null. Registration follows without another call. The result arrives as a webhook (document.fiscalised, document.deferred or document.rejected), and GET /v1/documents/{id} shows it in state at any time; GET /v1/documents/{id}/steps shows a step that waits for a person. A send the authority could not receive is retried by efis, and one it refused is never resent; there is no resend call. Rate limited per taxpayer: a budget of submissions per minute (Efis:RateLimits:DocumentWritesPerMinute, 600 unless the deployment says otherwise), per caller of a taxpayer; a batch costs one per document and is refused whole when it does not fit. Every answer carries RateLimit-Limit, RateLimit-Remaining and RateLimit-Reset; a refusal is 429 rate_limited with Retry-After, and spends no number.",
+        "description": "Issues the document. With a partner key, X-Acting-User-Id and X-Acting-Via are required: they name the person who acted, which efis records on the document and shows the taxpayer. Without them the call is refused with 400 acting_person_required and no number is spent. A signed-in person and a paired business credential send neither. 202 means it is issued (state numbered, with its fiscal number and security code) and not yet registered by the authority: registrationCode is null. Registration follows without another call. The result arrives as a webhook (document.fiscalised, document.deferred or document.rejected), and GET /v1/documents/{id} shows it in state at any time; GET /v1/documents/{id}/steps shows a step that waits for a person. A send the authority could not receive is retried by efis, and one it refused is never resent; there is no resend call. Rate limited per taxpayer: a budget of submissions per minute (Efis:RateLimits:DocumentWritesPerMinute, 600 unless the deployment says otherwise), per caller of a taxpayer; a batch costs one per document and is refused whole when it does not fit. Every answer carries RateLimit-Limit, RateLimit-Remaining and RateLimit-Reset; a refusal is 429 rate_limited with Retry-After, and spends no number.",
         "operationId": "SubmitDocument",
         "parameters": [
           {
@@ -22197,8 +24608,157 @@
         ]
       }
     },
+    "/v1/documents/{id}/copies": {
+      "post": {
+        "description": "Hands the till a copy of this receipt to print, marked as a copy (marker). Nothing is sent, numbered or sealed: the copy carries the receipt's own fiscal number, security code and QR code as they were issued. Every copy is written to the business's activity log with who asked and when, and copy counts them: a till's own credential names the operator in operatorCode (422 operator_required without it). Only for a receipt the till printed: 409 receipt_not_printed while it waits for the authority's answer, 409 receipt_refused when the authority refused it. Only for a taxpayer whose country transmits a document before it is printed (the sendBeforePrint flag of GET /v1/profiles/{country}); elsewhere 409 copy_not_applicable, and the printout is GET /v1/documents/{id}/pdf.",
+        "operationId": "ReprintDocument",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Tenant-Id",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Session",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Credential",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "With a partner key only: your own opaque id for the person who acted (not an email). Recorded on the activity this call writes, beside the partner's client system. Never used for authorisation.",
+            "in": "header",
+            "name": "X-Acting-User-Id",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "With a partner key only, optional: the person's display name, percent-encoded UTF-8; up to 200 characters once decoded.",
+            "in": "header",
+            "name": "X-Acting-User-Name",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "With a partner key only, sent with X-Acting-User-Id: ui (pressed in your interface), api (through your API), or concierge (the person confirmed a Concierge proposal).",
+            "in": "header",
+            "name": "X-Acting-Via",
+            "schema": {
+              "enum": [
+                "api",
+                "concierge",
+                "ui"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "$ref": "#/components/schemas/ReprintRequest"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReceiptCopyResponse"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformError"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformError"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformError"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformError"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformError"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        },
+        "tags": [
+          "Documents"
+        ]
+      }
+    },
     "/v1/documents/{id}/corrections": {
       "post": {
+        "description": "Corrects the document. With a partner key, X-Acting-User-Id and X-Acting-Via are required: they name the person who acted, which efis records on the document and shows the taxpayer. Without them the call is refused with 400 acting_person_required and no number is spent. A signed-in person and a paired business credential send neither. A preview (preview=true) numbers nothing, so it names nobody.",
         "operationId": "CorrectDocument",
         "parameters": [
           {
@@ -22344,6 +24904,154 @@
               }
             },
             "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformError"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        },
+        "tags": [
+          "Documents"
+        ]
+      }
+    },
+    "/v1/documents/{id}/deliveries": {
+      "post": {
+        "description": "Asks for this receipt to be handed to the buyer in electronic form. Paper is the default: nothing is sent unless the till asks, for this receipt, carrying the buyer's consent (consent.given true; consent.givenAt, never later than now). channel is one of the profile's delivery.channel values: email, which efis announces on the webhook topic receipt.delivery_requested for the integrator to send (efis sends no email), or till, which the till hands over itself. contact is the email address for email and is refused for till; sms is refused with channel_not_offered, since efis has no SMS sender. paper is true unless the buyer takes no paper receipt; paper false needs consent.electronicOnly true, and is admitted only where the profile admits an electronic-only receipt for this receipt's payments (422 electronic_only_not_established otherwise: hand the paper as well). A till's own credential names the operator in operatorCode. The consent is recorded without the contact, the request and its outcome are written to the activity log, and the contact is deleted a short window after the outcome. 201 with status requested, or with status failed and fallback paper when the delivery cannot go (efis cannot render the receipt, or no live endpoint is subscribed to send it): hand the paper receipt. 409 receipt_not_printed while the receipt waits for the authority's answer; 409 receipt_refused when the authority refused it. Only where the country transmits a receipt before it is printed.",
+        "operationId": "RequestReceiptDelivery",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Tenant-Id",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Session",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Credential",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "With a partner key only: your own opaque id for the person who acted (not an email). Recorded on the activity this call writes, beside the partner's client system. Never used for authorisation.",
+            "in": "header",
+            "name": "X-Acting-User-Id",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "With a partner key only, optional: the person's display name, percent-encoded UTF-8; up to 200 characters once decoded.",
+            "in": "header",
+            "name": "X-Acting-User-Name",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "With a partner key only, sent with X-Acting-User-Id: ui (pressed in your interface), api (through your API), or concierge (the person confirmed a Concierge proposal).",
+            "in": "header",
+            "name": "X-Acting-Via",
+            "schema": {
+              "enum": [
+                "api",
+                "concierge",
+                "ui"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "$ref": "#/components/schemas/ReceiptDeliveryRequest"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReceiptDeliveryResponse"
+                }
+              }
+            },
+            "description": "Created"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformError"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformError"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformError"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformError"
+                }
+              }
+            },
+            "description": "Conflict"
           },
           "422": {
             "content": {
@@ -22746,6 +25454,109 @@
         ]
       }
     },
+    "/v1/documents/{id}/print-decision": {
+      "get": {
+        "description": "What the till may do with this receipt now: wait (ask again after retryAfterSeconds), fiscalised (print it with its registrationCode), offline (print it marked OFFLINE; efis keeps sending it) or refused (never printed as a fiscal document). It carries the QR code's text as it was sealed when the receipt was issued, and unsent, the count of this taxpayer's receipts the authority has not received. lines carries, per line and in the order the lines were submitted, taxLetter: the VAT letter the line's tax group prints under, read from what was sealed at issue. The letter is efis's answer from the authority's letter table, published as country profile data, so a till never keeps a copy of that table nor guesses a letter; a line the table has no letter for is refused before the receipt is numbered. taxGroups carries the receipt's totals per VAT letter, in the order they were sealed: taxLetter, taxRate (percent, as the same letter table gave it when the receipt was sealed, recorded with the receipt then), taxableAmount (what the tax is charged on) and taxAmount; and totals carries its untaxed, tax and total. Both are read from what was sealed at issue -- the figures the authority's own copy carries, with the signs they were sealed with -- so a till prints them as given and adds nothing up. lines, taxGroups and totals are null on a refused receipt. Nothing is sent, numbered or sealed by this call, so asking again is free and always gives the same answer until the authority's changes it. The first answer other than wait is recorded as what the till printed first, and a later one does not replace it. Only for a taxpayer whose country transmits a document before it is printed (the sendBeforePrint flag of GET /v1/profiles/{country}); elsewhere it is 409 and the printout is GET /v1/documents/{id}/pdf.",
+        "operationId": "GetDocumentPrintDecision",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Tenant-Id",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Session",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Credential",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PrintDecisionResponse"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformError"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformError"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformError"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformError"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformError"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        },
+        "tags": [
+          "Documents"
+        ]
+      }
+    },
     "/v1/documents/{id}/reason-code": {
       "post": {
         "description": "Declares why a document the worker parked for a missing reason code is late, and sends it again. Only a person may declare it (X-Session; a machine credential is refused): the code is the taxpayer's statement to the authority and must match the real cause. Who chose it and why are kept on the document's record. A document that is not parked for a missing reason (409 not_parked_for_missing_reason) or already has a declared cause (409 reason_already_declared) is refused.",
@@ -22808,6 +25619,109 @@
               }
             },
             "description": "Accepted"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformError"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformError"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformError"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformError"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformError"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        },
+        "tags": [
+          "Documents"
+        ]
+      }
+    },
+    "/v1/documents/{id}/receipt-preview": {
+      "get": {
+        "description": "This receipt as its paper prints it, as rows of text, for a person to look at: efis's composition of the coupon sealed at issue, the same rows the PDF and the printer draw, with the fixed texts and the security code, marked OFFLINE where the paper is; the logo and the QR code stand as a marker on their own row. A read: nothing is signed, numbered, sent or recorded, and the till's first print decision is not taken by it. Not a copy: a reprint is POST /v1/documents/{id}/copies. 409 receipt_not_printed while the receipt waits for the authority's answer, 409 receipt_refused when the authority refused it, 409 receipt_render_unavailable when efis cannot compose it as the paper prints it. Only for a taxpayer whose country transmits a document before it is printed and whose receipts efis renders; elsewhere 409 receipt_preview_not_applicable, and the printout is GET /v1/documents/{id}/pdf.",
+        "operationId": "GetDocumentReceiptPreview",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Tenant-Id",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Session",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Credential",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReceiptPreviewResponse"
+                }
+              }
+            },
+            "description": "OK"
           },
           "401": {
             "content": {
@@ -24904,6 +27818,254 @@
         ]
       }
     },
+    "/v1/exports/inspection/log": {
+      "get": {
+        "description": "The business's activity log for a period (from inclusive, to exclusive, each with an explicit offset; at most a year and a day), oldest first, for an inspector who asks. format=csv (the default) or pdf. pos keeps only the entries this platform can attribute to one point of sale: those whose object is a receipt issued there, and those whose own record names that point of sale. An entry attributed to none is not in a point-of-sale export, and the file states which point of sale it covers. X-Content-SHA256 is the SHA-256 of the bytes returned; X-Log-Range-SHA256 is the digest of the stored rows the file lists, taken from the store and not from the file; X-Log-Seals lists ordinal:digest of the tamper-evident seals whose ranges reach into the period. The export is itself logged with its hash. 400 invalid_period or invalid_format. Owner, Accountant or Auditor only.",
+        "operationId": "ExportInspectionLog",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Tenant-Id",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Session",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Credential",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "from",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "to",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "pos",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "format",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "With a partner key only: your own opaque id for the person who acted (not an email). Recorded on the activity this call writes, beside the partner's client system. Never used for authorisation.",
+            "in": "header",
+            "name": "X-Acting-User-Id",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "With a partner key only, optional: the person's display name, percent-encoded UTF-8; up to 200 characters once decoded.",
+            "in": "header",
+            "name": "X-Acting-User-Name",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "With a partner key only, sent with X-Acting-User-Id: ui (pressed in your interface), api (through your API), or concierge (the person confirmed a Concierge proposal).",
+            "in": "header",
+            "name": "X-Acting-Via",
+            "schema": {
+              "enum": [
+                "api",
+                "concierge",
+                "ui"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformError"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformError"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformError"
+                }
+              }
+            },
+            "description": "Forbidden"
+          }
+        },
+        "tags": [
+          "Exports"
+        ]
+      }
+    },
+    "/v1/exports/inspection/untransmitted": {
+      "get": {
+        "description": "The receipts issued in a period that the authority has not received yet (numbered or deferred, a parked one included), optionally for one point of sale (pos), for an inspector who asks. format=csv (the default) or pdf. X-Content-SHA256 is the SHA-256 of the bytes returned, and each row carries that receipt's own stored security code. The export is itself logged with its hash. 400 invalid_period or invalid_format. Owner, Accountant or Auditor only.",
+        "operationId": "ExportInspectionUntransmitted",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Tenant-Id",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Session",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Credential",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "from",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "to",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "pos",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "format",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "With a partner key only: your own opaque id for the person who acted (not an email). Recorded on the activity this call writes, beside the partner's client system. Never used for authorisation.",
+            "in": "header",
+            "name": "X-Acting-User-Id",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "With a partner key only, optional: the person's display name, percent-encoded UTF-8; up to 200 characters once decoded.",
+            "in": "header",
+            "name": "X-Acting-User-Name",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "With a partner key only, sent with X-Acting-User-Id: ui (pressed in your interface), api (through your API), or concierge (the person confirmed a Concierge proposal).",
+            "in": "header",
+            "name": "X-Acting-Via",
+            "schema": {
+              "enum": [
+                "api",
+                "concierge",
+                "ui"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformError"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformError"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformError"
+                }
+              }
+            },
+            "description": "Forbidden"
+          }
+        },
+        "tags": [
+          "Exports"
+        ]
+      }
+    },
     "/v1/exports/offboarding": {
       "get": {
         "operationId": "ExportOffboardingArchive",
@@ -25104,6 +28266,114 @@
         ]
       }
     },
+    "/v1/fx-rate": {
+      "get": {
+        "description": "The Bank of Albania's official exchange rate for a currency on a day (yyyy-mm-dd), or the latest earlier one eFis read, with the day it was published: the same answer as GET /v1/console/fx-rate, for a system that issues foreign-currency invoices itself. eFis reads the bank's rates page once a working day at 13:00 in Tirana. The rate is offered, never enforced: a document's exchange rate is whatever its issuer sends. 404 fx_rate_not_found when eFis holds none, or reading the rates is off (Efis:FxRates:Enabled). The business's credential (X-Credential), a partner key naming one of the partner's businesses (X-Credential with X-Tenant-Id), or a session of the business's own Owner or Accountant (X-Session).",
+        "operationId": "ReadExchangeRate",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Session",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Credential",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Tenant-Id",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "currency",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "date",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FxRateResponse"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformError"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformError"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformError"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformError"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformError"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        },
+        "tags": [
+          "Exchange rates"
+        ]
+      }
+    },
     "/v1/imports/portal-registration": {
       "post": {
         "operationId": "ImportPortalRegistration",
@@ -25213,8 +28483,616 @@
         ]
       }
     },
+    "/v1/invites/{token}": {
+      "get": {
+        "operationId": "ReadInvite",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "token",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InviteTargetResponse"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformError"
+                }
+              }
+            },
+            "description": "Not Found"
+          }
+        },
+        "tags": [
+          "Invites"
+        ]
+      },
+      "post": {
+        "operationId": "RedeemInvite",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "token",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "$ref": "#/components/schemas/RedeemInviteRequest"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PersonResponse"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PersonResponse"
+                }
+              }
+            },
+            "description": "Created"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformError"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformError"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        },
+        "tags": [
+          "Invites"
+        ]
+      }
+    },
+    "/v1/management/businesses/{tenantId}/invites": {
+      "post": {
+        "operationId": "ManagementInviteBusinessPerson",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Management-Key",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "tenantId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "$ref": "#/components/schemas/CreateInviteRequest"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InviteResponse"
+                }
+              }
+            },
+            "description": "Created"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformError"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformError"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformError"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        },
+        "tags": [
+          "Management"
+        ]
+      }
+    },
+    "/v1/management/businesses/{tenantId}/sign-in-links": {
+      "post": {
+        "operationId": "ManagementIssueSignInLink",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Management-Key",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "tenantId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "$ref": "#/components/schemas/CreateSignInLinkRequest"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SignInLinkResponse"
+                }
+              }
+            },
+            "description": "Created"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformError"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformError"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformError"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        },
+        "tags": [
+          "Management"
+        ]
+      }
+    },
+    "/v1/management/partners": {
+      "post": {
+        "operationId": "ManagementCreatePartner",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Management-Key",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "$ref": "#/components/schemas/CreatePartnerRequest"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PartnerResponse"
+                }
+              }
+            },
+            "description": "Created"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformError"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformError"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        },
+        "tags": [
+          "Management"
+        ]
+      }
+    },
+    "/v1/management/partners/{partnerId}/businesses": {
+      "post": {
+        "operationId": "ManagementCreateBusiness",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Management-Key",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "partnerId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "$ref": "#/components/schemas/CreateBusinessRequest"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BusinessResponse"
+                }
+              }
+            },
+            "description": "Created"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformError"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformError"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformError"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformError"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        },
+        "tags": [
+          "Management"
+        ]
+      }
+    },
+    "/v1/management/partners/{partnerId}/connections": {
+      "post": {
+        "operationId": "ManagementCreateConnection",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Management-Key",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "partnerId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "$ref": "#/components/schemas/CreateConnectionRequest"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreatedConnectionResponse"
+                }
+              }
+            },
+            "description": "Created"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformError"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformError"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformError"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        },
+        "tags": [
+          "Management"
+        ]
+      }
+    },
+    "/v1/management/partners/{partnerId}/invites": {
+      "post": {
+        "operationId": "ManagementInvitePartnerPerson",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Management-Key",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "partnerId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "$ref": "#/components/schemas/CreateInviteRequest"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PartnerInviteResponse"
+                }
+              }
+            },
+            "description": "Created"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformError"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformError"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformError"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        },
+        "tags": [
+          "Management"
+        ]
+      }
+    },
     "/v1/no-coverage-confirmations": {
       "get": {
+        "description": "Lists the no-coverage confirmations recorded for this business, by premise, with the dates each covers and who recorded it. Read by a signed-in person (X-Session), or by a partner key naming the business in X-Tenant-Id. A read states nothing, so no acting person is asked for. A paired business credential is refused (403 person_required).",
         "operationId": "ListNoCoverageConfirmations",
         "parameters": [
           {
@@ -25276,7 +29154,7 @@
         ]
       },
       "post": {
-        "description": "Records the authority's confirmation that a premise has no coverage, for the dates it states: one year at most (UdhÃ«zim 16 Art. 34(5)). A NOINTERNET document of that premise issued inside the dates is due by the end of the 10th of the month after its issue (Art. 34(11)). A person records it: signed in (X-Session), or named by a partner key with X-Acting-User-Id and X-Acting-Via. A partner key without them is refused (400 acting_person_required), as is a paired business credential (403 person_required).",
+        "description": "Records the authority's confirmation that a premise has no coverage, for the dates it states: one year at most (Udhëzim 16 Art. 34(5)). A NOINTERNET document of that premise issued inside the dates is due by the end of the 10th of the month after its issue (Art. 34(11)). A person records it: signed in (X-Session), or named by a partner key with X-Acting-User-Id and X-Acting-Via. A partner key without them is refused (400 acting_person_required), as is a paired business credential (403 person_required).",
         "operationId": "RecordNoCoverageConfirmation",
         "parameters": [
           {
@@ -25405,6 +29283,7 @@
     },
     "/v1/offline-notices": {
       "get": {
+        "description": "Lists the Shtojca 4 notices recorded for this business, the most recent drop first, each with its reconnection if one is recorded and who recorded both. Read by a signed-in person (X-Session), or by a partner key naming the business in X-Tenant-Id. A read states nothing, so no acting person is asked for. A paired business credential is refused (403 person_required).",
         "operationId": "ListOfflineNotices",
         "parameters": [
           {
@@ -25466,7 +29345,7 @@
         ]
       },
       "post": {
-        "description": "Records a Shtojca 4 notice: the connection was lost and not restored within 48 hours. For one premise (businessUnitCode) or one document (documentId). A NOINTERNET document it covers is then due by the end of the 10th of the month after the drop, instead of 48 hours from it. A person records it: signed in (X-Session), or named by a partner key with X-Acting-User-Id and X-Acting-Via. A partner key without them is refused (400 acting_person_required), as is a paired business credential (403 person_required). A working assumption pending the authority's confirmation (DEV-2036).",
+        "description": "Records the taxpayer's statement that it notified its tax administration that the connection was lost and could not be restored within the statutory window. For one premise (businessUnitCode) or one document (documentId). A NOINTERNET document it covers is then due by the 10th of the month after the drop, instead of 48 hours from it. Which notice this is, the article that requires it and the deadline it moves to are the taxpayer's own country's: the offlineNotice case of that country's deadline calendar, which cites its article and says where the authority has yet to confirm the reading. efis files nothing with the authority; it records what the taxpayer says it filed. A person records it: signed in (X-Session), or named by a partner key with X-Acting-User-Id and X-Acting-Via. A partner key without them is refused (400 acting_person_required), as is a paired business credential (403 person_required).",
         "operationId": "RecordOfflineNotice",
         "parameters": [
           {
@@ -25748,6 +29627,146 @@
         },
         "tags": [
           "Deadlines"
+        ]
+      }
+    },
+    "/v1/onboarding": {
+      "get": {
+        "description": "What this taxpayer must have done before its first receipt, step by step, with the steps that hold a receipt back. The steps are the taxpayer's own country's; a country that asks for none returns an empty list and ready. It is the same computation a submission is refused on.",
+        "operationId": "ReadOnboardingChecklist",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Session",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Tenant-Id",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OnboardingResponse"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformError"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformError"
+                }
+              }
+            },
+            "description": "Forbidden"
+          }
+        },
+        "tags": [
+          "Onboarding"
+        ]
+      }
+    },
+    "/v1/onboarding/authority-registration": {
+      "put": {
+        "description": "Records what the taxpayer says it has done with the tax authority: the fiscalisation number it was issued, and the day it told the authority which fiscalisation system it uses. efis sends nothing to the authority and verifies neither; it records who stated it and when. No format is checked for the number, because the authority publishes none this platform holds. 422 invalid_authority_registration, notice_in_future, or notice_reference_without_notice. The business's own Owner only.",
+        "operationId": "RecordAuthorityRegistration",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Session",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Tenant-Id",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "$ref": "#/components/schemas/AuthorityRegistrationRequest"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OnboardingResponse"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformError"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformError"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformError"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        },
+        "tags": [
+          "Onboarding"
         ]
       }
     },
@@ -27404,7 +31423,7 @@
         ]
       },
       "post": {
-        "description": "Subscribes an endpoint to one or more of these topics: cash_deposit.refused, cash_deposit.registered, certificate.expiring, document.corrected, document.deferred, document.files_ready, document.fiscalised, document.overdue, document.rejected, document.repudiated, document.superseded, einvoice.answer_due, einvoice.received, einvoice.refused_by_buyer, errors.reported, grant.created, grant.revoked, profile.updated, transport_document.refused, transport_document.registered, transport_invoice.refused, transport_invoice.registered. Any other name is refused with 422 invalid_webhook_events.",
+        "description": "Subscribes an endpoint to one or more of these topics: cash_deposit.refused, cash_deposit.registered, certificate.expiring, device_incident.opened, device_incident.receipt_registered, device_incident.registration_window_ended, device_incident.repair_window_ended, device_incident.restored, document.corrected, document.deadline_half_passed, document.deferred, document.files_ready, document.fiscalised, document.overdue, document.parked, document.rejected, document.repudiated, document.superseded, einvoice.answer_due, einvoice.received, einvoice.refused_by_buyer, errors.reported, grant.created, grant.revoked, interruption.opened, interruption.restored, pos_certificate.expiring, pos_certificate.issued, pos_certificate.revoked, pos_certificate.rotated, profile.updated, receipt.delivered, receipt.delivery_failed, receipt.delivery_requested, test.ping, transport_document.refused, transport_document.registered, transport_invoice.refused, transport_invoice.registered. Any other name is refused with 422 invalid_webhook_events.",
         "operationId": "PartnerCreateWebhook",
         "parameters": [
           {
@@ -27485,6 +31504,199 @@
               }
             },
             "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformError"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformError"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "tags": [
+          "Partner"
+        ]
+      }
+    },
+    "/v1/partner/webhooks/{id}": {
+      "delete": {
+        "description": "Removes an endpoint and its delivery records. What happened at the business is kept: only the record of posting it to this address is removed. To stop posts but keep the records, switch the endpoint off instead.",
+        "operationId": "PartnerDeleteWebhook",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Session",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Partner-Id",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Credential",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformError"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformError"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformError"
+                }
+              }
+            },
+            "description": "Not Found"
+          }
+        },
+        "tags": [
+          "Partner"
+        ]
+      },
+      "patch": {
+        "description": "Corrects a live endpoint's address and topics. The secret is unchanged: it belongs to the endpoint, not to the address. The topics are one or more of cash_deposit.refused, cash_deposit.registered, certificate.expiring, device_incident.opened, device_incident.receipt_registered, device_incident.registration_window_ended, device_incident.repair_window_ended, device_incident.restored, document.corrected, document.deadline_half_passed, document.deferred, document.files_ready, document.fiscalised, document.overdue, document.parked, document.rejected, document.repudiated, document.superseded, einvoice.answer_due, einvoice.received, einvoice.refused_by_buyer, errors.reported, grant.created, grant.revoked, interruption.opened, interruption.restored, pos_certificate.expiring, pos_certificate.issued, pos_certificate.revoked, pos_certificate.rotated, profile.updated, receipt.delivered, receipt.delivery_failed, receipt.delivery_requested, test.ping, transport_document.refused, transport_document.registered, transport_invoice.refused, transport_invoice.registered. A switched-off endpoint is not corrected but removed, and a new one registered.",
+        "operationId": "PartnerUpdateWebhook",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Session",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Partner-Id",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Credential",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "$ref": "#/components/schemas/UpdateWebhookRequest"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebhookEndpointResponse"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformError"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformError"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformError"
+                }
+              }
+            },
+            "description": "Not Found"
           },
           "422": {
             "content": {
@@ -27594,8 +31806,111 @@
         ]
       }
     },
+    "/v1/partner/webhooks/{id}/deliveries/{deliveryId}/resend": {
+      "post": {
+        "description": "Queues a finished delivery to be posted again, with the event id it already carried, so a receiver that deduplicates on it sees the same event. A delivery still on its way is refused with 409 webhook_delivery_pending, and one whose endpoint is switched off with 409 webhook_endpoint_disabled.",
+        "operationId": "PartnerResendWebhookDelivery",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Session",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Partner-Id",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Credential",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "deliveryId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebhookDeliveryResponse"
+                }
+              }
+            },
+            "description": "Accepted"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformError"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformError"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformError"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformError"
+                }
+              }
+            },
+            "description": "Conflict"
+          }
+        },
+        "tags": [
+          "Partner"
+        ]
+      }
+    },
     "/v1/partner/webhooks/{id}/disable": {
       "post": {
+        "description": "Stops every post to the endpoint, including the ones still waiting. It stays listed, and can be turned back on.",
         "operationId": "PartnerDisableWebhook",
         "parameters": [
           {
@@ -27669,6 +31984,182 @@
               }
             },
             "description": "Not Found"
+          }
+        },
+        "tags": [
+          "Partner"
+        ]
+      }
+    },
+    "/v1/partner/webhooks/{id}/enable": {
+      "post": {
+        "description": "Turns a switched-off endpoint back on and clears its run of failures, so posts resume from the next event. eFis switches an endpoint off itself after 25 posts in a row went unanswered or were refused, and says so as disabledReason=repeated_failures; fix the address first, or it is switched off again. What was given up while it was off stays given up: ask for a delivery again to have it posted.",
+        "operationId": "PartnerEnableWebhook",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Session",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Partner-Id",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Credential",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebhookEndpointResponse"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformError"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformError"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformError"
+                }
+              }
+            },
+            "description": "Not Found"
+          }
+        },
+        "tags": [
+          "Partner"
+        ]
+      }
+    },
+    "/v1/partner/webhooks/{id}/rotate-secret": {
+      "post": {
+        "description": "Gives the endpoint a new secret and returns it once. For the next 24 hours each post carries both signatures, the new secret's first and the old one's after it, as two v1 values in Efis-Signature; accept a post if either matches the secret you hold, and switch any time before previousSecretUntil.",
+        "operationId": "PartnerRotateWebhookSecret",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Session",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Partner-Id",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Credential",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebhookEndpointResponse"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformError"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformError"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformError"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformError"
+                }
+              }
+            },
+            "description": "Service Unavailable"
           }
         },
         "tags": [
@@ -27774,6 +32265,70 @@
         ]
       }
     },
+    "/v1/pos-certificates": {
+      "get": {
+        "description": "Each point of sale's certificate, current and earlier, with when it stops being valid and the expiry alert it is inside. Read only: no certificate is requested, replaced or withdrawn here. Where the taxpayer's country certifies the taxpayer rather than each point of sale, certifiesEachPointOfSale is false and the list is empty.",
+        "operationId": "ListPosCertificates",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Tenant-Id",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Session",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Credential",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PosCertificateListResponse"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformError"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformError"
+                }
+              }
+            },
+            "description": "Forbidden"
+          }
+        },
+        "tags": [
+          "Certificates"
+        ]
+      }
+    },
     "/v1/profiles/{country}": {
       "get": {
         "operationId": "GetCountryProfile",
@@ -27814,6 +32369,406 @@
         },
         "tags": [
           "Profiles"
+        ]
+      }
+    },
+    "/v1/receipt-deliveries/{id}": {
+      "get": {
+        "description": "One electronic delivery: its status (requested, delivered or failed, with failureReason and fallback paper), the consent it records, and -- while efis still keeps it -- the contact to send it to, with when it is deleted. receiptLink is a freshly signed link to the rendered receipt while the delivery waits for its outcome.",
+        "operationId": "GetReceiptDelivery",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Tenant-Id",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Session",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Credential",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReceiptDeliveryResponse"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformError"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformError"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformError"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformError"
+                }
+              }
+            },
+            "description": "Conflict"
+          }
+        },
+        "tags": [
+          "Documents"
+        ]
+      }
+    },
+    "/v1/receipt-deliveries/{id}/outcome": {
+      "post": {
+        "description": "Reports how a delivery ended, once: outcome delivered, or failed with reason. A failure is written to the activity log and published on receipt.delivery_failed, and the till hands the paper receipt (fallback paper). The contact is deleted a short window after the outcome. 409 delivery_settled when it was reported before, or when efis failed it because no outcome came by reportBy.",
+        "operationId": "ReportReceiptDeliveryOutcome",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Tenant-Id",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Session",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Credential",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "With a partner key only: your own opaque id for the person who acted (not an email). Recorded on the activity this call writes, beside the partner's client system. Never used for authorisation.",
+            "in": "header",
+            "name": "X-Acting-User-Id",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "With a partner key only, optional: the person's display name, percent-encoded UTF-8; up to 200 characters once decoded.",
+            "in": "header",
+            "name": "X-Acting-User-Name",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "With a partner key only, sent with X-Acting-User-Id: ui (pressed in your interface), api (through your API), or concierge (the person confirmed a Concierge proposal).",
+            "in": "header",
+            "name": "X-Acting-Via",
+            "schema": {
+              "enum": [
+                "api",
+                "concierge",
+                "ui"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "$ref": "#/components/schemas/ReceiptDeliveryOutcomeRequest"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReceiptDeliveryResponse"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformError"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformError"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformError"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformError"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformError"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        },
+        "tags": [
+          "Documents"
+        ]
+      }
+    },
+    "/v1/receipt-deliveries/{id}/receipt": {
+      "get": {
+        "description": "The receipt of this delivery as a PDF: efis's render of the coupon sealed at issue, in the paper's own layout, with its QR code, security code and fixed texts -- the same receipt the paper prints, marked OFFLINE where the paper is. Nothing is signed, numbered or sent. For the till to hand over itself, or the integrator to attach. 409 receipt_render_unavailable when efis cannot render it: hand the paper receipt.",
+        "operationId": "GetReceiptDeliveryReceipt",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Tenant-Id",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Session",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Credential",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformError"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformError"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformError"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformError"
+                }
+              }
+            },
+            "description": "Conflict"
+          }
+        },
+        "tags": [
+          "Documents"
+        ]
+      }
+    },
+    "/v1/receipt-links/{business}/{id}": {
+      "get": {
+        "description": "The same PDF, through the short-lived link a delivery carries (receiptLink), for a mailer that holds no efis credential. The link names the business and the delivery and is signed with an expiry; a link that is altered or expired is 404 link_not_valid, and so is the link of a failed delivery. It opens that one receipt and nothing else.",
+        "operationId": "OpenReceiptLink",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "business",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "expires",
+            "schema": {
+              "format": "int64",
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ]
+            }
+          },
+          {
+            "in": "query",
+            "name": "signature",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformError"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformError"
+                }
+              }
+            },
+            "description": "Conflict"
+          }
+        },
+        "tags": [
+          "Documents"
         ]
       }
     },
@@ -29207,6 +34162,230 @@
         ]
       }
     },
+    "/v1/reports/receipts": {
+      "get": {
+        "description": "The report of the receipts issued in a period (from inclusive, to exclusive, each with an explicit offset; a day is midnight to midnight in the business's own offset), for the business and per business unit and per point of sale: counts and totals per kind (sale, return, cancellation), per VAT letter at each rate and per payment method, and how many were handed over offline, are not accepted yet, or were refused. A VAT letter's rate is the one recorded with each receipt when it was sealed, so a letter whose rate changed in the period has a row per rate; receipts sealed before rates were recorded are given the country profile's rate for the letter now, in rows of their own marked rateFromProfile. unit and pos narrow it to one unit or one point of sale. Nothing is sent to the tax authority. 400 invalid_period; 409 receipt_report_not_applicable when the business's country has no receipts report, or receipt_report_refused when a stored receipt cannot be reported on as it stands.",
+        "operationId": "GetReceiptReport",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "from",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "to",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "unit",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "pos",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Tenant-Id",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Session",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Credential",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReceiptReportResponse"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformError"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformError"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformError"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformError"
+                }
+              }
+            },
+            "description": "Conflict"
+          }
+        },
+        "tags": [
+          "Reports"
+        ]
+      }
+    },
+    "/v1/reports/receipts/export": {
+      "get": {
+        "description": "The same report as a file for accounting: format=csv (the default) or xlsx, one row per figure, for the business, then each business unit, then each point of sale. A tax row carries its rate and whether that rate is the country profile's (columns rate and rate_from_profile, last). Amounts carry the scale the country's receipts carry and are never rounded: an amount that does not fit is refused with 409 receipt_report_refused.",
+        "operationId": "ExportReceiptReport",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "from",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "to",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "unit",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "pos",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Tenant-Id",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Session",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Credential",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "format",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformError"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformError"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformError"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformError"
+                }
+              }
+            },
+            "description": "Conflict"
+          }
+        },
+        "tags": [
+          "Reports"
+        ]
+      }
+    },
     "/v1/seats": {
       "get": {
         "operationId": "ListSeats",
@@ -29478,6 +34657,284 @@
               }
             },
             "description": "Service Unavailable"
+          }
+        },
+        "tags": [
+          "Sessions"
+        ]
+      }
+    },
+    "/v1/sessions/two-factor/enrolment": {
+      "post": {
+        "description": "DEV-2596: sets two-factor up during sign-in, for a person refused a session with two_factor_required (an admin role without it). The same email and password as POST /v1/sessions; answers the app's secret, its otpauth link and QR code, and a challenge. 401 unauthenticated for a wrong password, 409 two_factor_on when it is already on, 503 two_factor_unavailable when this deployment cannot set it up.",
+        "operationId": "StartTwoFactorAtSignIn",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "User-Agent",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "$ref": "#/components/schemas/SessionRequest"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TwoFactorEnrolmentResponse"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformError"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformError"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformError"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformError"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "tags": [
+          "Sessions"
+        ]
+      }
+    },
+    "/v1/sessions/two-factor/enrolment/confirm": {
+      "post": {
+        "description": "DEV-2596: the app's first code turns two-factor on and opens the session. 401 unauthenticated for an unknown or spent challenge, 422 two_factor_code_wrong for a wrong code (the challenge allows a few).",
+        "operationId": "OpenSessionWithNewTwoFactor",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "$ref": "#/components/schemas/TwoFactorSignInRequest"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionResponse"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformError"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformError"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformError"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformError"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformError"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "tags": [
+          "Sessions"
+        ]
+      }
+    },
+    "/v1/sign-in-links/{token}": {
+      "get": {
+        "operationId": "ReadSignInLink",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "token",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SignInLinkTargetResponse"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformError"
+                }
+              }
+            },
+            "description": "Not Found"
+          }
+        },
+        "tags": [
+          "Sessions"
+        ]
+      },
+      "post": {
+        "operationId": "RedeemSignInLink",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "token",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "User-Agent",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionResponse"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TwoFactorChallengeResponse"
+                }
+              }
+            },
+            "description": "Accepted"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformError"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformError"
+                }
+              }
+            },
+            "description": "Not Found"
           }
         },
         "tags": [
@@ -31425,7 +36882,7 @@
         ]
       },
       "post": {
-        "description": "Subscribes an endpoint to one or more of these topics: cash_deposit.refused, cash_deposit.registered, certificate.expiring, document.corrected, document.deferred, document.files_ready, document.fiscalised, document.overdue, document.rejected, document.repudiated, document.superseded, einvoice.answer_due, einvoice.received, einvoice.refused_by_buyer, errors.reported, grant.created, grant.revoked, profile.updated, transport_document.refused, transport_document.registered, transport_invoice.refused, transport_invoice.registered. Any other name is refused with 422 invalid_webhook_events.",
+        "description": "Subscribes an endpoint to one or more of these topics: cash_deposit.refused, cash_deposit.registered, certificate.expiring, device_incident.opened, device_incident.receipt_registered, device_incident.registration_window_ended, device_incident.repair_window_ended, device_incident.restored, document.corrected, document.deadline_half_passed, document.deferred, document.files_ready, document.fiscalised, document.overdue, document.parked, document.rejected, document.repudiated, document.superseded, einvoice.answer_due, einvoice.received, einvoice.refused_by_buyer, errors.reported, grant.created, grant.revoked, interruption.opened, interruption.restored, pos_certificate.expiring, pos_certificate.issued, pos_certificate.revoked, pos_certificate.rotated, profile.updated, receipt.delivered, receipt.delivery_failed, receipt.delivery_requested, test.ping, transport_document.refused, transport_document.registered, transport_invoice.refused, transport_invoice.registered. Any other name is refused with 422 invalid_webhook_events.",
         "operationId": "CreateWebhook",
         "parameters": [
           {
@@ -31506,6 +36963,199 @@
               }
             },
             "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformError"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformError"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "tags": [
+          "Webhooks"
+        ]
+      }
+    },
+    "/v1/webhooks/{id}": {
+      "delete": {
+        "description": "Removes an endpoint and its delivery records. What happened at the business is kept: only the record of posting it to this address is removed. To stop posts but keep the records, switch the endpoint off instead.",
+        "operationId": "DeleteWebhook",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Tenant-Id",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Session",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Credential",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformError"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformError"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformError"
+                }
+              }
+            },
+            "description": "Not Found"
+          }
+        },
+        "tags": [
+          "Webhooks"
+        ]
+      },
+      "patch": {
+        "description": "Corrects a live endpoint's address and topics. The secret is unchanged: it belongs to the endpoint, not to the address. The topics are one or more of cash_deposit.refused, cash_deposit.registered, certificate.expiring, device_incident.opened, device_incident.receipt_registered, device_incident.registration_window_ended, device_incident.repair_window_ended, device_incident.restored, document.corrected, document.deadline_half_passed, document.deferred, document.files_ready, document.fiscalised, document.overdue, document.parked, document.rejected, document.repudiated, document.superseded, einvoice.answer_due, einvoice.received, einvoice.refused_by_buyer, errors.reported, grant.created, grant.revoked, interruption.opened, interruption.restored, pos_certificate.expiring, pos_certificate.issued, pos_certificate.revoked, pos_certificate.rotated, profile.updated, receipt.delivered, receipt.delivery_failed, receipt.delivery_requested, test.ping, transport_document.refused, transport_document.registered, transport_invoice.refused, transport_invoice.registered. A switched-off endpoint is not corrected but removed, and a new one registered.",
+        "operationId": "UpdateWebhook",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Tenant-Id",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Session",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Credential",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "$ref": "#/components/schemas/UpdateWebhookRequest"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebhookEndpointResponse"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformError"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformError"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformError"
+                }
+              }
+            },
+            "description": "Not Found"
           },
           "422": {
             "content": {
@@ -31615,8 +37265,111 @@
         ]
       }
     },
+    "/v1/webhooks/{id}/deliveries/{deliveryId}/resend": {
+      "post": {
+        "description": "Queues a finished delivery to be posted again, with the event id it already carried, so a receiver that deduplicates on it sees the same event. A delivery still on its way is refused with 409 webhook_delivery_pending, and one whose endpoint is switched off with 409 webhook_endpoint_disabled.",
+        "operationId": "ResendWebhookDelivery",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Tenant-Id",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Session",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Credential",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "deliveryId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebhookDeliveryResponse"
+                }
+              }
+            },
+            "description": "Accepted"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformError"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformError"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformError"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformError"
+                }
+              }
+            },
+            "description": "Conflict"
+          }
+        },
+        "tags": [
+          "Webhooks"
+        ]
+      }
+    },
     "/v1/webhooks/{id}/disable": {
       "post": {
+        "description": "Stops every post to the endpoint, including the ones still waiting. It stays listed, and can be turned back on.",
         "operationId": "DisableWebhook",
         "parameters": [
           {
@@ -31696,6 +37449,295 @@
           "Webhooks"
         ]
       }
+    },
+    "/v1/webhooks/{id}/enable": {
+      "post": {
+        "description": "Turns a switched-off endpoint back on and clears its run of failures, so posts resume from the next event. eFis switches an endpoint off itself after 25 posts in a row went unanswered or were refused, and says so as disabledReason=repeated_failures; fix the address first, or it is switched off again. What was given up while it was off stays given up: ask for a delivery again to have it posted.",
+        "operationId": "EnableWebhook",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Tenant-Id",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Session",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Credential",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebhookEndpointResponse"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformError"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformError"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformError"
+                }
+              }
+            },
+            "description": "Not Found"
+          }
+        },
+        "tags": [
+          "Webhooks"
+        ]
+      }
+    },
+    "/v1/webhooks/{id}/rotate-secret": {
+      "post": {
+        "description": "Gives the endpoint a new secret and returns it once. For the next 24 hours each post carries both signatures, the new secret's first and the old one's after it, as two v1 values in Efis-Signature; accept a post if either matches the secret you hold, and switch any time before previousSecretUntil.",
+        "operationId": "RotateWebhookSecret",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Tenant-Id",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Session",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Credential",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebhookEndpointResponse"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformError"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformError"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformError"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformError"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "tags": [
+          "Webhooks"
+        ]
+      }
+    },
+    "/v1/webhooks/{id}/test": {
+      "post": {
+        "description": "Posts one signed test.ping event to this endpoint, so a connected system can be tried without waiting for an invoice. The event says nothing about the business. The endpoint must subscribe to test.ping, or it is refused with 422 webhook_not_subscribed_to_test; a switched-off endpoint is refused with 409 webhook_endpoint_disabled. Every other live endpoint of this business subscribed to the topic receives the same event, because eFis fans an event out to every subscriber.",
+        "operationId": "SendWebhookTestEvent",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Tenant-Id",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Session",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Credential",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebhookDeliveryResponse"
+                }
+              }
+            },
+            "description": "Accepted"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformError"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformError"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformError"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformError"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformError"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformError"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "tags": [
+          "Webhooks"
+        ]
+      }
     }
   },
   "servers": [
@@ -31717,7 +37759,13 @@
       "name": "Business people"
     },
     {
+      "name": "Exchange rates"
+    },
+    {
       "name": "Errors"
+    },
+    {
+      "name": "Device incidents"
     },
     {
       "name": "Tenants"
@@ -31745,6 +37793,9 @@
     },
     {
       "name": "Business profile"
+    },
+    {
+      "name": "Onboarding"
     },
     {
       "name": "Items"
@@ -31780,6 +37831,9 @@
       "name": "Billing"
     },
     {
+      "name": "Invites"
+    },
+    {
       "name": "Activity"
     },
     {
@@ -31808,6 +37862,9 @@
     },
     {
       "name": "Support"
+    },
+    {
+      "name": "Management"
     }
   ]
 }

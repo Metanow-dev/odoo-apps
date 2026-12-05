@@ -7,6 +7,13 @@
 # only; it holds no certificate and no key.
 
 services:
+  # efis's db-roles service applies its deploy/postgres/app-role.sql, which its compose file mounts
+  # from efis's own tree. This repository carries those two files as copies (ci/efis-postgres,
+  # contract/README.md), mounted at the same place.
+  db-roles:
+    volumes:
+      - ./ci/efis-postgres:/opt/efis/postgres:ro
+
   odoo-db:
     image: postgres:17
     environment:

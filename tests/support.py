@@ -16,10 +16,11 @@ POS_DIR = ODOO_DIR / "metanow_fiscalization_pos"
 KOSOVO_MODULE_DIR = POS_DIR
 # efis's published API, copied from the efis version EFIS_IMAGE names. contract/README.md.
 OPENAPI = REPO / "contract" / "efis-openapi-v1.json"
-# The API the Kosovo till is built against (the Kosovo efis, which publishes routes the copy
-# above does not yet), the Kosovo profile's reference data and the printed receipt's layout,
-# copied from efis. contract/README.md.
-KOSOVO_OPENAPI = REPO / "contract" / "efis-ks-openapi-v1.json"
+# One efis serves both countries since efis MR !73 (develop 45ba22a7, 5 Dec 2026), and publishes
+# one API: the Kosovo till is checked against the same copy. The Kosovo profile's reference data,
+# the printed receipt's layout and the receipt's refusal codes are copied from that efis too.
+# contract/README.md.
+KOSOVO_OPENAPI = OPENAPI
 KOSOVO_SPEC = REPO / "contract" / "efis-profile-kosovo.json"
 KOSOVO_LAYOUT = REPO / "contract" / "efis-kosovo-receipt-layout.json"
 # The refusal codes the Kosovo efis gives for a receipt, where it declares them.

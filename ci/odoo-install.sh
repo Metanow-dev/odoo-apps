@@ -49,7 +49,15 @@ EFIS_ADMIN_EMAIL="admin-$(random | cut -c1-8)@example.invalid"
 EFIS_ADMIN_PASSWORD="$(random)"
 # DEV-1704: efis answers its webhook routes only with a key to derive the endpoints' secrets.
 EFIS_WEBHOOKS_KEY="$(random)"
-export EFIS_POSTGRES_PASSWORD EFIS_PROVISIONING_KEY EFIS_ADMIN_EMAIL EFIS_ADMIN_PASSWORD EFIS_WEBHOOKS_KEY
+# efis MR !73: the api, the worker and the signer connect as efis_app, which db-roles creates with
+# this password (at least 32 characters; random() gives 48).
+EFIS_POSTGRES_APP_PASSWORD="$(random)"
+# The SEF identifier this test deployment's Kosovo receipts print: a test value of the shape the
+# Kosovo profile publishes (<SEF code>-<developer NUI>-<version>). Without one efis issues no
+# Kosovo receipt, and it issues them from a Test deployment only, which this is.
+EFIS_KOSOVO_SEF_IDENTIFIER="SEFTEST-900000000-0"
+export EFIS_POSTGRES_PASSWORD EFIS_POSTGRES_APP_PASSWORD EFIS_KOSOVO_SEF_IDENTIFIER EFIS_PROVISIONING_KEY \
+  EFIS_ADMIN_EMAIL EFIS_ADMIN_PASSWORD EFIS_WEBHOOKS_KEY
 
 # One compose project per job. When the dind service does not come up, jobs fall back to the
 # runner's shared daemon, and a fixed project name let two concurrent jobs recreate and tear down
@@ -144,7 +152,7 @@ grep -q '^ODOO-INBOUND-PASSED' odoo-install.log || { echo "A purchase e-invoice 
 
 # DEV-2586: the modules a Kosovo customer installs -- the same three as an Albanian one; the Point
 # of Sale add-on holds the Kosovo till -- into a database of its own, so the Albanian company above
-# is untouched. Nothing is sent from it: no company there is paired with efis. Its views, access
+# is untouched. It is paired with efis's Kosovo business only at the end (ci/xk_send_check.py). Its views, access
 # rules and the special block's form are checked by Odoo itself.
 # DEV-2585: with Albanian and Serbian (Latin) loaded, so Odoo reads the add-on's i18n/ as it ships.
 compose --profile odoo run --rm -T odoo odoo -d ci_xk \
@@ -157,3 +165,18 @@ compose --profile odoo run --rm -T odoo odoo -d ci_xk \
 compose --profile odoo run --rm -T odoo odoo shell -d ci_xk --no-http < ci/check_xk_languages.py \
   | tee -a odoo-install.log
 grep -q '^XK-LANGUAGES-PASSED' odoo-install.log || { echo "The Kosovo till does not read in Albanian and Serbian." >&2; exit 1; }
+
+# efis MR !73: one efis serves both countries, so the Kosovo database now sends too. It pairs with
+# the Kosovo business the driver provisioned, reads its profile from this efis, and sends an
+# invoice as a Kosovo receipt, which efis reads in full and refuses before numbering because the
+# point of sale holds no ATK certificate (no authority is reachable from this job).
+compose --profile odoo run --rm -T \
+  -e EFIS_BASE_URL=http://api:8080 \
+  -e EFIS_XK_PAIRING_CODE="$(field xkCode)" \
+  -e EFIS_XK_TAX_ID="$(field xkTaxId)" \
+  -e EFIS_XK_BUSINESS_UNIT_CODE="$(field xkBusinessUnitCode)" \
+  -e EFIS_XK_DEVICE_CODE="$(field xkDeviceCode)" \
+  -e EFIS_XK_OPERATOR_CODE="$(field xkOperatorCode)" \
+  -e EFIS_XK_SOFTWARE_CODE="$(field xkSoftwareCode)" \
+  odoo odoo shell -d ci_xk --no-http < ci/xk_send_check.py | tee -a odoo-install.log
+grep -q '^XK-SEND-PASSED' odoo-install.log || { echo "The Kosovo database did not send through efis." >&2; exit 1; }
