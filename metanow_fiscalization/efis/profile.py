@@ -17,6 +17,21 @@ CARRIER_ID_TYPES = "carrier.idType"
 EXEMPTIONS = "lines.exemptionReason"
 TAX_RATES = "lines.taxRate"
 
+# Enumerations a country declares for its own extension (BUILD_SPEC 13.2). A country that does
+# not declare one serves no values for it, and a module that needs one refuses before issuing
+# rather than guessing a code.
+UNITS = "lines.unit"
+CATEGORIES = "extension.lines.category"
+RECEIPT_KINDS = "extension.kind"
+
+# A flag the profile sets for the country as a whole rather than for one code: the taxpayer's
+# documents reach the authority before they are printed, so a till asks what it may print.
+SEND_BEFORE_PRINT = "sendBeforePrint"
+
+# Limits the profile publishes, by the name it publishes them under.
+UNIT_PRICE_DECIMALS = "unitPriceDecimals"
+TOTAL_DECIMALS = "totalDecimals"
+
 
 class Profile:
     def __init__(self, document):
@@ -54,6 +69,27 @@ class Profile:
             if value.get("code") == code:
                 return bool((value.get("flags") or {}).get(flag))
         return False
+
+    def described(self, field):
+        """(code, description) for every value of an enumeration, in the order efis served them."""
+        enumeration = self._enumeration(field)
+        return tuple(
+            (str(value.get("code")), value.get("description") or None)
+            for value in (enumeration or {}).get("values", []))
+
+    def has_flag(self, name):
+        flags = self.document.get("flags")
+        return bool(isinstance(flags, dict) and flags.get(name))
+
+    def limit(self, name):
+        """A published limit as a whole number, or None when the profile does not publish it."""
+        limits = self.document.get("limits")
+        if not isinstance(limits, dict) or name not in limits:
+            return None
+        try:
+            return int(limits[name])
+        except (TypeError, ValueError):
+            return None
 
     def tax_rates(self):
         rates = set()

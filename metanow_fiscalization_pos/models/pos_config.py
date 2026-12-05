@@ -3,9 +3,20 @@ from odoo.exceptions import ValidationError
 
 from odoo.addons.metanow_fiscalization.efis import registry as efis_registry
 
+from . import mapping
+
 
 class PosConfig(models.Model):
     _inherit = "pos.config"
+
+    # Whether this module's till settings apply: the paired efis's country profile says so
+    # (sendBeforePrint), never a country set here. The forms show them only then.
+    metanow_fiscal_receipts_first = fields.Boolean(
+        string="Receipts registered before printing", compute="_compute_metanow_fiscal_receipts_first",
+        help="The country profile of the efis this company is paired with sends a receipt to the authority before it is printed.")
+
+    def _compute_metanow_fiscal_receipts_first(self):
+        mapping.set_receipts_first(self)
 
     # DEV-2437: the fiscal device whose cash this point of sale moves, picked from the codes efis
     # confirmed. Empty: this point of sale declares no cash to efis.
@@ -14,6 +25,30 @@ class PosConfig(models.Model):
         string="Kodi i pajisjes në efis / efis device code",
         help="Gjendja fillestare, futjet dhe tërheqjet e parave deklarohen te efis për këtë pajisje. Bosh: nuk deklarohet asgjë. "
              "/ The opening float and cash put in or taken out are declared to efis for this device. Empty: nothing is declared.")
+
+    # A business with three tills loses one of them on its own, and each till is its own point
+    # of sale in the authority's registry, so these are per till and not per company. The base
+    # module's company-wide codes are an invoice's, not a receipt's.
+    metanow_fiscal_xk_business_unit_code = fields.Char(
+        string="Business unit code",
+        help="The business unit in the authority's registry.",
+    )
+    metanow_fiscal_xk_device_code = fields.Char(
+        string="Device code",
+        help="The point of sale in the authority's registry.",
+    )
+    metanow_fiscal_xk_operator_code = fields.Char(
+        string="Operator code",
+        help="Used when the user has no code of their own.",
+    )
+    metanow_fiscal_xk_location = fields.Char(
+        string="Sale location",
+        help="The point of sale's location, which efis requires.",
+    )
+    metanow_fiscal_xk_business_unit_address = fields.Char(
+        string="Business unit address",
+        help="Printed on every receipt.",
+    )
 
     @api.model
     def _metanow_fiscal_device_choices(self):

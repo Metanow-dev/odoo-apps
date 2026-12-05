@@ -2,7 +2,8 @@
 
 The module talks to efis and to nothing else. It never holds a certificate or a key: pairing
 gives it a credential for one tenant, and every call carries that credential and the tenant's
-id. ROUTES lists every route this client calls; a test checks each against the OpenAPI document.
+id. ROUTES and KOSOVO_ROUTES list every route this client calls; a test checks each against the
+OpenAPI document of the efis it is for (contract/README.md).
 """
 
 import ipaddress
@@ -38,6 +39,13 @@ CREATE_WEBHOOK = ("POST", "/v1/webhooks")
 DISABLE_WEBHOOK = ("POST", "/v1/webhooks/{id}/disable")
 GET_TENANT_HEALTH = ("GET", "/v1/tenants/{id}/health")
 
+# Where the country sends a document to the authority before it may be printed (the profile's
+# sendBeforePrint flag): what the till may print now, and a copy of a receipt already printed.
+# Neither sends, numbers nor seals anything, so asking again is free. Only the Kosovo till
+# calls them, and the Kosovo efis publishes them (KOSOVO_ROUTES, contract/README.md).
+GET_PRINT_DECISION = ("GET", "/v1/documents/{id}/print-decision")
+COPY_DOCUMENT = ("POST", "/v1/documents/{id}/copies")
+
 ROUTES = (
     PAIR, SUBMIT_DOCUMENT, LIST_DOCUMENTS, GET_DOCUMENT, GET_PROFILE, GET_DOCUMENT_EINVOICE, GET_REGISTRY,
     LIST_PAYMENTS_RECEIVED, RECORD_PAYMENT_RECEIVED, WITHDRAW_PAYMENT_RECEIVED,
@@ -47,6 +55,9 @@ ROUTES = (
     SUBMIT_CASH_DEPOSIT, LIST_CASH_DEPOSITS,
     LIST_WEBHOOKS, CREATE_WEBHOOK, DISABLE_WEBHOOK, GET_TENANT_HEALTH,
 )
+
+# The routes the Kosovo till (metanow_fiscalization_pos) calls: the shared ones and the two above.
+KOSOVO_ROUTES = (PAIR, SUBMIT_DOCUMENT, GET_DOCUMENT, GET_PROFILE, GET_PRINT_DECISION, COPY_DOCUMENT)
 
 USER_AGENT = "metanow_fiscalization"
 
@@ -64,10 +75,18 @@ class EfisUnavailable(Exception):
 
 
 class Response:
-    def __init__(self, status, body, headers=None):
+    """One answer from efis: its status, its body read as JSON, and the bytes it came as.
+
+    `raw` is kept beside the parsed body because a JSON number read through Python's float is
+    no longer the amount efis sealed: 4.50 comes back as 4.5. An amount that is printed as it
+    was sealed is read again from these bytes as a Decimal (kosovo.printed_figures).
+    """
+
+    def __init__(self, status, body, headers=None, raw=None):
         self.status = status
         self.body = body
         self.headers = dict(headers or {})
+        self.raw = raw
 
     def __repr__(self):
         return f"Response({self.status}, {self.body!r})"
@@ -210,6 +229,14 @@ class EfisClient:
     def get_profile(self, country):
         return self._call(GET_PROFILE, {"country": country}, authenticated=False)
 
+    def get_print_decision(self, document_id):
+        return self._call(GET_PRINT_DECISION, {"id": document_id})
+
+    def copy_document(self, document_id, operator_code=None):
+        """Ask for a copy of a printed receipt. The operator is who pressed reprint, recorded
+        by efis and never used to decide anything; a till's own credential cannot say otherwise."""
+        return self._call(COPY_DOCUMENT, {"id": document_id}, body={"operatorCode": operator_code})
+
     def _call(self, route, parameters, body=None, headers=None, authenticated=True, query=None, raw=False):
         method, template = route
         path = template.format(**{key: urllib.parse.quote(str(value), safe="") for key, value in parameters.items()})
@@ -232,13 +259,13 @@ class EfisClient:
         try:
             with self._open(request, data=data, timeout=self.timeout) as answer:
                 content = answer.read()
-                return Response(answer.status, content if raw else _json(content), answer.headers.items())
+                return Response(answer.status, content if raw else _json(content), answer.headers.items(), raw=content)
         except urllib.error.HTTPError as error:
             try:
                 raw = error.read()
             finally:
                 error.close()
-            return Response(error.code, _json(raw), error.headers.items() if error.headers else ())
+            return Response(error.code, _json(raw), error.headers.items() if error.headers else (), raw=raw)
         except (urllib.error.URLError, OSError, ValueError) as error:
             raise EfisUnavailable(str(error)) from error
 

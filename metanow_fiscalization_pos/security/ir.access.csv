@@ -1,0 +1,3 @@
+id,name,model_id,group_id/id,operation,domain
+access_metanow_fiscal_xk_special_block,metanow.fiscal.xk.special.block,metanow.fiscal.xk.special.block,point_of_sale.group_pos_user,crud,
+access_metanow_fiscal_xk_special_block_incident,metanow.fiscal.xk.special.block.incident,metanow.fiscal.xk.special.block.incident,point_of_sale.group_pos_user,crud,

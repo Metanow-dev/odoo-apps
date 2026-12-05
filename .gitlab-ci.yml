@@ -69,7 +69,9 @@ package:
 # DEV-1731: the zip installed into a disposable Odoo beside the pinned efis image, posting one
 # invoice through efis to the mock authority. ci/odoo-install.sh refuses any other endpoint, and
 # nothing here reaches the authority. Pulling EFIS_IMAGE needs this project on efis/efis's job
-# token allowlist (README.md, "Setting up").
+# token allowlist (README.md, "Setting up"). DEV-2586: the Point of Sale add-on is installed a
+# second time into a Kosovo database of its own and checked in Albanian and Serbian (Latin);
+# nothing is sent from it.
 install:
   stage: install
   resource_group: odoo-install

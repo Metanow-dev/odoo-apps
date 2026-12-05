@@ -16,8 +16,14 @@ class RouteTests(unittest.TestCase):
             self.assertIn(path, paths, path)
             self.assertIn(method.lower(), paths[path], f"{method} {path}")
 
+    def test_every_route_the_kosovo_add_on_calls_is_in_the_kosovo_openapi_document(self):
+        paths = support.kosovo_openapi()["paths"]
+        for method, path in efis_client.KOSOVO_ROUTES:
+            self.assertIn(path, paths, path)
+            self.assertIn(method.lower(), paths[path], f"{method} {path}")
+
     def test_the_module_calls_no_certificate_route(self):
-        for _, path in efis_client.ROUTES:
+        for _, path in efis_client.ROUTES + efis_client.KOSOVO_ROUTES:
             self.assertNotRegex(path, re.compile("certificate|pkcs12|key", re.I))
 
 

@@ -37,6 +37,9 @@ def company(env, opener=None, **overrides):
         metanow_fiscal_operator_code="oo123oo123",
         metanow_fiscal_software_code="ss123ss123",
         metanow_fiscal_profile=support.profile().to_json(),
+        # fake_odoo reads a declared default as Odoo does, and a new company sends e-invoices
+        # by default. These tests send none unless a test says so, as they were written.
+        metanow_fiscal_einvoice=False,
     )
     values.update(overrides)
     record = ResCompany(env, **values)
