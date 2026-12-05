@@ -86,6 +86,20 @@
                             <field name="metanow_fiscal_document_id"/>
                         </group>
                     </group>
+                    <!-- An invoice issued as a receipt (Kosovo): efis's answer under the receipt's names. -->
+                    <group name="metanow_fiscal_xk" string="Receipt" invisible="not metanow_fiscal_receipts_first">
+                        <group>
+                            <field name="metanow_fiscal_xk_kind"/>
+                            <field name="metanow_fiscal_number" string="Receipt number"/>
+                            <field name="metanow_fiscal_security_code" string="NUIKF"/>
+                            <field name="metanow_fiscal_registration_code" string="Transaction number"/>
+                            <field name="metanow_fiscal_xk_verdict"/>
+                        </group>
+                        <group>
+                            <field name="metanow_fiscal_xk_qr_src" widget="image_url" options="{'size': [120, 120]}"
+                                   invisible="not metanow_fiscal_xk_qr_src"/>
+                        </group>
+                    </group>
                     <group name="metanow_fiscal_einvoice" string="Fatura elektronike / E-invoice"
                            invisible="not metanow_fiscal_electronic">
                         <field name="metanow_fiscal_electronic"/>

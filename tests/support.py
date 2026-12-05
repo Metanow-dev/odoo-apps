@@ -48,7 +48,7 @@ def _alias_odoo_addons():
     addons = sys.modules.setdefault("odoo.addons", types.ModuleType("odoo.addons"))
     sys.modules["odoo"].addons = addons
     for name in ("", ".efis", ".efis.money", ".efis.registry", ".efis.client", ".efis.outcome", ".efis.payload",
-                 ".efis.profile", ".efis.inbound"):
+                 ".efis.profile", ".efis.inbound", ".efis.kosovo", ".efis.qr", ".models", ".models.mapping"):
         module = importlib.import_module("metanow_fiscalization" + name)
         sys.modules["odoo.addons.metanow_fiscalization" + name] = module
     addons.metanow_fiscalization = sys.modules["odoo.addons.metanow_fiscalization"]

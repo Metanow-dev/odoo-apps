@@ -33,4 +33,49 @@ Sale add-on prints its block, and this one stays off for it. -->
             </div>
         </xpath>
     </template>
+
+    <!-- An invoice issued as a receipt (Kosovo, models/account_move_receipt.py) prints the receipt's
+         fiscal block instead: the words of the printed Kosovo layout
+         (contract/efis-kosovo-receipt-layout.json, the same as the till's receipt in the Point of
+         Sale add-on), fixed legal text that is never translated (t-translation="off"). Every value
+         is exactly what efis answered, and only once efis said the receipt may be printed. -->
+    <template id="report_invoice_document_metanow_fiscal_xk" inherit_id="report_invoice_document_metanow_fiscal">
+        <xpath expr="//div[@id='metanow_fiscal']" position="after">
+            <t t-if="o.metanow_fiscal_receipts_first">
+                <t t-set="fiscal" t-value="o._metanow_fiscal_xk_printed()"/>
+                <div id="metanow_fiscal_xk" class="mt-3" t-translation="off"
+                     t-if="fiscal['verdict'] == 'fiscalised' or fiscal['verdict'] == 'offline'">
+                    <div class="row">
+                        <div class="col-8">
+                            <div><strong>e-kupon</strong></div>
+                            <div>
+                                <t t-if="fiscal['kind'] == 'sale'">KUPON FISKAL</t>
+                                <t t-elif="fiscal['kind'] == 'return'">KUPON I KTHIMIT</t>
+                                <t t-elif="fiscal['kind'] == 'cancel'">KUPON I ANULIMIT</t>
+                            </div>
+                            <div t-if="fiscal['totals']">Totali pa TVSH: <span t-out="fiscal['totals']['untaxed']"/></div>
+                            <div t-if="len(fiscal['tax_groups'])">
+                                <div>Grupet e TVSH</div>
+                                <div t-foreach="fiscal['tax_groups']" t-as="tax_group">
+                                    <span t-out="tax_group['letter']"/>
+                                    <span t-out="tax_group['taxable']"/>
+                                    <span t-out="tax_group['tax']"/>
+                                </div>
+                            </div>
+                            <div t-if="fiscal['totals']">TVSH: <span t-out="fiscal['totals']['tax']"/></div>
+                            <div t-if="fiscal['totals']">TOTALI: <span t-out="fiscal['totals']['total']"/></div>
+                            <div>Aplikacioni: <span t-out="fiscal['sef']"/></div>
+                            <div>Nr. i kuponit: <span t-out="fiscal['number']"/></div>
+                            <div>NUIKF: <span t-out="fiscal['security_code']"/></div>
+                            <div t-if="fiscal['registration_code']">Nr. i transaksionit: <span t-out="fiscal['registration_code']"/></div>
+                            <div t-if="fiscal['verdict'] == 'offline'">OFFLINE</div>
+                        </div>
+                        <div class="col-4 text-end" t-if="fiscal['qr_src']">
+                            <img t-att-src="fiscal['qr_src']" alt="QR" style="width: 30mm; height: 30mm;"/>
+                        </div>
+                    </div>
+                </div>
+            </t>
+        </xpath>
+    </template>
 </odoo>

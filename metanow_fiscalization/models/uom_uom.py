@@ -1,5 +1,5 @@
 from odoo import api, fields, models
-from odoo.addons.metanow_fiscalization.efis import profile as efis_profile
+from ..efis import profile as efis_profile
 
 from . import mapping
 

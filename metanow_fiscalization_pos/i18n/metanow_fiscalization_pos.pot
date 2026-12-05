@@ -25,12 +25,6 @@ msgstr ""
 
 #. module: metanow_fiscalization_pos
 #. odoo-python
-#: code:addons/metanow_fiscalization_pos/models/mapping.py:0
-msgid "%(label)s: %(code)s is not a code efis publishes."
-msgstr ""
-
-#. module: metanow_fiscalization_pos
-#. odoo-python
 #: code:addons/metanow_fiscalization_pos/models/pos_order.py:0
 msgid "%(order)s: %(field)s was sent to efis and is never changed."
 msgstr ""
@@ -62,33 +56,25 @@ msgstr ""
 #. module: metanow_fiscalization_pos
 #. odoo-python
 #: code:addons/metanow_fiscalization_pos/models/pos_order.py:0
-msgid ""
-"%(order)s: the original receipt was not fiscalised by efis, so it cannot be "
-"returned here."
+msgid "%(order)s: the original receipt was not fiscalised by efis, so it cannot be returned here."
 msgstr ""
 
 #. module: metanow_fiscalization_pos
 #. odoo-python
 #: code:addons/metanow_fiscalization_pos/models/pos_order.py:0
-msgid ""
-"%(order)s: the receipt has been fiscalised and is never deleted; it is "
-"corrected only by a return or a cancellation receipt."
+msgid "%(order)s: the receipt has been fiscalised and is never deleted; it is corrected only by a return or a cancellation receipt."
 msgstr ""
 
 #. module: metanow_fiscalization_pos
 #. odoo-python
 #: code:addons/metanow_fiscalization_pos/models/pos_order.py:0
-msgid ""
-"%(order)s: this company's receipts are not sent to efis before they are "
-"printed."
+msgid "%(order)s: this company's receipts are not sent to efis before they are printed."
 msgstr ""
 
 #. module: metanow_fiscalization_pos
 #. odoo-python
 #: code:addons/metanow_fiscalization_pos/models/pos_order.py:0
-msgid ""
-"%(order)s: this order was not opened for a paper receipt from the special "
-"block."
+msgid "%(order)s: this order was not opened for a paper receipt from the special block."
 msgstr ""
 
 #. module: metanow_fiscalization_pos
@@ -146,18 +132,6 @@ msgid "A sale names no original receipt."
 msgstr ""
 
 #. module: metanow_fiscalization_pos
-#: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_product_category__metanow_fiscal_xk_category
-#: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_product_product__metanow_fiscal_xk_category
-#: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_product_template__metanow_fiscal_xk_category
-msgid "ATK category"
-msgstr ""
-
-#. module: metanow_fiscalization_pos
-#: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_uom_uom__metanow_fiscal_xk_unit
-msgid "ATK unit"
-msgstr ""
-
-#. module: metanow_fiscalization_pos
 #: model:ir.model.fields,help:metanow_fiscalization_pos.field_pos_order__metanow_fiscal_xk_block_issued_at
 msgid "As it was sent to efis, with its offset."
 msgstr ""
@@ -202,11 +176,6 @@ msgstr ""
 #. module: metanow_fiscalization_pos
 #: model:ir.model,name:metanow_fiscalization_pos.model_res_company
 msgid "Company"
-msgstr ""
-
-#. module: metanow_fiscalization_pos
-#: model:ir.model,name:metanow_fiscalization_pos.model_res_config_settings
-msgid "Config Settings"
 msgstr ""
 
 #. module: metanow_fiscalization_pos
@@ -258,38 +227,20 @@ msgid "Device incidents"
 msgstr ""
 
 #. module: metanow_fiscalization_pos
-#: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_account_tax__display_name
 #: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_metanow_fiscal_xk_special_block__display_name
 #: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_metanow_fiscal_xk_special_block_incident__display_name
 #: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_pos_config__display_name
 #: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_pos_order__display_name
 #: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_pos_order_line__display_name
 #: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_pos_payment_method__display_name
-#: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_product_category__display_name
-#: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_product_product__display_name
-#: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_product_template__display_name
 #: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_res_company__display_name
-#: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_res_config_settings__display_name
 #: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_res_users__display_name
-#: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_uom_uom__display_name
 msgid "Display Name"
 msgstr ""
 
 #. module: metanow_fiscalization_pos
 #: model:ir.model.fields,help:metanow_fiscalization_pos.field_res_users__metanow_fiscal_xk_operator_code
 msgid "Empty means the point of sale's own operator code."
-msgstr ""
-
-#. module: metanow_fiscalization_pos
-#: model:ir.model.fields,help:metanow_fiscalization_pos.field_product_product__metanow_fiscal_xk_category
-#: model:ir.model.fields,help:metanow_fiscalization_pos.field_product_template__metanow_fiscal_xk_category
-msgid "Empty means the product category's code."
-msgstr ""
-
-#. module: metanow_fiscalization_pos
-#: model:ir.model.fields,help:metanow_fiscalization_pos.field_res_company__metanow_fiscal_xk_sef_identifier
-#: model:ir.model.fields,help:metanow_fiscalization_pos.field_res_config_settings__metanow_fiscal_xk_sef_identifier
-msgid "Enter it exactly as efis shows it."
 msgstr ""
 
 #. module: metanow_fiscalization_pos
@@ -300,9 +251,7 @@ msgstr ""
 
 #. module: metanow_fiscalization_pos
 #: model_terms:ir.actions.act_window,help:metanow_fiscalization_pos.action_pos_order_metanow_fiscal_xk_paper
-msgid ""
-"Enter the paper receipt's lines and payments as for any order, then register"
-" it with efis."
+msgid "Enter the paper receipt's lines and payments as for any order, then register it with efis."
 msgstr ""
 
 #. module: metanow_fiscalization_pos
@@ -325,7 +274,6 @@ msgstr ""
 
 #. module: metanow_fiscalization_pos
 #: model:ir.model.fields.selection,name:metanow_fiscalization_pos.selection__pos_order__metanow_fiscal_xk_verdict__fiscalised
-#: model:ir.model.fields.selection,name:metanow_fiscalization_pos.selection__account_move__metanow_fiscal_xk_verdict__fiscalised
 msgid "Fiscalised"
 msgstr ""
 
@@ -335,20 +283,14 @@ msgid "How many of this business's receipts the authority has not received."
 msgstr ""
 
 #. module: metanow_fiscalization_pos
-#: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_account_tax__id
 #: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_metanow_fiscal_xk_special_block__id
 #: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_metanow_fiscal_xk_special_block_incident__id
 #: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_pos_config__id
 #: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_pos_order__id
 #: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_pos_order_line__id
 #: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_pos_payment_method__id
-#: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_product_category__id
-#: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_product_product__id
-#: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_product_template__id
 #: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_res_company__id
-#: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_res_config_settings__id
 #: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_res_users__id
-#: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_uom_uom__id
 msgid "ID"
 msgstr ""
 
@@ -360,11 +302,6 @@ msgstr ""
 #. module: metanow_fiscalization_pos
 #: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_metanow_fiscal_xk_special_block_incident__name
 msgid "Incident"
-msgstr ""
-
-#. module: metanow_fiscalization_pos
-#: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_account_tax__metanow_fiscal_xk_rate
-msgid "Kosovo VAT rate"
 msgstr ""
 
 #. module: metanow_fiscalization_pos
@@ -400,9 +337,7 @@ msgstr ""
 #. module: metanow_fiscalization_pos
 #. odoo-python
 #: code:addons/metanow_fiscalization_pos/models/pos_order.py:0
-#: code:addons/metanow_fiscalization_pos/models/account_move.py:0
-msgid ""
-"Line %(line)s: carries more than one tax; a Kosovo line carries one rate."
+msgid "Line %(line)s: carries more than one tax; a Kosovo line carries one rate."
 msgstr ""
 
 #. module: metanow_fiscalization_pos
@@ -426,9 +361,7 @@ msgstr ""
 #. module: metanow_fiscalization_pos
 #. odoo-python
 #: code:addons/metanow_fiscalization/efis/kosovo.py:0
-msgid ""
-"Line %(line)s: line %(index)s of the original is named twice; merge them "
-"into one line."
+msgid "Line %(line)s: line %(index)s of the original is named twice; merge them into one line."
 msgstr ""
 
 #. module: metanow_fiscalization_pos
@@ -452,9 +385,7 @@ msgstr ""
 #. module: metanow_fiscalization_pos
 #. odoo-python
 #: code:addons/metanow_fiscalization/efis/kosovo.py:0
-msgid ""
-"Line %(line)s: the line of the original receipt this line takes back is "
-"missing."
+msgid "Line %(line)s: the line of the original receipt this line takes back is missing."
 msgstr ""
 
 #. module: metanow_fiscalization_pos
@@ -466,9 +397,7 @@ msgstr ""
 #. module: metanow_fiscalization_pos
 #. odoo-python
 #: code:addons/metanow_fiscalization/efis/kosovo.py:0
-msgid ""
-"Line %(line)s: the quantity must be positive; a return is its own kind of "
-"receipt."
+msgid "Line %(line)s: the quantity must be positive; a return is its own kind of receipt."
 msgstr ""
 
 #. module: metanow_fiscalization_pos
@@ -480,9 +409,7 @@ msgstr ""
 #. module: metanow_fiscalization_pos
 #. odoo-python
 #: code:addons/metanow_fiscalization/efis/kosovo.py:0
-msgid ""
-"Line %(line)s: the unit price cannot be expressed exactly with %(places)s "
-"decimals."
+msgid "Line %(line)s: the unit price cannot be expressed exactly with %(places)s decimals."
 msgstr ""
 
 #. module: metanow_fiscalization_pos
@@ -498,14 +425,12 @@ msgstr ""
 
 #. module: metanow_fiscalization_pos
 #: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_pos_order__metanow_fiscal_xk_security_code
-#: model_terms:ir.ui.view,arch_db:metanow_fiscalization_pos.view_move_form_metanow_fiscal_xk
 msgid "NUIKF"
 msgstr ""
 
 #. module: metanow_fiscalization_pos
 #: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_pos_order__metanow_fiscal_xk_offline
 #: model:ir.model.fields.selection,name:metanow_fiscalization_pos.selection__pos_order__metanow_fiscal_xk_verdict__offline
-#: model:ir.model.fields.selection,name:metanow_fiscalization_pos.selection__account_move__metanow_fiscal_xk_verdict__offline
 msgid "Offline"
 msgstr ""
 
@@ -530,9 +455,7 @@ msgstr ""
 #. module: metanow_fiscalization_pos
 #. odoo-python
 #: code:addons/metanow_fiscalization_pos/models/pos_order.py:0
-msgid ""
-"Only an order opened for a paper receipt from the special block carries a "
-"block."
+msgid "Only an order opened for a paper receipt from the special block carries a block."
 msgstr ""
 
 #. module: metanow_fiscalization_pos
@@ -589,17 +512,13 @@ msgstr ""
 #. module: metanow_fiscalization_pos
 #. odoo-python
 #: code:addons/metanow_fiscalization/efis/kosovo.py:0
-msgid ""
-"Payment %(payment)s: the Odoo payment method is not mapped to a Kosovo "
-"payment type."
+msgid "Payment %(payment)s: the Odoo payment method is not mapped to a Kosovo payment type."
 msgstr ""
 
 #. module: metanow_fiscalization_pos
 #. odoo-python
 #: code:addons/metanow_fiscalization/efis/kosovo.py:0
-msgid ""
-"Payment %(payment)s: the amount cannot be expressed with %(places)s "
-"decimals."
+msgid "Payment %(payment)s: the amount cannot be expressed with %(places)s decimals."
 msgstr ""
 
 #. module: metanow_fiscalization_pos
@@ -629,40 +548,12 @@ msgstr ""
 
 #. module: metanow_fiscalization_pos
 #: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_pos_order__metanow_fiscal_xk_verdict
-#: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_account_move__metanow_fiscal_xk_verdict
 msgid "Print decision"
-msgstr ""
-
-#. module: metanow_fiscalization_pos
-#: model_terms:ir.ui.view,arch_db:metanow_fiscalization_pos.res_config_settings_view_form_metanow_fiscal_xk
-msgid ""
-"Printed on every Kosovo fiscal receipt. Enter it exactly as efis shows it; "
-"without it a sale is refused before it is issued."
 msgstr ""
 
 #. module: metanow_fiscalization_pos
 #: model:ir.model.fields,help:metanow_fiscalization_pos.field_pos_config__metanow_fiscal_xk_business_unit_address
 msgid "Printed on every receipt."
-msgstr ""
-
-#. module: metanow_fiscalization_pos
-#: model:ir.model,name:metanow_fiscalization_pos.model_product_template
-msgid "Product"
-msgstr ""
-
-#. module: metanow_fiscalization_pos
-#: model:ir.model,name:metanow_fiscalization_pos.model_product_category
-msgid "Product Category"
-msgstr ""
-
-#. module: metanow_fiscalization_pos
-#: model:ir.model,name:metanow_fiscalization_pos.model_uom_uom
-msgid "Product Unit of Measure"
-msgstr ""
-
-#. module: metanow_fiscalization_pos
-#: model:ir.model,name:metanow_fiscalization_pos.model_product_product
-msgid "Product Variant"
 msgstr ""
 
 #. module: metanow_fiscalization_pos
@@ -682,19 +573,16 @@ msgstr ""
 
 #. module: metanow_fiscalization_pos
 #: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_pos_order__metanow_fiscal_xk_kind
-#: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_account_move__metanow_fiscal_xk_kind
 msgid "Receipt kind"
 msgstr ""
 
 #. module: metanow_fiscalization_pos
 #: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_pos_order__metanow_fiscal_xk_number
-#: model_terms:ir.ui.view,arch_db:metanow_fiscalization_pos.view_move_form_metanow_fiscal_xk
 msgid "Receipt number"
 msgstr ""
 
 #. module: metanow_fiscalization_pos
 #: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_pos_order__metanow_fiscal_xk_totals
-#: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_account_move__metanow_fiscal_xk_totals
 msgid "Receipt totals"
 msgstr ""
 
@@ -705,7 +593,6 @@ msgstr ""
 
 #. module: metanow_fiscalization_pos
 #: model:ir.model.fields.selection,name:metanow_fiscalization_pos.selection__pos_order__metanow_fiscal_xk_verdict__refused
-#: model:ir.model.fields.selection,name:metanow_fiscalization_pos.selection__account_move__metanow_fiscal_xk_verdict__refused
 msgid "Refused"
 msgstr ""
 
@@ -732,13 +619,6 @@ msgstr ""
 #. module: metanow_fiscalization_pos
 #: model:ir.model.fields.selection,name:metanow_fiscalization_pos.selection__pos_order__metanow_fiscal_xk_state__rejected
 msgid "Rejected by the authority"
-msgstr ""
-
-#. module: metanow_fiscalization_pos
-#: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_res_company__metanow_fiscal_xk_sef_identifier
-#: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_res_config_settings__metanow_fiscal_xk_sef_identifier
-#: model_terms:ir.ui.view,arch_db:metanow_fiscalization_pos.res_config_settings_view_form_metanow_fiscal_xk
-msgid "SEF identifier"
 msgstr ""
 
 #. module: metanow_fiscalization_pos
@@ -772,11 +652,6 @@ msgid "Superseded"
 msgstr ""
 
 #. module: metanow_fiscalization_pos
-#: model:ir.model,name:metanow_fiscalization_pos.model_account_tax
-msgid "Tax"
-msgstr ""
-
-#. module: metanow_fiscalization_pos
 #: model:ir.model.fields,help:metanow_fiscalization_pos.field_pos_order__metanow_fiscal_xk_qr
 msgid "The QR code's text, sealed when the receipt was issued."
 msgstr ""
@@ -800,13 +675,6 @@ msgstr ""
 #. module: metanow_fiscalization_pos
 #: model:ir.model.fields,help:metanow_fiscalization_pos.field_pos_config__metanow_fiscal_xk_business_unit_code
 msgid "The business unit in the authority's registry."
-msgstr ""
-
-#. module: metanow_fiscalization_pos
-#: model:ir.model.fields,help:metanow_fiscalization_pos.field_product_category__metanow_fiscal_xk_category
-msgid ""
-"The category code from efis's Kosovo country profile; a child category "
-"inherits it."
 msgstr ""
 
 #. module: metanow_fiscalization_pos
@@ -842,8 +710,7 @@ msgstr ""
 #. module: metanow_fiscalization_pos
 #. odoo-python
 #: code:addons/metanow_fiscalization/efis/kosovo.py:0
-msgid ""
-"The country profile does not publish how many decimals an amount carries."
+msgid "The country profile does not publish how many decimals an amount carries."
 msgstr ""
 
 #. module: metanow_fiscalization_pos
@@ -859,9 +726,7 @@ msgstr ""
 #. module: metanow_fiscalization_pos
 #. odoo-python
 #: code:addons/metanow_fiscalization/efis/kosovo.py:0
-msgid ""
-"The lines do not add up to the order's totals (untaxed %(untaxed)s, VAT "
-"%(tax)s, total %(total)s)."
+msgid "The lines do not add up to the order's totals (untaxed %(untaxed)s, VAT %(tax)s, total %(total)s)."
 msgstr ""
 
 #. module: metanow_fiscalization_pos
@@ -896,9 +761,7 @@ msgstr ""
 #. module: metanow_fiscalization_pos
 #. odoo-python
 #: code:addons/metanow_fiscalization_pos/paper.py:0
-msgid ""
-"The paper receipt is missing its incident, its serial or the time written on"
-" it, or the serial is too long."
+msgid "The paper receipt is missing its incident, its serial or the time written on it, or the serial is too long."
 msgstr ""
 
 #. module: metanow_fiscalization_pos
@@ -921,8 +784,7 @@ msgstr ""
 #. module: metanow_fiscalization_pos
 #. odoo-python
 #: code:addons/metanow_fiscalization/efis/kosovo.py:0
-msgid ""
-"The payments (%(paid)s) do not add up to the receipt's total (%(total)s)."
+msgid "The payments (%(paid)s) do not add up to the receipt's total (%(total)s)."
 msgstr ""
 
 #. module: metanow_fiscalization_pos
@@ -960,35 +822,23 @@ msgid "The point of sale's location, which efis requires."
 msgstr ""
 
 #. module: metanow_fiscalization_pos
-#: model:ir.model.fields,help:metanow_fiscalization_pos.field_account_tax__metanow_fiscal_xk_rate
-msgid ""
-"The rate code from efis's Kosovo country profile, such as 0, 8 or 18 from "
-"the list efis publishes."
-msgstr ""
-
-#. module: metanow_fiscalization_pos
 #: model:ir.model.fields,help:metanow_fiscalization_pos.field_pos_order__metanow_fiscal_xk_offline
-msgid ""
-"The receipt is printed marked OFFLINE: the authority could not be reached."
+msgid "The receipt is printed marked OFFLINE: the authority could not be reached."
 msgstr ""
 
 #. module: metanow_fiscalization_pos
 #: model:ir.model.fields,help:metanow_fiscalization_pos.field_pos_order__metanow_fiscal_xk_tax_groups
-#: model:ir.model.fields,help:metanow_fiscalization_pos.field_account_move__metanow_fiscal_xk_tax_groups
 msgid "The receipt's totals per VAT letter, as efis sealed them."
 msgstr ""
 
 #. module: metanow_fiscalization_pos
 #: model:ir.model.fields,help:metanow_fiscalization_pos.field_pos_order__metanow_fiscal_xk_totals
-#: model:ir.model.fields,help:metanow_fiscalization_pos.field_account_move__metanow_fiscal_xk_totals
 msgid "The receipt's untaxed total, VAT and total, as efis sealed them."
 msgstr ""
 
 #. module: metanow_fiscalization_pos
 #: model:ir.model.fields,help:metanow_fiscalization_pos.field_pos_order__metanow_fiscal_xk_paper
-msgid ""
-"The sale was written by hand while the point of sale did not work, and is "
-"registered later."
+msgid "The sale was written by hand while the point of sale did not work, and is registered later."
 msgstr ""
 
 #. module: metanow_fiscalization_pos
@@ -999,9 +849,7 @@ msgstr ""
 
 #. module: metanow_fiscalization_pos
 #: model:ir.model.fields,help:metanow_fiscalization_pos.field_metanow_fiscal_xk_special_block__incident_id
-msgid ""
-"The stop of the point of sale during which the receipt was written, as efis "
-"holds it."
+msgid "The stop of the point of sale during which the receipt was written, as efis holds it."
 msgstr ""
 
 #. module: metanow_fiscalization_pos
@@ -1013,9 +861,7 @@ msgstr ""
 #. module: metanow_fiscalization_pos
 #. odoo-python
 #: code:addons/metanow_fiscalization_pos/paper.py:0
-msgid ""
-"The time written on the paper is not inside the chosen incident (from the "
-"stop to the restore), or it is in the future."
+msgid "The time written on the paper is not inside the chosen incident (from the stop to the restore), or it is in the future."
 msgstr ""
 
 #. module: metanow_fiscalization_pos
@@ -1024,16 +870,9 @@ msgid "The totals the receipt prints, read from what efis sealed."
 msgstr ""
 
 #. module: metanow_fiscalization_pos
-#: model:ir.model.fields,help:metanow_fiscalization_pos.field_uom_uom__metanow_fiscal_xk_unit
-msgid "The unit of measure code from efis's Kosovo country profile."
-msgstr ""
-
-#. module: metanow_fiscalization_pos
 #. odoo-python
 #: code:addons/metanow_fiscalization_pos/paper.py:0
-msgid ""
-"This serial is already registered for another receipt of this point of sale."
-" Check the number printed on the paper."
+msgid "This serial is already registered for another receipt of this point of sale. Check the number printed on the paper."
 msgstr ""
 
 #. module: metanow_fiscalization_pos
@@ -1044,7 +883,6 @@ msgstr ""
 
 #. module: metanow_fiscalization_pos
 #: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_pos_order__metanow_fiscal_xk_registration_code
-#: model_terms:ir.ui.view,arch_db:metanow_fiscalization_pos.view_move_form_metanow_fiscal_xk
 msgid "Transaction number"
 msgstr ""
 
@@ -1065,7 +903,6 @@ msgstr ""
 
 #. module: metanow_fiscalization_pos
 #: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_pos_order__metanow_fiscal_xk_tax_groups
-#: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_account_move__metanow_fiscal_xk_tax_groups
 msgid "VAT groups"
 msgstr ""
 
@@ -1086,13 +923,11 @@ msgstr ""
 
 #. module: metanow_fiscalization_pos
 #: model:ir.model.fields.selection,name:metanow_fiscalization_pos.selection__pos_order__metanow_fiscal_xk_verdict__wait
-#: model:ir.model.fields.selection,name:metanow_fiscalization_pos.selection__account_move__metanow_fiscal_xk_verdict__wait
 msgid "Waiting for the answer"
 msgstr ""
 
 #. module: metanow_fiscalization_pos
 #: model:ir.model.fields,help:metanow_fiscalization_pos.field_pos_order__metanow_fiscal_xk_verdict
-#: model:ir.model.fields,help:metanow_fiscalization_pos.field_account_move__metanow_fiscal_xk_verdict
 msgid "What efis said may be printed."
 msgstr ""
 
@@ -1111,9 +946,7 @@ msgstr ""
 #. module: metanow_fiscalization_pos
 #. odoo-python
 #: code:addons/metanow_fiscalization_pos/models/pos_order.py:0
-msgid ""
-"efis did not answer. The receipt stays queued and is sent by itself, with "
-"the same content."
+msgid "efis did not answer. The receipt stays queued and is sent by itself, with the same content."
 msgstr ""
 
 #. module: metanow_fiscalization_pos
@@ -1142,16 +975,13 @@ msgstr ""
 #. module: metanow_fiscalization_pos
 #. odoo-python
 #: code:addons/metanow_fiscalization/efis/kosovo.py:0
-msgid ""
-"efis does not say this country's receipts are sent before they are printed."
+msgid "efis does not say this country's receipts are sent before they are printed."
 msgstr ""
 
 #. module: metanow_fiscalization_pos
 #. odoo-python
 #: code:addons/metanow_fiscalization_pos/models/pos_order.py:0
-msgid ""
-"efis has no device incident for the point of sale %(point_of_sale)s. Record "
-"the device's stop in efis first."
+msgid "efis has no device incident for the point of sale %(point_of_sale)s. Record the device's stop in efis first."
 msgstr ""
 
 #. module: metanow_fiscalization_pos
@@ -1174,23 +1004,19 @@ msgstr ""
 #. module: metanow_fiscalization_pos
 #. odoo-python
 #: code:addons/metanow_fiscalization_pos/models/pos_order.py:0
-msgid ""
-"efis numbered the receipt (%(number)s); the authority's answer follows."
+msgid "efis numbered the receipt (%(number)s); the authority's answer follows."
 msgstr ""
 
 #. module: metanow_fiscalization_pos
 #. odoo-python
 #: code:addons/metanow_fiscalization_pos/paper.py:0
-msgid ""
-"efis refused the paper receipt and spent no number. Correct it and register "
-"it again."
+msgid "efis refused the paper receipt and spent no number. Correct it and register it again."
 msgstr ""
 
 #. module: metanow_fiscalization_pos
 #. odoo-python
 #: code:addons/metanow_fiscalization_pos/paper.py:0
-msgid ""
-"efis registers no paper receipts from the special block for this country."
+msgid "efis registers no paper receipts from the special block for this country."
 msgstr ""
 
 #. module: metanow_fiscalization_pos
@@ -1202,9 +1028,7 @@ msgstr ""
 #. module: metanow_fiscalization_pos
 #. odoo-python
 #: code:addons/metanow_fiscalization/efis/kosovo.py:0
-msgid ""
-"efis's country profile has not been fetched yet; run the configuration "
-"check."
+msgid "efis's country profile has not been fetched yet; run the configuration check."
 msgstr ""
 
 #. module: metanow_fiscalization_pos
@@ -1236,36 +1060,12 @@ msgstr ""
 
 #. module: metanow_fiscalization_pos
 #: model:ir.module.module,summary:base.module_metanow_fiscalization_pos
-msgid ""
-"Point of Sale through efis: the cash register's float and cash in and out, and fiscal receipts where the country registers a receipt before it is printed."
+msgid "Point of Sale through efis: the cash register's float and cash in and out, and fiscal receipts where the country registers a receipt before it is printed."
 msgstr ""
 
 #. module: metanow_fiscalization_pos
 #: model:ir.module.module,description:base.module_metanow_fiscalization_pos
-msgid ""
-"\n"
-"Odoo Point of Sale with efis, an external service by Metanow (https://metanow.com). An add-on to\n"
-"the base module metanow_fiscalization, which pairs the company with efis.\n"
-"\n"
-"What it does follows the country profile of the efis the company is paired with, never a country\n"
-"set in Odoo:\n"
-"\n"
-"Cash register. A point of sale that names its efis device declares the day's opening float when a\n"
-"session is opened, and each cash in or out, to efis, which registers them with the tax authority.\n"
-"\n"
-"Fiscal receipts. Where the country profile says a receipt reaches the authority before it is\n"
-"printed (sendBeforePrint), each point-of-sale order is sent to efis, the till asks efis what it may\n"
-"print, and prints what efis answered: the receipt number, the issuer security code, the\n"
-"registration number and the QR code. When the authority cannot be reached, efis says so and the\n"
-"receipt is printed marked offline, with the count of receipts still to be delivered. Receipts\n"
-"written on paper while a point of sale did not work are entered afterwards and registered against\n"
-"the device incident they were written under. Odoo units of measure, product categories, taxes and\n"
-"payment methods are mapped to the codes efis's country profile lists; a sale whose unit,\n"
-"category, tax or payment method is not mapped is refused before it is issued, never sent with a\n"
-"guessed code.\n"
-"\n"
-"It does not sign, number or compute a security code, it holds no certificate and no key, and it\n"
-"never talks to the tax authority. It needs an efis account.\n"
+msgid "\nOdoo Point of Sale with efis, an external service by Metanow (https://metanow.com). An add-on to\nthe base module metanow_fiscalization, which pairs the company with efis.\n\nWhat it does follows the country profile of the efis the company is paired with, never a country\nset in Odoo:\n\nCash register. A point of sale that names its efis device declares the day's opening float when a\nsession is opened, and each cash in or out, to efis, which registers them with the tax authority.\n\nFiscal receipts. Where the country profile says a receipt reaches the authority before it is\nprinted (sendBeforePrint), each point-of-sale order is sent to efis, the till asks efis what it may\nprint, and prints what efis answered: the receipt number, the issuer security code, the\nregistration number and the QR code. When the authority cannot be reached, efis says so and the\nreceipt is printed marked offline, with the count of receipts still to be delivered. Receipts\nwritten on paper while a point of sale did not work are entered afterwards and registered against\nthe device incident they were written under. Odoo units of measure, product categories, taxes and\npayment methods are mapped to the codes efis's country profile lists; a sale whose unit,\ncategory, tax or payment method is not mapped is refused before it is issued, never sent with a\nguessed code.\n\nIt does not sign, number or compute a security code, it holds no certificate and no key, and it\nnever talks to the tax authority. It needs an efis account.\n"
 msgstr ""
 
 #. module: metanow_fiscalization_pos
@@ -1275,8 +1075,7 @@ msgstr ""
 
 #. module: metanow_fiscalization_pos
 #: model:ir.model.fields,help:metanow_fiscalization_pos.field_pos_config__metanow_fiscal_device_code
-msgid ""
-"Gjendja fillestare, futjet dhe tërheqjet e parave deklarohen te efis për këtë pajisje. Bosh: nuk deklarohet asgjë. / The opening float and cash put in or taken out are declared to efis for this device. Empty: nothing is declared."
+msgid "Gjendja fillestare, futjet dhe tërheqjet e parave deklarohen te efis për këtë pajisje. Bosh: nuk deklarohet asgjë. / The opening float and cash put in or taken out are declared to efis for this device. Empty: nothing is declared."
 msgstr ""
 
 #. module: metanow_fiscalization_pos
@@ -1353,8 +1152,7 @@ msgstr ""
 
 #. module: metanow_fiscalization_pos
 #: model:ir.actions.server,name:metanow_fiscalization_pos.ir_cron_metanow_fiscal_pos_poll_ir_actions_server
-msgid ""
-"efis: lexo gjendjen e lëvizjeve të arkës POS / read POS cash movement states"
+msgid "efis: lexo gjendjen e lëvizjeve të arkës POS / read POS cash movement states"
 msgstr ""
 
 #. module: metanow_fiscalization_pos
@@ -1403,28 +1201,16 @@ msgid "Metanow Fiscal Initial Day"
 msgstr ""
 
 #. module: metanow_fiscalization_pos
-#: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_account_tax__metanow_fiscal_receipts_first
 #: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_pos_config__metanow_fiscal_receipts_first
 #: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_pos_payment_method__metanow_fiscal_receipts_first
-#: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_product_category__metanow_fiscal_receipts_first
-#: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_product_template__metanow_fiscal_receipts_first
-#: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_res_company__metanow_fiscal_receipts_first
-#: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_res_config_settings__metanow_fiscal_receipts_first
 #: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_res_users__metanow_fiscal_receipts_first
-#: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_uom_uom__metanow_fiscal_receipts_first
 msgid "Receipts registered before printing"
 msgstr ""
 
 #. module: metanow_fiscalization_pos
-#: model:ir.model.fields,help:metanow_fiscalization_pos.field_account_tax__metanow_fiscal_receipts_first
 #: model:ir.model.fields,help:metanow_fiscalization_pos.field_pos_config__metanow_fiscal_receipts_first
 #: model:ir.model.fields,help:metanow_fiscalization_pos.field_pos_payment_method__metanow_fiscal_receipts_first
-#: model:ir.model.fields,help:metanow_fiscalization_pos.field_product_category__metanow_fiscal_receipts_first
-#: model:ir.model.fields,help:metanow_fiscalization_pos.field_product_template__metanow_fiscal_receipts_first
-#: model:ir.model.fields,help:metanow_fiscalization_pos.field_res_company__metanow_fiscal_receipts_first
-#: model:ir.model.fields,help:metanow_fiscalization_pos.field_res_config_settings__metanow_fiscal_receipts_first
 #: model:ir.model.fields,help:metanow_fiscalization_pos.field_res_users__metanow_fiscal_receipts_first
-#: model:ir.model.fields,help:metanow_fiscalization_pos.field_uom_uom__metanow_fiscal_receipts_first
 msgid "The country profile of the efis this company is paired with sends a receipt to the authority before it is printed."
 msgstr ""
 
@@ -1450,82 +1236,4 @@ msgstr ""
 #. odoo-python
 #: code:addons/metanow_fiscalization/efis/kosovo.py:0
 msgid "The software code %(code)s is not a positive whole number, which is how ATK identifies the software."
-msgstr ""
-
-#. module: metanow_fiscalization_pos
-#: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_account_move__metanow_fiscal_xk_qr
-msgid "Receipt QR"
-msgstr ""
-
-#. module: metanow_fiscalization_pos
-#: model:ir.model.fields,help:metanow_fiscalization_pos.field_account_move__metanow_fiscal_xk_qr
-msgid "The QR efis sealed with the receipt, exactly as efis returned it."
-msgstr ""
-
-#. module: metanow_fiscalization_pos
-#: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_account_move__metanow_fiscal_xk_qr_src
-msgid "Receipt QR image"
-msgstr ""
-
-#. module: metanow_fiscalization_pos
-#: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_res_company__metanow_fiscal_xk_location
-#: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_res_config_settings__metanow_fiscal_xk_location
-msgid "Invoice sale location"
-msgstr ""
-
-#. module: metanow_fiscalization_pos
-#: model:ir.model.fields,help:metanow_fiscalization_pos.field_res_company__metanow_fiscal_xk_location
-#: model:ir.model.fields,help:metanow_fiscalization_pos.field_res_config_settings__metanow_fiscal_xk_location
-msgid "The location an invoice issued as a receipt states, which efis requires."
-msgstr ""
-
-#. module: metanow_fiscalization_pos
-#: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_res_company__metanow_fiscal_xk_business_unit_address
-#: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_res_config_settings__metanow_fiscal_xk_business_unit_address
-msgid "Invoice business unit address"
-msgstr ""
-
-#. module: metanow_fiscalization_pos
-#: model:ir.model.fields,help:metanow_fiscalization_pos.field_res_company__metanow_fiscal_xk_business_unit_address
-#: model:ir.model.fields,help:metanow_fiscalization_pos.field_res_config_settings__metanow_fiscal_xk_business_unit_address
-msgid "The business unit address printed on an invoice issued as a receipt."
-msgstr ""
-
-#. module: metanow_fiscalization_pos
-#: model_terms:ir.ui.view,arch_db:metanow_fiscalization_pos.res_config_settings_view_form_metanow_fiscal_xk
-msgid "Invoices as receipts"
-msgstr ""
-
-#. module: metanow_fiscalization_pos
-#: model_terms:ir.ui.view,arch_db:metanow_fiscalization_pos.res_config_settings_view_form_metanow_fiscal_xk
-msgid "An invoice is issued as a receipt without a buyer. Its sale location and business unit address, which every receipt states."
-msgstr ""
-
-#. module: metanow_fiscalization_pos
-#: model_terms:ir.ui.view,arch_db:metanow_fiscalization_pos.view_move_form_metanow_fiscal_xk
-msgid "Receipt"
-msgstr ""
-
-#. module: metanow_fiscalization_pos
-#. odoo-python
-#: code:addons/metanow_fiscalization_pos/models/account_move.py:0
-msgid "%(move)s: efis would not accept this invoice as a receipt."
-msgstr ""
-
-#. module: metanow_fiscalization_pos
-#. odoo-python
-#: code:addons/metanow_fiscalization_pos/models/account_move.py:0
-msgid "%(move)s: the credit note refers to no invoice; create it from the invoice with \"Credit note\"."
-msgstr ""
-
-#. module: metanow_fiscalization_pos
-#. odoo-python
-#: code:addons/metanow_fiscalization_pos/models/account_move.py:0
-msgid "%(move)s: the invoice %(original)s was not fiscalised by efis, so it cannot be taken back yet."
-msgstr ""
-
-#. module: metanow_fiscalization_pos
-#. odoo-python
-#: code:addons/metanow_fiscalization_pos/models/account_move.py:0
-msgid "Line %(line)s: takes back no line of the original invoice; a credit note takes back what was sold."
 msgstr ""

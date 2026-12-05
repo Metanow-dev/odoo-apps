@@ -10,6 +10,7 @@ from ..efis import registry as efis_registry
 from ..efis import webhooks as efis_webhooks
 from ..efis.profile import SEND_BEFORE_PRINT, Profile
 from ..efis.restore import CONFLICT, REASONS
+from . import mapping
 
 _logger = logging.getLogger(__name__)
 
@@ -134,6 +135,35 @@ class ResCompany(models.Model):
     metanow_fiscal_certificate_until = fields.Date(
         string="Certifikata skadon më / The certificate expires on", copy=False, readonly=True)
     metanow_fiscal_profile_stale = fields.Boolean(copy=False, readonly=True)
+
+    # ---- Where documents reach the authority before they are printed (Kosovo) ----
+    # Whether the Kosovo settings apply: the paired efis's country profile says so
+    # (sendBeforePrint), never a country set here. The forms show them only then.
+    metanow_fiscal_receipts_first = fields.Boolean(
+        string="Receipts registered before printing", compute="_compute_metanow_fiscal_receipts_first",
+        help="The country profile of the efis this company is paired with sends a receipt to the authority before it is printed.")
+    # The certified SEF identifier, <SEF code>-<developer NUI>-<version>, which AI MF 01/2026
+    # Art. 39 requires on every printed receipt. It is efis's own, assigned by its certification
+    # record, and a client never states it on the wire: this module only prints it, and it is
+    # configuration here because no efis route returns it to a client. Until it is filled in,
+    # exactly as efis shows it, a Kosovo sale or invoice is refused before it is issued rather
+    # than printed on a receipt that would fail certification.
+    metanow_fiscal_xk_sef_identifier = fields.Char(
+        string="SEF identifier",
+        help="Enter it exactly as efis shows it.",
+    )
+    # Where an invoice is issued as a receipt (efis/kosovo.py): the sale location and the business
+    # unit's address every receipt states. A till states its own (pos.config); an invoice, issued
+    # from no till, states the company's.
+    metanow_fiscal_xk_location = fields.Char(
+        string="Invoice sale location",
+        help="The location an invoice issued as a receipt states, which efis requires.")
+    metanow_fiscal_xk_business_unit_address = fields.Char(
+        string="Invoice business unit address",
+        help="The business unit address printed on an invoice issued as a receipt.")
+
+    def _compute_metanow_fiscal_receipts_first(self):
+        mapping.set_receipts_first(self)
 
     @api.constrains(*(name for name, _ in COMPANY_CODES))
     def _check_metanow_fiscal_codes(self):
