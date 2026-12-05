@@ -421,11 +421,11 @@ class PosManifestTests(ManifestTests):
     def test_no_access_file_is_needed(self):
         # The cash register adds fields to existing models only. The Kosovo till brings the
         # special block's two transient models, whose access rules are its one access file, in
-        # Odoo 20's ir.access format (test_kosovo_module, the access rule check); no other model
+        # Odoo 19's ir.model.access format (test_kosovo_module, the access rule check); no other model
         # of its own and no other access file.
         from test_kosovo_module import OWN_MODELS
         self.assertEqual([name for name in manifest(self.MODULE)["data"] if name.endswith(".csv")],
-                         ["security/ir.access.csv"])
+                         ["security/ir.model.access.csv"])
         source = "\n".join(path.read_text(encoding="utf-8") for path in module_files(self.MODULE, ".py"))
         self.assertEqual(set(re.findall(r'^\s*_name\s*=\s*"([^"]+)"', source, re.MULTILINE)), OWN_MODELS)
 

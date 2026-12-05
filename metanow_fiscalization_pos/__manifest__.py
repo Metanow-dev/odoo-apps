@@ -34,7 +34,7 @@ never talks to the tax authority. It needs an efis account.
     "depends": ["metanow_fiscalization", "point_of_sale"],
     "data": [
         # A model of its own needs its access rule loaded before any view names the model.
-        "security/ir.access.csv",
+        "security/ir.model.access.csv",
         "data/ir_cron.xml",
         "data/ir_cron_receipt.xml",
         "views/pos_config_views.xml",

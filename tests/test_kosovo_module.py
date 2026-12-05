@@ -75,7 +75,7 @@ FROZEN_XML_IDS = {
 # identifier's setting (res_config_settings_view_form_metanow_fiscal_xk, now in the base module's
 # own settings block). Their records go from this add-on when it is upgraded.
 
-# The models this module defines, each with its access rule (security/ir.access.csv). Both are
+# The models this module defines, each with its access rule (security/ir.model.access.csv). Both are
 # the special block's form, transient, and reachable by whoever works at a point of sale.
 OWN_MODELS = {
     "metanow.fiscal.xk.special.block",
@@ -168,20 +168,21 @@ class ManifestTests(unittest.TestCase):
 
     def test_every_model_of_its_own_has_an_access_rule_and_nothing_else_does(self):
         # The module adds fields to existing models, and two transient models of its own for the
-        # special block's form (DEV-2586). A new model needs an access rule, in Odoo 20's
-        # ir.access format, loaded before any view names the model.
+        # special block's form (DEV-2586). A new model needs an access rule, in Odoo 19's
+        # ir.model.access format (Odoo 20's is ir.access, on the 20.0 line), loaded before any
+        # view names the model.
         source = "\n".join(path.read_text(encoding="utf-8") for path in module_files(".py"))
         self.assertEqual(set(re.findall(r'^\s*_name\s*=\s*"([^"]+)"', source, re.MULTILINE)), OWN_MODELS)
         data = manifest()["data"]
-        self.assertEqual([name for name in data if name.endswith(".csv")], ["security/ir.access.csv"])
-        self.assertEqual(data[0], "security/ir.access.csv")
-        with (MODULE / "security" / "ir.access.csv").open(encoding="utf-8", newline="") as handle:
+        self.assertEqual([name for name in data if name.endswith(".csv")], ["security/ir.model.access.csv"])
+        self.assertEqual(data[0], "security/ir.model.access.csv")
+        with (MODULE / "security" / "ir.model.access.csv").open(encoding="utf-8", newline="") as handle:
             rows = list(csv.DictReader(handle))
-        self.assertEqual({row["model_id"] for row in rows}, OWN_MODELS)
+        self.assertEqual({row["model_id:id"] for row in rows},
+                         {"model_" + name.replace(".", "_") for name in OWN_MODELS})
         for row in rows:
-            self.assertEqual(row["group_id/id"], "point_of_sale.group_pos_user", row["id"])
-            self.assertEqual(row["operation"], "crud", row["id"])
-            self.assertEqual(row["domain"], "", row["id"])
+            self.assertEqual(row["group_id:id"], "point_of_sale.group_pos_user", row["id"])
+            self.assertEqual([row[f"perm_{p}"] for p in ("read", "write", "create", "unlink")], ["1"] * 4, row["id"])
 
     def test_xml_ids_are_frozen(self):
         found = set()
