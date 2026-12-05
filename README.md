@@ -16,8 +16,8 @@ year. The two meet only at efis's public API (`contract/README.md`).
 | Path | What it is |
 | --- | --- |
 | `metanow_fiscalization/` | The module. The Odoo Apps store reads this folder. |
-| `metanow_fiscalization_pos/` | The Point of Sale add-on. The cash register's opening float and cash in and out, declared through efis (DEV-2437, Albania). Where the profile sends a receipt to the authority before it is printed, the till's fiscal receipt: send, ask what may be printed, print efis's answer, paper receipts from the special block (DEV-2586, Kosovo). It depends on `point_of_sale` and ships Albanian and Serbian (Latin) catalogues. The store reads this folder too. |
-| `metanow_fiscalization_stock/` | The stock add-on (DEV-2429): warehouse transfer notes for stock transfers. It depends on `stock`, so the main module never makes a customer install Inventory. The store reads this folder too. |
+| `metanow_fiscalization_pos/` | The Point of Sale add-on. The cash register's opening float and cash in and out, declared through efis (DEV-2437, Albania). Where the profile sends a receipt to the authority before it is printed, the till's fiscal receipt: send, ask what may be printed, print efis's answer, paper receipts from the special block (DEV-2586, Kosovo). There it also issues the company's invoices as receipts without a buyer, and credit notes as returns or cancellations of them; the base module refuses such an invoice without this add-on. It depends on `point_of_sale` and ships Albanian and Serbian (Latin) catalogues. The store reads this folder too. |
+| `metanow_fiscalization_stock/` | The stock add-on (DEV-2429): Albania's warehouse transfer notes for stock transfers. Where the profile sends documents before they are printed (Kosovo) it offers none. It depends on `stock`, so the main module never makes a customer install Inventory. The store reads this folder too. |
 | `tests/` | Unit tests. They need no Odoo and no network. |
 | `tools/package.py` | Builds the reproducible zip. |
 | `ci/` | The install check: the module in a disposable Odoo beside efis and its mock authority. |
