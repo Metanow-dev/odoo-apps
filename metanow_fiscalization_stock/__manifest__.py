@@ -15,7 +15,7 @@ The module does not sign, number or compute a code, and it holds no certificate 
 Where efis's country profile sends documents to the authority before they are printed (Kosovo),
 there is no transfer note: the add-on offers no button and issues nothing there.
 """,
-    "version": "20.0.1.0.0",
+    "version": "20.0.1.1.0",
     "category": "Inventory/Inventory",
     "author": "Metanow",
     "website": "https://metanow.com",
