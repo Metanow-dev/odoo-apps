@@ -28,7 +28,6 @@ import re
 
 from . import money
 from .inbound import tax_id
-from .payload import NATIONAL_CURRENCY
 
 # Why a bill was not linked. Each reason is a code here and a sentence in REASONS.
 NO_MATCH = "no_match"
@@ -92,9 +91,10 @@ def _amount(text):
 def expected(bill):
     """What efis's list shows for this bill, if efis holds its e-invoice.
 
-    bill: {"key", "eic", "seller", "number", "amount_total", "has_lines", "currency"}. The EIC is
-    the one the bill's chatter names, or None. A tax number is compared as inbound.tax_id writes
-    it, so a country prefix or a space never decides a link.
+    bill: {"key", "eic", "seller", "number", "amount_total", "has_lines", "currency",
+    "national_currency"}. The EIC is the one the bill's chatter names, or None. A tax number is
+    compared as inbound.tax_id writes it, so a country prefix or a space never decides a link.
+    An e-invoice that states no currency is in national_currency, the company's currency.
     """
     return {
         "eic": (bill.get("eic") or "").strip(),
@@ -102,13 +102,14 @@ def expected(bill):
         "number": (bill.get("number") or "").strip(),
         "total": _amount(bill.get("amount_total")),
         "has_lines": bool(bill.get("has_lines")),
-        "currency": bill.get("currency") or NATIONAL_CURRENCY,
+        "currency": bill.get("currency") or bill.get("national_currency"),
+        "national_currency": bill.get("national_currency"),
     }
 
 
 def _difference(wanted, view):
     """Why an e-invoice with the right seller and number is not this bill, or None if it is."""
-    if (view.get("currency") or NATIONAL_CURRENCY) != wanted["currency"]:
+    if (view.get("currency") or wanted["national_currency"]) != wanted["currency"]:
         return CURRENCY_DIFFERS
     # A bill the module made carries no lines until a person enters them from the PDF, so it has
     # no total to compare. One that does have lines must agree with the authority to the cent.

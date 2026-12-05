@@ -35,7 +35,13 @@ CORRECTIVE = "corrective"
 CREDIT = "credit"
 CORRECTION_KINDS = (CORRECTIVE, CREDIT)
 
-# The national currency, which efis and the authority's request leave implicit.
+# This builder is the one for a country whose documents are printed first and registered
+# afterwards (the profile does not set sendBeforePrint), which efis serves for Albania. Its
+# national currency is left implicit by efis and by the authority's request, and efis's profile
+# publishes only the foreign currencies (payments.currency), so this builder states the one it
+# accepts here. A country whose documents go to the authority before they are printed has its
+# own builder (kosovo.build), which reads its currency from the profile; restore and relink take
+# the company's currency, and neither reads this.
 NATIONAL_CURRENCY = "ALL"
 
 # The payment methods efis reads as a credit transfer (UNCL 4461 code 30), the only means an

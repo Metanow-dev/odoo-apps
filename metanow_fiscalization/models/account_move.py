@@ -558,6 +558,7 @@ class AccountMove(models.Model):
             "amount_total": self.amount_total,
             "credit_note": self.move_type == CREDIT_NOTE,
             "currency": self.currency_id.name,
+            "national_currency": self.company_id.currency_id.name,
             "buyer_identifier": partner.vat if partner else None,
         }
 
@@ -1237,6 +1238,7 @@ class AccountMove(models.Model):
             "amount_total": self.amount_total,
             "has_lines": any(line.display_type == "product" for line in self.invoice_line_ids),
             "currency": self.currency_id.name,
+            "national_currency": self.company_id.currency_id.name,
         }
 
     @api.model

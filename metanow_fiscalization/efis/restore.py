@@ -15,7 +15,6 @@ answer, so a stored value is never replaced.
 
 from . import money
 from . import outcome
-from .payload import NATIONAL_CURRENCY
 
 # Why an invoice was not restored. Each reason is a code here and a sentence in REASONS.
 NO_MATCH = "no_match"
@@ -53,9 +52,13 @@ REASONS = {
 def expected(invoice):
     """What efis's list shows for this invoice, if efis holds it.
 
-    invoice: {"key", "reference", "amount_total", "credit_note", "currency", "buyer_identifier"}.
-    The total is signed as payload.build sends it: a credit note's is negative. A buyer
-    identifier is compared without spaces, as payload.build sends it.
+    invoice: {"key", "reference", "amount_total", "credit_note", "currency", "national_currency",
+    "buyer_identifier"}. The total is signed as payload.build sends it: a credit note's is
+    negative. A buyer identifier is compared without spaces, as payload.build sends it.
+
+    efis leaves a document's currency out when it is the country's own, so a document without
+    one is in national_currency: the company's currency, the one this module sends a document
+    in. No country's currency is written in this module.
     """
     total = money.cents(invoice["amount_total"])
     if invoice.get("credit_note"):
@@ -63,7 +66,8 @@ def expected(invoice):
     return {
         "reference": (invoice.get("reference") or "").strip(),
         "total": money.format_money(total),
-        "currency": invoice.get("currency") or NATIONAL_CURRENCY,
+        "currency": invoice.get("currency") or invoice.get("national_currency"),
+        "national_currency": invoice.get("national_currency"),
         "buyer": _identifier(invoice.get("buyer_identifier")),
     }
 
@@ -79,7 +83,7 @@ def _difference(wanted, document):
         return NO_TOTAL
     if str(total) != wanted["total"]:
         return TOTAL_DIFFERS
-    if (document.get("currency") or NATIONAL_CURRENCY) != wanted["currency"]:
+    if (document.get("currency") or wanted["national_currency"]) != wanted["currency"]:
         return CURRENCY_DIFFERS
     buyer = document.get("buyer") or {}
     if _identifier(buyer.get("identifier")) != wanted["buyer"]:
