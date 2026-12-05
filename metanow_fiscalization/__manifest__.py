@@ -1,5 +1,5 @@
 {
-    "name": "AL - Fiskalizimi me efis",
+    "name": "Fiskalizimi me efis",
     "summary": "Albania: fiscalise Odoo customer invoices with the Albanian tax authority (CIS) through efis.",
     "description": """
 Albanian fiscalisation (Fiskalizimi) of Odoo customer invoices, through efis, an external service
