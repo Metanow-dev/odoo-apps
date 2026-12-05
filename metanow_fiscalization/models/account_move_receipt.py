@@ -17,6 +17,7 @@ may be printed: all are efis's. The Point of Sale add-on is not needed for any o
 from odoo import api, fields, models
 from odoo.exceptions import UserError
 
+from ..efis import client as efis_client
 from ..efis import kosovo, outcome
 from ..efis import qr as efis_qr
 
@@ -271,6 +272,29 @@ class AccountMoveReceipt(models.Model):
         response = client.get_print_decision(self.metanow_fiscal_document_id)
         self._metanow_fiscal_apply(kosovo.invoice_decision_values, response)
         return True
+
+    def _metanow_fiscal_receipt_restore_values(self, client, document, current):
+        """What a restore writes for an invoice issued as a receipt, or None when efis did not
+        answer: the document's values, and the QR, verdict and printed figures of its print
+        decision, which efis answers again for the asking (sealed at issue, the same every time).
+
+        The kind is the invoice's own for a sale. For a credit note, whether it was a return or a
+        cancellation is not in what efis answers, so it is left empty and the printed block shows
+        no caption for it (README, known limits).
+        """
+        self.ensure_one()
+        values = outcome.document_values(current, document)
+        try:
+            decision = client.get_print_decision(document["id"])
+        except efis_client.EfisUnavailable:
+            return None
+        if not (200 <= decision.status < 300):
+            return None
+        merged = dict(current, **values)
+        values.update(kosovo.invoice_decision_values(merged, decision) or {})
+        if self.move_type == "out_invoice":
+            values[kosovo.KIND] = kosovo.SALE
+        return values
 
     def _metanow_fiscal_xk_say(self, problem):
         """One of the receipt builder's refusals, in the reader's language (as the till says it)."""

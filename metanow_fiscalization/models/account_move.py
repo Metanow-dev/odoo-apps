@@ -666,6 +666,25 @@ class AccountMove(models.Model):
         self.ensure_one()
         if not self._metanow_fiscal_lock() or self.metanow_fiscal_state or self.metanow_fiscal_document_id:
             return None  # Another worker has it, or it was queued since the list was read.
+        if self._metanow_fiscal_receipts_first():
+            # A receipt (Kosovo) has no e-invoice. Its QR, verdict and printed figures are read
+            # from the print decision, which efis answers again for the asking.
+            current = self._metanow_fiscal_current()
+            try:
+                values = self._metanow_fiscal_receipt_restore_values(client, document, current)
+            except outcome.SecurityCodeConflict as error:
+                _logger.error("efis document conflicts with invoice %s on restore: %s", self.id, error)
+                self._metanow_fiscal_store({outcome.STATE: outcome.PARKED, outcome.ERROR: f"conflict: {error}"})
+                return restore.CONFLICT
+            if values is None:
+                return restore.DECISION_UNREAD
+            values.update({"metanow_fiscal_restored": True, "metanow_fiscal_restore_note": False,
+                           "metanow_fiscal_noted": True})
+            self._metanow_fiscal_store(values)
+            self._metanow_fiscal_post_note(RESTORED_NOTE)
+            if values.get(outcome.STATE) in outcome.POLLED:
+                self._metanow_fiscal_trigger("metanow_fiscalization.ir_cron_metanow_fiscal_poll")
+            return None
         try:
             einvoice = client.get_document_einvoice(document["id"])
         except efis_client.EfisUnavailable:
