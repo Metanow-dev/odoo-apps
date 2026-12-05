@@ -1,6 +1,6 @@
 {
-    "name": "AL - Faturë shoqëruese",
-    "summary": "Albania: issue warehouse transfer notes and transport invoices for Odoo stock transfers through efis.",
+    "name": "Faturë shoqëruese me efis",
+    "summary": "Issue Albania's warehouse transfer notes and transport invoices for Odoo stock transfers through efis.",
     "description": """
 The warehouse transfer note (faturë shoqëruese) for Odoo stock transfers in Albania, through efis,
 an external service by Metanow (https://metanow.com). An add-on to "Fiskalizimi me efis".
@@ -11,6 +11,9 @@ security code and registers it with the tax authority; the transfer and the deli
 the number and both codes. Transfers of goods sent to another person for processing,
 examination or repair can issue a transport invoice instead, once the company turns them on.
 The module does not sign, number or compute a code, and it holds no certificate or key.
+
+Where efis's country profile sends documents to the authority before they are printed (Kosovo),
+there is no transfer note: the add-on offers no button and issues nothing there.
 """,
     "version": "19.0.1.0.0",
     "category": "Inventory/Inventory",
