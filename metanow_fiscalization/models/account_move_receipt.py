@@ -200,7 +200,10 @@ class AccountMoveReceipt(models.Model):
                  and self.currency_id.compare_amounts(self.amount_total, original.amount_total) == 0)
         others = [move for move in (original.reversal_move_ids or [])
                   if move != self and move.state == "posted"]
-        untouched = original.payment_state == "not_paid" and not others
+        # Odoo reconciles a posted credit note with the invoice it reverses before the kind is
+        # read, so an invoice nothing else touched reads as reversed by this one, not as unpaid
+        # (found in a real Odoo 20, 5 Dec 2026). A payment makes it partial, in payment or paid.
+        untouched = original.payment_state in ("not_paid", "reversed") and not others
         return kosovo.CANCEL if whole and untouched else kosovo.RETURN
 
     def _metanow_fiscal_receipt(self):
