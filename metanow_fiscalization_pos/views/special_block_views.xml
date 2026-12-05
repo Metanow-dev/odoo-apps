@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- XML IDs in this module are frozen for its life (BUILD_SPEC 10.1). Never rename one. -->
+<!-- DEV-2586: a paper receipt from the special block (AI MF 01/2026 Art. 45), entered in the back
+     office as an order of its own and registered with efis against the till's device incident. -->
+<odoo>
+    <!-- The order form, as a paper receipt is entered: the lines and the payments are a normal
+         order's, and the order is flagged as paper when it is created here. Odoo's own order form
+         creates no order, because a till's sales come from the till. -->
+    <record id="view_pos_pos_form_metanow_fiscal_xk_paper" model="ir.ui.view">
+        <field name="name">pos.order.form.metanow_fiscal_xk.paper</field>
+        <field name="model">pos.order</field>
+        <field name="inherit_id" ref="point_of_sale.view_pos_pos_form"/>
+        <field name="mode">primary</field>
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <xpath expr="/form" position="attributes">
+                <attribute name="create">1</attribute>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="action_pos_order_metanow_fiscal_xk_paper" model="ir.actions.act_window">
+        <field name="name">Paper receipt from the special block</field>
+        <field name="res_model">pos.order</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="view_pos_pos_form_metanow_fiscal_xk_paper"/>
+        <field name="target">current</field>
+        <field name="context">{'default_metanow_fiscal_xk_paper': True}</field>
+        <field name="help" type="html">
+            <p>Enter the paper receipt's lines and payments as for any order, then register it with efis.</p>
+        </field>
+    </record>
+
+    <menuitem id="menu_pos_order_metanow_fiscal_xk_paper"
+              name="Paper receipt from the special block"
+              parent="point_of_sale.menu_point_of_sale"
+              action="action_pos_order_metanow_fiscal_xk_paper"
+              sequence="3"
+              groups="point_of_sale.group_pos_manager,point_of_sale.group_pos_user"/>
+
+    <record id="metanow_fiscal_xk_special_block_view_form" model="ir.ui.view">
+        <field name="name">metanow.fiscal.xk.special.block.form</field>
+        <field name="model">metanow.fiscal.xk.special.block</field>
+        <field name="arch" type="xml">
+            <form string="Paper receipt from the special block">
+                <field name="can_register" invisible="1"/>
+                <field name="taken_serials" invisible="1"/>
+                <div class="alert alert-danger" role="alert" invisible="not message">
+                    <field name="message" nolabel="1"/>
+                </div>
+                <group>
+                    <field name="order_id"/>
+                    <field name="incident_id" required="1" readonly="not can_register"
+                           options="{'no_create': True, 'no_open': True}"/>
+                    <field name="serial" required="1" readonly="not can_register"/>
+                    <field name="paper_time" required="1" readonly="not can_register"/>
+                </group>
+                <footer>
+                    <button name="action_metanow_fiscal_xk_register" type="object" class="btn-primary"
+                            string="Register with efis"
+                            invisible="not can_register"/>
+                    <button string="Close" special="cancel" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

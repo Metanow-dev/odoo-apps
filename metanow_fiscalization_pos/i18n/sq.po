@@ -1,0 +1,1499 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* metanow_fiscalization_pos
+#
+# DEV-2585 / DEV-2586. The source text is English, Odoo's source language. The template is
+# Odoo's own export of the module (odoo i18n export -d <db> -o <file> metanow_fiscalization_pos)
+# plus the receipt builder's refusals: the literal templates of kosovo.Problem(...) in
+# metanow_fiscalization/efis/kosovo.py, which only this add-on says to a cashier, as odoo-python
+# terms. The words the receipt prints are fixed legal text and are never a term here
+# (report/pos_order_receipt.xml is t-translation="off"). odoo/tests/test_kosovo_i18n.py fails when a
+# text the module says is missing here, or a term here has no Albanian or Serbian text.
+#
+# Albanian (sq, read by sq_AL). The Albanian is the module's own former inline text wherever it
+# had one; the rest follows the same words.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 20.0-20261112\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-03 12:35+0000\n"
+"PO-Revision-Date: 2026-12-03 12:35+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: sq\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#. module: metanow_fiscalization_pos
+#. odoo-python
+#: code:addons/metanow_fiscalization_pos/models/mapping.py:0
+msgid "%(label)s: %(code)s is not a code efis publishes."
+msgstr "%(label)s: %(code)s nuk është kod i publikuar nga efis."
+
+#. module: metanow_fiscalization_pos
+#. odoo-python
+#: code:addons/metanow_fiscalization_pos/models/pos_order.py:0
+msgid "%(order)s: %(field)s was sent to efis and is never changed."
+msgstr "%(order)s: %(field)s u dërgua te efis dhe nuk ndryshohet."
+
+#. module: metanow_fiscalization_pos
+#. odoo-python
+#: code:addons/metanow_fiscalization_pos/models/pos_order.py:0
+msgid "%(order)s: %(field)s was stored from efis and is never changed."
+msgstr "%(order)s: %(field)s është ruajtur nga efis dhe nuk ndryshohet."
+
+#. module: metanow_fiscalization_pos
+#. odoo-python
+#: code:addons/metanow_fiscalization_pos/models/pos_order.py:0
+msgid "%(order)s: efis would not accept this receipt."
+msgstr "%(order)s: efis nuk do ta pranonte këtë kupon."
+
+#. module: metanow_fiscalization_pos
+#. odoo-python
+#: code:addons/metanow_fiscalization_pos/models/pos_order.py:0
+msgid "%(order)s: only a printed receipt is copied."
+msgstr "%(order)s: vetëm një kupon i shtypur kopjohet."
+
+#. module: metanow_fiscalization_pos
+#. odoo-python
+#: code:addons/metanow_fiscalization_pos/models/pos_order.py:0
+msgid "%(order)s: register the paper receipt's payments before sending it."
+msgstr ""
+"%(order)s: regjistroni pagesat e kuponit të letrës para se ta dërgoni."
+
+#. module: metanow_fiscalization_pos
+#. odoo-python
+#: code:addons/metanow_fiscalization_pos/models/pos_order.py:0
+msgid ""
+"%(order)s: the original receipt was not fiscalised by efis, so it cannot be "
+"returned here."
+msgstr ""
+"%(order)s: kuponi origjinal nuk është fiskalizuar nga efis, kështu që nuk "
+"mund të kthehet këtu."
+
+#. module: metanow_fiscalization_pos
+#. odoo-python
+#: code:addons/metanow_fiscalization_pos/models/pos_order.py:0
+msgid ""
+"%(order)s: the receipt has been fiscalised and is never deleted; it is "
+"corrected only by a return or a cancellation receipt."
+msgstr ""
+"%(order)s: kuponi është fiskalizuar dhe nuk fshihet; korrigjohet vetëm me "
+"kupon kthimi ose anulimi."
+
+#. module: metanow_fiscalization_pos
+#. odoo-python
+#: code:addons/metanow_fiscalization_pos/models/pos_order.py:0
+msgid ""
+"%(order)s: this company's receipts are not sent to efis before they are "
+"printed."
+msgstr ""
+"%(order)s: kuponat e kësaj kompanie nuk dërgohen te efis para shtypjes."
+
+#. module: metanow_fiscalization_pos
+#. odoo-python
+#: code:addons/metanow_fiscalization_pos/models/pos_order.py:0
+msgid ""
+"%(order)s: this order was not opened for a paper receipt from the special "
+"block."
+msgstr ""
+"%(order)s: kjo porosi nuk është hapur për një kupon letre nga blloku "
+"special."
+
+#. module: metanow_fiscalization_pos
+#. odoo-python
+#: code:addons/metanow_fiscalization_pos/models/pos_order.py:0
+msgid "%(order)s: this paper receipt has already been sent to efis."
+msgstr "%(order)s: ky kupon letre i është dërguar tashmë efis-it."
+
+#. module: metanow_fiscalization_pos
+#. odoo-python
+#: code:addons/metanow_fiscalization/efis/kosovo.py:0
+msgid "A Kosovo receipt is written in %(currencies)s, not in %(currency)s."
+msgstr "Kuponi i Kosovës shkruhet në %(currencies)s, jo në %(currency)s."
+
+#. module: metanow_fiscalization_pos
+#. odoo-python
+#: code:addons/metanow_fiscalization/efis/kosovo.py:0
+msgid "A cancellation receipt states its reason."
+msgstr "Kuponi i anulimit shkruan arsyen e anulimit."
+
+#. module: metanow_fiscalization_pos
+#. odoo-python
+#: code:addons/metanow_fiscalization/efis/kosovo.py:0
+msgid "A discount is not a surcharge."
+msgstr "Zbritja nuk është mbingarkesë."
+
+#. module: metanow_fiscalization_pos
+#. odoo-python
+#: code:addons/metanow_fiscalization/efis/kosovo.py:0
+msgid "A receipt states at least one payment method."
+msgstr "Kuponi shkruan së paku një mënyrë pagese."
+
+#. module: metanow_fiscalization_pos
+#. odoo-python
+#: code:addons/metanow_fiscalization/efis/kosovo.py:0
+msgid "A receipt's total is positive; a return is its own kind of receipt."
+msgstr ""
+"Totali i kuponit duhet të jetë pozitiv; kthimi është lloji i vet kuponi."
+
+#. module: metanow_fiscalization_pos
+#. odoo-python
+#: code:addons/metanow_fiscalization/efis/kosovo.py:0
+msgid "A return or a cancellation names the original receipt's NUIKF."
+msgstr "Kuponi i kthimit ose i anulimit emërton NUIKF e kuponit origjinal."
+
+#. module: metanow_fiscalization_pos
+#. odoo-python
+#: code:addons/metanow_fiscalization/efis/kosovo.py:0
+msgid "A return or a cancellation names the original receipt's number."
+msgstr "Kuponi i kthimit ose i anulimit emërton numrin e kuponit origjinal."
+
+#. module: metanow_fiscalization_pos
+#. odoo-python
+#: code:addons/metanow_fiscalization/efis/kosovo.py:0
+msgid "A sale names no original receipt."
+msgstr "Një shitje nuk emërton kupon origjinal."
+
+#. module: metanow_fiscalization_pos
+#: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_product_category__metanow_fiscal_xk_category
+#: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_product_product__metanow_fiscal_xk_category
+#: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_product_template__metanow_fiscal_xk_category
+msgid "ATK category"
+msgstr "Kategoria e ATK"
+
+#. module: metanow_fiscalization_pos
+#: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_uom_uom__metanow_fiscal_xk_unit
+msgid "ATK unit"
+msgstr "Njësia e ATK"
+
+#. module: metanow_fiscalization_pos
+#: model:ir.model.fields,help:metanow_fiscalization_pos.field_pos_order__metanow_fiscal_xk_block_issued_at
+msgid "As it was sent to efis, with its offset."
+msgstr "Ashtu siç iu dërgua efis-it, me zhvendosjen e saj."
+
+#. module: metanow_fiscalization_pos
+#: model_terms:ir.ui.view,arch_db:metanow_fiscalization_pos.view_pos_pos_form_metanow_fiscal_xk
+msgid "Ask efis for a copy"
+msgstr "Kërko kopje te efis"
+
+#. module: metanow_fiscalization_pos
+#: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_pos_config__metanow_fiscal_xk_business_unit_address
+msgid "Business unit address"
+msgstr "Adresa e njësisë"
+
+#. module: metanow_fiscalization_pos
+#: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_pos_config__metanow_fiscal_xk_business_unit_code
+msgid "Business unit code"
+msgstr "Kodi i njësisë"
+
+#. module: metanow_fiscalization_pos
+#: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_metanow_fiscal_xk_special_block__can_register
+msgid "Can be registered"
+msgstr "Mund të regjistrohet"
+
+#. module: metanow_fiscalization_pos
+#. odoo-python
+#: code:addons/metanow_fiscalization_pos/paper.py:0
+msgid "Choose the device incident the receipt was written under."
+msgstr "Zgjidhni ndërprerjen e pajisjes nën të cilën u shkrua kuponi."
+
+#. module: metanow_fiscalization_pos
+#. odoo-python
+#: code:addons/metanow_fiscalization/efis/kosovo.py:0
+msgid "Choose whether the company is registered for VAT."
+msgstr "Zgjidhni nëse kompania është në TVSH."
+
+#. module: metanow_fiscalization_pos
+#: model_terms:ir.ui.view,arch_db:metanow_fiscalization_pos.metanow_fiscal_xk_special_block_view_form
+msgid "Close"
+msgstr "Mbyll"
+
+#. module: metanow_fiscalization_pos
+#: model:ir.model,name:metanow_fiscalization_pos.model_res_company
+msgid "Company"
+msgstr "Kompani"
+
+#. module: metanow_fiscalization_pos
+#: model:ir.model,name:metanow_fiscalization_pos.model_res_config_settings
+msgid "Config Settings"
+msgstr "Cilësimet e konfigurimit"
+
+#. module: metanow_fiscalization_pos
+#: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_pos_order__metanow_fiscal_xk_copies
+msgid "Copies"
+msgstr "Kopje"
+
+#. module: metanow_fiscalization_pos
+#: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_pos_order__metanow_fiscal_xk_copy_marker
+msgid "Copy marker"
+msgstr "Shënimi i kopjes"
+
+#. module: metanow_fiscalization_pos
+#: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_metanow_fiscal_xk_special_block__create_uid
+#: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_metanow_fiscal_xk_special_block_incident__create_uid
+msgid "Created by"
+msgstr "Krijuar nga"
+
+#. module: metanow_fiscalization_pos
+#: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_metanow_fiscal_xk_special_block__create_date
+#: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_metanow_fiscal_xk_special_block_incident__create_date
+msgid "Created on"
+msgstr "Krijuar më"
+
+#. module: metanow_fiscalization_pos
+#: model:ir.model.fields.selection,name:metanow_fiscalization_pos.selection__pos_order__metanow_fiscal_xk_state__deferred
+msgid "Deferred"
+msgstr "Shtyrë"
+
+#. module: metanow_fiscalization_pos
+#: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_pos_config__metanow_fiscal_xk_device_code
+msgid "Device code"
+msgstr "Kodi i pajisjes"
+
+#. module: metanow_fiscalization_pos
+#: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_metanow_fiscal_xk_special_block__incident_id
+msgid "Device incident"
+msgstr "Ndërprerja e pajisjes"
+
+#. module: metanow_fiscalization_pos
+#: model:ir.model,name:metanow_fiscalization_pos.model_metanow_fiscal_xk_special_block_incident
+#: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_pos_order__metanow_fiscal_xk_block_incident
+msgid "Device incident in efis"
+msgstr "Ndërprerja e pajisjes në efis"
+
+#. module: metanow_fiscalization_pos
+#: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_metanow_fiscal_xk_special_block__incident_ids
+msgid "Device incidents"
+msgstr "Ndërprerjet e pajisjes"
+
+#. module: metanow_fiscalization_pos
+#: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_account_tax__display_name
+#: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_metanow_fiscal_xk_special_block__display_name
+#: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_metanow_fiscal_xk_special_block_incident__display_name
+#: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_pos_config__display_name
+#: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_pos_order__display_name
+#: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_pos_order_line__display_name
+#: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_pos_payment_method__display_name
+#: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_product_category__display_name
+#: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_product_product__display_name
+#: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_product_template__display_name
+#: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_res_company__display_name
+#: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_res_config_settings__display_name
+#: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_res_users__display_name
+#: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_uom_uom__display_name
+msgid "Display Name"
+msgstr "Emri i paraqitur"
+
+#. module: metanow_fiscalization_pos
+#: model:ir.model.fields,help:metanow_fiscalization_pos.field_res_users__metanow_fiscal_xk_operator_code
+msgid "Empty means the point of sale's own operator code."
+msgstr "Bosh do të thotë kodi i operatorit i pikës së shitjes."
+
+#. module: metanow_fiscalization_pos
+#: model:ir.model.fields,help:metanow_fiscalization_pos.field_product_product__metanow_fiscal_xk_category
+#: model:ir.model.fields,help:metanow_fiscalization_pos.field_product_template__metanow_fiscal_xk_category
+msgid "Empty means the product category's code."
+msgstr "Bosh do të thotë kategoria e produktit."
+
+#. module: metanow_fiscalization_pos
+#: model:ir.model.fields,help:metanow_fiscalization_pos.field_res_company__metanow_fiscal_xk_sef_identifier
+#: model:ir.model.fields,help:metanow_fiscalization_pos.field_res_config_settings__metanow_fiscal_xk_sef_identifier
+msgid "Enter it exactly as efis shows it."
+msgstr "Shkruajeni saktësisht siç e tregon efis."
+
+#. module: metanow_fiscalization_pos
+#. odoo-python
+#: code:addons/metanow_fiscalization_pos/paper.py:0
+msgid "Enter the date and time written on the paper receipt."
+msgstr "Shkruani datën dhe orën e shkruar në kuponin e letrës."
+
+#. module: metanow_fiscalization_pos
+#: model_terms:ir.actions.act_window,help:metanow_fiscalization_pos.action_pos_order_metanow_fiscal_xk_paper
+msgid ""
+"Enter the paper receipt's lines and payments as for any order, then register"
+" it with efis."
+msgstr ""
+"Shkruani rreshtat dhe pagesat e kuponit të letrës si për çdo porosi, pastaj "
+"regjistrojeni te efis."
+
+#. module: metanow_fiscalization_pos
+#. odoo-python
+#: code:addons/metanow_fiscalization_pos/paper.py:0
+msgid "Enter the serial printed on the paper receipt."
+msgstr "Shkruani numrin serik të shtypur në kuponin e letrës."
+
+#. module: metanow_fiscalization_pos
+#: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_pos_order__metanow_fiscal_xk_state
+msgid "Fiscal state"
+msgstr "Gjendja fiskale"
+
+#. module: metanow_fiscalization_pos
+#: model_terms:ir.ui.view,arch_db:metanow_fiscalization_pos.pos_config_view_form_metanow_fiscal_xk
+#: model_terms:ir.ui.view,arch_db:metanow_fiscalization_pos.view_pos_pos_form_metanow_fiscal_xk
+#: model_terms:ir.ui.view,arch_db:metanow_fiscalization_pos.view_users_form_metanow_fiscal_xk
+msgid "Fiscalisation with efis"
+msgstr "Fiskalizimi me efis"
+
+#. module: metanow_fiscalization_pos
+#: model:ir.model.fields.selection,name:metanow_fiscalization_pos.selection__pos_order__metanow_fiscal_xk_verdict__fiscalised
+msgid "Fiscalised"
+msgstr "Fiskalizuar"
+
+#. module: metanow_fiscalization_pos
+#: model:ir.model.fields,help:metanow_fiscalization_pos.field_pos_order__metanow_fiscal_xk_unsent
+msgid "How many of this business's receipts the authority has not received."
+msgstr "Sa kuponë të këtij biznesi nuk i ka marrë autoriteti."
+
+#. module: metanow_fiscalization_pos
+#: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_account_tax__id
+#: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_metanow_fiscal_xk_special_block__id
+#: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_metanow_fiscal_xk_special_block_incident__id
+#: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_pos_config__id
+#: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_pos_order__id
+#: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_pos_order_line__id
+#: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_pos_payment_method__id
+#: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_product_category__id
+#: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_product_product__id
+#: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_product_template__id
+#: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_res_company__id
+#: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_res_config_settings__id
+#: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_res_users__id
+#: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_uom_uom__id
+msgid "ID"
+msgstr "ID"
+
+#. module: metanow_fiscalization_pos
+#: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_pos_order__metanow_fiscal_xk_key
+msgid "Idempotency key"
+msgstr "Çelësi i idempotencës"
+
+#. module: metanow_fiscalization_pos
+#: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_metanow_fiscal_xk_special_block_incident__name
+msgid "Incident"
+msgstr "Ndërprerja"
+
+#. module: metanow_fiscalization_pos
+#: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_account_tax__metanow_fiscal_xk_rate
+msgid "Kosovo VAT rate"
+msgstr "Norma e TVSH e Kosovës"
+
+#. module: metanow_fiscalization_pos
+#: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_metanow_fiscal_xk_special_block__write_uid
+#: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_metanow_fiscal_xk_special_block_incident__write_uid
+msgid "Last Updated by"
+msgstr "Përditësuar së fundmi nga"
+
+#. module: metanow_fiscalization_pos
+#: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_metanow_fiscal_xk_special_block__write_date
+#: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_metanow_fiscal_xk_special_block_incident__write_date
+msgid "Last Updated on"
+msgstr "Përditësuar së fundmi më"
+
+#. module: metanow_fiscalization_pos
+#. odoo-python
+#: code:addons/metanow_fiscalization/efis/kosovo.py:0
+msgid "Line %(line)s: a line exempt from VAT carries no %(rate)s rate."
+msgstr ""
+"Rreshti %(line)s: një rresht i përjashtuar nga TVSH nuk mban normë %(rate)s."
+
+#. module: metanow_fiscalization_pos
+#. odoo-python
+#: code:addons/metanow_fiscalization/efis/kosovo.py:0
+msgid "Line %(line)s: a sale takes back no line of an earlier receipt."
+msgstr ""
+"Rreshti %(line)s: një shitje nuk kthen rresht të një kuponi të mëparshëm."
+
+#. module: metanow_fiscalization_pos
+#. odoo-python
+#: code:addons/metanow_fiscalization/efis/kosovo.py:0
+msgid "Line %(line)s: carries VAT, but the company is not registered for VAT."
+msgstr "Rreshti %(line)s: ka TVSH, por kompania nuk është në TVSH."
+
+#. module: metanow_fiscalization_pos
+#. odoo-python
+#: code:addons/metanow_fiscalization_pos/models/pos_order.py:0
+msgid ""
+"Line %(line)s: carries more than one tax; a Kosovo line carries one rate."
+msgstr ""
+"Rreshti %(line)s: ka më shumë se një taksë; një rresht i Kosovës mban një "
+"normë."
+
+#. module: metanow_fiscalization_pos
+#. odoo-python
+#: code:addons/metanow_fiscalization/efis/kosovo.py:0
+msgid "Line %(line)s: efis does not know the VAT rate %(rate)s."
+msgstr "Rreshti %(line)s: norma e TVSH %(rate)s nuk njihet nga efis."
+
+#. module: metanow_fiscalization_pos
+#. odoo-python
+#: code:addons/metanow_fiscalization/efis/kosovo.py:0
+msgid "Line %(line)s: efis does not know the category %(category)s."
+msgstr "Rreshti %(line)s: kategoria %(category)s nuk njihet nga efis."
+
+#. module: metanow_fiscalization_pos
+#. odoo-python
+#: code:addons/metanow_fiscalization/efis/kosovo.py:0
+msgid "Line %(line)s: efis does not know the unit %(unit)s."
+msgstr "Rreshti %(line)s: njësia %(unit)s nuk njihet nga efis."
+
+#. module: metanow_fiscalization_pos
+#. odoo-python
+#: code:addons/metanow_fiscalization/efis/kosovo.py:0
+msgid ""
+"Line %(line)s: line %(index)s of the original is named twice; merge them "
+"into one line."
+msgstr ""
+"Rreshti %(line)s: rreshti %(index)s i kuponit origjinal emërtohet dy herë; "
+"bashkojini në një rresht."
+
+#. module: metanow_fiscalization_pos
+#. odoo-python
+#: code:addons/metanow_fiscalization/efis/kosovo.py:0
+msgid "Line %(line)s: the Odoo tax is not mapped to a Kosovo VAT rate."
+msgstr ""
+"Rreshti %(line)s: taksa e Odoo-s nuk është lidhur me një normë TVSH të "
+"Kosovës."
+
+#. module: metanow_fiscalization_pos
+#. odoo-python
+#: code:addons/metanow_fiscalization/efis/kosovo.py:0
+msgid "Line %(line)s: the Odoo unit of measure is not mapped to an ATK unit."
+msgstr ""
+"Rreshti %(line)s: njësia e matjes e Odoo-s nuk është lidhur me një njësi të "
+"ATK-së."
+
+#. module: metanow_fiscalization_pos
+#. odoo-python
+#: code:addons/metanow_fiscalization/efis/kosovo.py:0
+msgid "Line %(line)s: the description is missing."
+msgstr "Rreshti %(line)s: mungon përshkrimi."
+
+#. module: metanow_fiscalization_pos
+#. odoo-python
+#: code:addons/metanow_fiscalization/efis/kosovo.py:0
+msgid ""
+"Line %(line)s: the line of the original receipt this line takes back is "
+"missing."
+msgstr "Rreshti %(line)s: mungon rreshti i kuponit origjinal që kthehet."
+
+#. module: metanow_fiscalization_pos
+#. odoo-python
+#: code:addons/metanow_fiscalization/efis/kosovo.py:0
+msgid "Line %(line)s: the product is not mapped to an ATK category."
+msgstr ""
+"Rreshti %(line)s: produkti nuk është lidhur me një kategori të ATK-së."
+
+#. module: metanow_fiscalization_pos
+#. odoo-python
+#: code:addons/metanow_fiscalization/efis/kosovo.py:0
+msgid ""
+"Line %(line)s: the quantity must be positive; a return is its own kind of "
+"receipt."
+msgstr ""
+"Rreshti %(line)s: sasia duhet të jetë pozitive; kthimi është lloji i vet "
+"kuponi."
+
+#. module: metanow_fiscalization_pos
+#. odoo-python
+#: code:addons/metanow_fiscalization/efis/kosovo.py:0
+msgid "Line %(line)s: the quantity or the amount cannot be sent exactly."
+msgstr "Rreshti %(line)s: sasia ose shuma nuk mund të dërgohen saktë."
+
+#. module: metanow_fiscalization_pos
+#. odoo-python
+#: code:addons/metanow_fiscalization/efis/kosovo.py:0
+msgid ""
+"Line %(line)s: the unit price cannot be expressed exactly with %(places)s "
+"decimals."
+msgstr ""
+"Rreshti %(line)s: çmimi për njësi nuk shprehet saktë me %(places)s dhjetore."
+
+#. module: metanow_fiscalization_pos
+#. odoo-python
+#: code:addons/metanow_fiscalization/efis/kosovo.py:0
+msgid "Line %(line)s: untaxed plus VAT is not the line total."
+msgstr ""
+"Rreshti %(line)s: shuma pa TVSH plus TVSH nuk është totali i rreshtit."
+
+#. module: metanow_fiscalization_pos
+#: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_pos_order_line__metanow_fiscal_xk_index
+msgid "Line sent to efis"
+msgstr "Rreshti i dërguar te efis"
+
+#. module: metanow_fiscalization_pos
+#: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_pos_order__metanow_fiscal_xk_security_code
+msgid "NUIKF"
+msgstr "NUIKF"
+
+#. module: metanow_fiscalization_pos
+#: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_pos_order__metanow_fiscal_xk_offline
+#: model:ir.model.fields.selection,name:metanow_fiscalization_pos.selection__pos_order__metanow_fiscal_xk_verdict__offline
+msgid "Offline"
+msgstr "Jashtë linje"
+
+#. module: metanow_fiscalization_pos
+#. odoo-python
+#: code:addons/metanow_fiscalization_pos/models/pos_order.py:0
+msgid "One return receipt takes back one original receipt."
+msgstr "Një kupon kthimi kthen vetëm një kupon origjinal."
+
+#. module: metanow_fiscalization_pos
+#. odoo-python
+#: code:addons/metanow_fiscalization/efis/kosovo.py:0
+msgid "Only a cancellation receipt states a reason."
+msgstr "Vetëm kuponi i anulimit shkruan arsye anulimi."
+
+#. module: metanow_fiscalization_pos
+#. odoo-python
+#: code:addons/metanow_fiscalization_pos/paper.py:0
+msgid "Only a paper receipt from the special block states its own time."
+msgstr "Vetëm një kupon letre nga blloku special shkruan kohën e vet."
+
+#. module: metanow_fiscalization_pos
+#. odoo-python
+#: code:addons/metanow_fiscalization_pos/models/pos_order.py:0
+msgid ""
+"Only an order opened for a paper receipt from the special block carries a "
+"block."
+msgstr ""
+"Vetëm një porosi e hapur për kupon letre nga blloku special mban bllok."
+
+#. module: metanow_fiscalization_pos
+#: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_metanow_fiscal_xk_special_block_incident__is_open
+msgid "Open"
+msgstr "E hapur"
+
+#. module: metanow_fiscalization_pos
+#: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_pos_config__metanow_fiscal_xk_operator_code
+#: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_res_users__metanow_fiscal_xk_operator_code
+msgid "Operator code"
+msgstr "Kodi i operatorit"
+
+#. module: metanow_fiscalization_pos
+#: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_metanow_fiscal_xk_special_block__order_id
+msgid "Order"
+msgstr "Porosia"
+
+#. module: metanow_fiscalization_pos
+#: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_metanow_fiscal_xk_special_block_incident__wizard_id
+msgid "Paper receipt form"
+msgstr "Formulari i kuponit të letrës"
+
+#. module: metanow_fiscalization_pos
+#. odoo-python
+#: code:addons/metanow_fiscalization_pos/wizard/special_block.py:0
+#: model:ir.actions.act_window,name:metanow_fiscalization_pos.action_pos_order_metanow_fiscal_xk_paper
+#: model:ir.model,name:metanow_fiscalization_pos.model_metanow_fiscal_xk_special_block
+#: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_pos_order__metanow_fiscal_xk_paper
+#: model:ir.ui.menu,name:metanow_fiscalization_pos.menu_pos_order_metanow_fiscal_xk_paper
+#: model_terms:ir.ui.view,arch_db:metanow_fiscalization_pos.metanow_fiscal_xk_special_block_view_form
+#: model_terms:ir.ui.view,arch_db:metanow_fiscalization_pos.view_pos_pos_form_metanow_fiscal_xk
+msgid "Paper receipt from the special block"
+msgstr "Kupon letre nga blloku special"
+
+#. module: metanow_fiscalization_pos
+#: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_metanow_fiscal_xk_special_block__serial
+#: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_pos_order__metanow_fiscal_xk_block_serial
+msgid "Paper receipt serial"
+msgstr "Nr. serik i kuponit të letrës"
+
+#. module: metanow_fiscalization_pos
+#. odoo-python
+#: code:addons/metanow_fiscalization/efis/kosovo.py:0
+msgid "Payment %(method)s is negative once the change is taken off."
+msgstr "Pagesa %(method)s është negative pas kusurit."
+
+#. module: metanow_fiscalization_pos
+#. odoo-python
+#: code:addons/metanow_fiscalization/efis/kosovo.py:0
+msgid "Payment %(payment)s: efis does not know the payment method %(method)s."
+msgstr "Pagesa %(payment)s: mënyra %(method)s nuk njihet nga efis."
+
+#. module: metanow_fiscalization_pos
+#. odoo-python
+#: code:addons/metanow_fiscalization/efis/kosovo.py:0
+msgid ""
+"Payment %(payment)s: the Odoo payment method is not mapped to a Kosovo "
+"payment type."
+msgstr ""
+"Pagesa %(payment)s: mënyra e pagesës e Odoo-s nuk është lidhur me një lloj "
+"pagese të Kosovës."
+
+#. module: metanow_fiscalization_pos
+#. odoo-python
+#: code:addons/metanow_fiscalization/efis/kosovo.py:0
+msgid ""
+"Payment %(payment)s: the amount cannot be expressed with %(places)s "
+"decimals."
+msgstr "Pagesa %(payment)s: shuma nuk shprehet me %(places)s dhjetore."
+
+#. module: metanow_fiscalization_pos
+#: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_pos_payment_method__metanow_fiscal_xk_payment_type
+msgid "Payment type"
+msgstr "Lloji i pagesës"
+
+#. module: metanow_fiscalization_pos
+#: model:ir.model,name:metanow_fiscalization_pos.model_pos_config
+msgid "Point of Sale Configuration"
+msgstr "Konfigurimi i pikës së shitjes"
+
+#. module: metanow_fiscalization_pos
+#: model:ir.model,name:metanow_fiscalization_pos.model_pos_order
+msgid "Point of Sale Order"
+msgstr "Porosia e pikës së shitjes"
+
+#. module: metanow_fiscalization_pos
+#: model:ir.model,name:metanow_fiscalization_pos.model_pos_order_line
+msgid "Point of Sale Order Line"
+msgstr "Rreshti i porosisë së pikës së shitjes"
+
+#. module: metanow_fiscalization_pos
+#: model:ir.model,name:metanow_fiscalization_pos.model_pos_payment_method
+msgid "Point of Sale Payment Method"
+msgstr "Mënyra e pagesës së pikës së shitjes"
+
+#. module: metanow_fiscalization_pos
+#: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_pos_order__metanow_fiscal_xk_verdict
+msgid "Print decision"
+msgstr "Vendimi i shtypjes"
+
+#. module: metanow_fiscalization_pos
+#: model_terms:ir.ui.view,arch_db:metanow_fiscalization_pos.res_config_settings_view_form_metanow_fiscal_xk
+msgid ""
+"Printed on every Kosovo fiscal receipt. Enter it exactly as efis shows it; "
+"without it a sale is refused before it is issued."
+msgstr ""
+"Shtypet në çdo kupon fiskal të Kosovës. Shkruajeni saktësisht siç e tregon "
+"efis; pa të, shitja refuzohet para lëshimit."
+
+#. module: metanow_fiscalization_pos
+#: model:ir.model.fields,help:metanow_fiscalization_pos.field_pos_config__metanow_fiscal_xk_business_unit_address
+msgid "Printed on every receipt."
+msgstr "Shtypet në çdo kupon."
+
+#. module: metanow_fiscalization_pos
+#: model:ir.model,name:metanow_fiscalization_pos.model_product_template
+msgid "Product"
+msgstr "Produkti"
+
+#. module: metanow_fiscalization_pos
+#: model:ir.model,name:metanow_fiscalization_pos.model_product_category
+msgid "Product Category"
+msgstr "Kategoria e produktit"
+
+#. module: metanow_fiscalization_pos
+#: model:ir.model,name:metanow_fiscalization_pos.model_uom_uom
+msgid "Product Unit of Measure"
+msgstr "Njësia matëse e produktit"
+
+#. module: metanow_fiscalization_pos
+#: model:ir.model,name:metanow_fiscalization_pos.model_product_product
+msgid "Product Variant"
+msgstr "Varianti i produktit"
+
+#. module: metanow_fiscalization_pos
+#: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_pos_order__metanow_fiscal_xk_qr
+msgid "QR code"
+msgstr "Kodi QR"
+
+#. module: metanow_fiscalization_pos
+#: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_pos_order__metanow_fiscal_xk_qr_src
+msgid "QR code image"
+msgstr "Imazhi i kodit QR"
+
+#. module: metanow_fiscalization_pos
+#: model:ir.model.fields.selection,name:metanow_fiscalization_pos.selection__pos_order__metanow_fiscal_xk_state__to_send
+msgid "Queued for efis"
+msgstr "Në radhë për efis"
+
+#. module: metanow_fiscalization_pos
+#: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_pos_order__metanow_fiscal_xk_kind
+msgid "Receipt kind"
+msgstr "Lloji i kuponit"
+
+#. module: metanow_fiscalization_pos
+#: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_pos_order__metanow_fiscal_xk_number
+msgid "Receipt number"
+msgstr "Nr. i kuponit"
+
+#. module: metanow_fiscalization_pos
+#: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_pos_order__metanow_fiscal_xk_totals
+msgid "Receipt totals"
+msgstr "Totalet e kuponit"
+
+#. module: metanow_fiscalization_pos
+#: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_pos_order__metanow_fiscal_xk_printed_totals
+msgid "Receipt totals as printed"
+msgstr "Totalet e kuponit siç shtypen"
+
+#. module: metanow_fiscalization_pos
+#: model:ir.model.fields.selection,name:metanow_fiscalization_pos.selection__pos_order__metanow_fiscal_xk_verdict__refused
+msgid "Refused"
+msgstr "Refuzuar"
+
+#. module: metanow_fiscalization_pos
+#: model:ir.model.fields.selection,name:metanow_fiscalization_pos.selection__pos_order__metanow_fiscal_xk_state__refused
+msgid "Refused by efis, no number spent"
+msgstr "Refuzuar nga efis, pa numër"
+
+#. module: metanow_fiscalization_pos
+#: model_terms:ir.ui.view,arch_db:metanow_fiscalization_pos.view_pos_pos_form_metanow_fiscal_xk
+msgid "Register the paper receipt with efis"
+msgstr "Regjistro kuponin e letrës te efis"
+
+#. module: metanow_fiscalization_pos
+#: model_terms:ir.ui.view,arch_db:metanow_fiscalization_pos.metanow_fiscal_xk_special_block_view_form
+msgid "Register with efis"
+msgstr "Regjistro te efis"
+
+#. module: metanow_fiscalization_pos
+#: model:ir.model.fields.selection,name:metanow_fiscalization_pos.selection__pos_order__metanow_fiscal_xk_state__registered
+msgid "Registered"
+msgstr "Regjistruar"
+
+#. module: metanow_fiscalization_pos
+#: model:ir.model.fields.selection,name:metanow_fiscalization_pos.selection__pos_order__metanow_fiscal_xk_state__rejected
+msgid "Rejected by the authority"
+msgstr "Refuzuar nga autoriteti"
+
+#. module: metanow_fiscalization_pos
+#: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_res_company__metanow_fiscal_xk_sef_identifier
+#: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_res_config_settings__metanow_fiscal_xk_sef_identifier
+#: model_terms:ir.ui.view,arch_db:metanow_fiscalization_pos.res_config_settings_view_form_metanow_fiscal_xk
+msgid "SEF identifier"
+msgstr "Identifikuesi i SEF"
+
+#. module: metanow_fiscalization_pos
+#: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_pos_config__metanow_fiscal_xk_location
+msgid "Sale location"
+msgstr "Vendi i shitjes"
+
+#. module: metanow_fiscalization_pos
+#: model:ir.model.fields.selection,name:metanow_fiscalization_pos.selection__pos_order__metanow_fiscal_xk_state__sent
+msgid "Sent to efis"
+msgstr "Dërguar te efis"
+
+#. module: metanow_fiscalization_pos
+#: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_metanow_fiscal_xk_special_block__taken_serials
+msgid "Serials already registered"
+msgstr "Numrat serikë të regjistruar tashmë"
+
+#. module: metanow_fiscalization_pos
+#: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_pos_order__metanow_fiscal_xk_efis_state
+msgid "State in efis"
+msgstr "Gjendja në efis"
+
+#. module: metanow_fiscalization_pos
+#: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_pos_order__metanow_fiscal_xk_attempt
+msgid "Submission attempt"
+msgstr "Përpjekja e dërgimit"
+
+#. module: metanow_fiscalization_pos
+#: model:ir.model.fields.selection,name:metanow_fiscalization_pos.selection__pos_order__metanow_fiscal_xk_state__superseded
+msgid "Superseded"
+msgstr "Zëvendësuar"
+
+#. module: metanow_fiscalization_pos
+#: model:ir.model,name:metanow_fiscalization_pos.model_account_tax
+msgid "Tax"
+msgstr "Taksa"
+
+#. module: metanow_fiscalization_pos
+#: model:ir.model.fields,help:metanow_fiscalization_pos.field_pos_order__metanow_fiscal_xk_qr
+msgid "The QR code's text, sealed when the receipt was issued."
+msgstr "Teksti i kodit QR, i vulosur kur kuponi u lëshua."
+
+#. module: metanow_fiscalization_pos
+#. odoo-python
+#: code:addons/metanow_fiscalization/efis/kosovo.py:0
+msgid "The SEF identifier is missing; it is printed on every receipt."
+msgstr "Mungon identifikuesi i SEF, i cili shtypet në çdo kupon."
+
+#. module: metanow_fiscalization_pos
+#: model:ir.model.fields,help:metanow_fiscalization_pos.field_pos_order__metanow_fiscal_xk_printed_tax_groups
+msgid "The VAT groups the receipt prints, read from what efis sealed."
+msgstr "Grupet e TVSH që shtyp kuponi, të lexuara nga ajo që vulosi efis."
+
+#. module: metanow_fiscalization_pos
+#: model:ir.model.fields,help:metanow_fiscalization_pos.field_pos_order_line__metanow_fiscal_xk_tax_letter
+msgid "The VAT letter of the tax group, from efis."
+msgstr "Shkronja e grupit të TVSH, nga efis."
+
+#. module: metanow_fiscalization_pos
+#: model:ir.model.fields,help:metanow_fiscalization_pos.field_pos_config__metanow_fiscal_xk_business_unit_code
+msgid "The business unit in the authority's registry."
+msgstr "Njësia e biznesit në regjistrin e ATK."
+
+#. module: metanow_fiscalization_pos
+#: model:ir.model.fields,help:metanow_fiscalization_pos.field_product_category__metanow_fiscal_xk_category
+msgid ""
+"The category code from efis's Kosovo country profile; a child category "
+"inherits it."
+msgstr ""
+"Kodi i kategorisë sipas profilit të Kosovës në efis; kategoritë bija e "
+"marrin nga prindi."
+
+#. module: metanow_fiscalization_pos
+#. odoo-python
+#: code:addons/metanow_fiscalization/efis/kosovo.py:0
+msgid "The change cannot be expressed with %(places)s decimals."
+msgstr "Kusuri nuk shprehet me %(places)s dhjetore."
+
+#. module: metanow_fiscalization_pos
+#. odoo-python
+#: code:addons/metanow_fiscalization_pos/paper.py:0
+msgid "The chosen incident is not this point of sale's."
+msgstr "Ndërprerja e zgjedhur nuk është e kësaj pike shitjeje."
+
+#. module: metanow_fiscalization_pos
+#. odoo-python
+#: code:addons/metanow_fiscalization/efis/kosovo.py:0
+msgid "The company has no name."
+msgstr "Kompania nuk ka emër."
+
+#. module: metanow_fiscalization_pos
+#. odoo-python
+#: code:addons/metanow_fiscalization/efis/kosovo.py:0
+msgid "The company has no tax number."
+msgstr "Kompania nuk ka numër tatimor."
+
+#. module: metanow_fiscalization_pos
+#. odoo-python
+#: code:addons/metanow_fiscalization/efis/kosovo.py:0
+msgid "The company is not paired with efis."
+msgstr "Kompania nuk është çiftuar me efis."
+
+#. module: metanow_fiscalization_pos
+#. odoo-python
+#: code:addons/metanow_fiscalization/efis/kosovo.py:0
+msgid ""
+"The country profile does not publish how many decimals an amount carries."
+msgstr "Profili i vendit nuk publikon numrin e dhjetoreve."
+
+#. module: metanow_fiscalization_pos
+#: model:ir.model.fields,help:metanow_fiscalization_pos.field_metanow_fiscal_xk_special_block__paper_time
+msgid "The date and time the paper receipt states."
+msgstr "Data dhe ora që shkruan kuponi i letrës."
+
+#. module: metanow_fiscalization_pos
+#: model:ir.model.fields,help:metanow_fiscalization_pos.field_pos_order__metanow_fiscal_xk_security_code
+msgid "The issuer security code, from efis."
+msgstr "Kodi i sigurisë së lëshuesit, nga efis."
+
+#. module: metanow_fiscalization_pos
+#. odoo-python
+#: code:addons/metanow_fiscalization/efis/kosovo.py:0
+msgid ""
+"The lines do not add up to the order's totals (untaxed %(untaxed)s, VAT "
+"%(tax)s, total %(total)s)."
+msgstr ""
+"Rreshtat nuk mblidhen në totalet e porosisë (pa TVSH %(untaxed)s, TVSH "
+"%(tax)s, gjithsej %(total)s)."
+
+#. module: metanow_fiscalization_pos
+#: model:ir.model.fields,help:metanow_fiscalization_pos.field_metanow_fiscal_xk_special_block__serial
+msgid "The number printed on the special block's receipt."
+msgstr "Numri i shtypur në kuponin e bllokut special."
+
+#. module: metanow_fiscalization_pos
+#. odoo-python
+#: code:addons/metanow_fiscalization/efis/kosovo.py:0
+msgid "The operator code is missing."
+msgstr "Mungon kodi i operatorit."
+
+#. module: metanow_fiscalization_pos
+#. odoo-python
+#: code:addons/metanow_fiscalization/efis/kosovo.py:0
+msgid "The order has no lines."
+msgstr "Porosia nuk ka rreshta."
+
+#. module: metanow_fiscalization_pos
+#. odoo-python
+#: code:addons/metanow_fiscalization/efis/kosovo.py:0
+msgid "The order has no number."
+msgstr "Porosia nuk ka numër."
+
+#. module: metanow_fiscalization_pos
+#. odoo-python
+#: code:addons/metanow_fiscalization/efis/kosovo.py:0
+msgid "The order's totals cannot be expressed with %(places)s decimals."
+msgstr "Totalet e porosisë nuk shprehen me %(places)s dhjetore."
+
+#. module: metanow_fiscalization_pos
+#. odoo-python
+#: code:addons/metanow_fiscalization_pos/paper.py:0
+msgid ""
+"The paper receipt is missing its incident, its serial or the time written on"
+" it, or the serial is too long."
+msgstr ""
+"Kuponit të letrës i mungon ndërprerja, numri serik ose koha e shkruar në "
+"letër, ose numri serik është shumë i gjatë."
+
+#. module: metanow_fiscalization_pos
+#. odoo-python
+#: code:addons/metanow_fiscalization_pos/models/pos_order.py:0
+msgid "The paper receipt is registered: %(number)s."
+msgstr "Kuponi i letrës u regjistrua: %(number)s."
+
+#. module: metanow_fiscalization_pos
+#. odoo-python
+#: code:addons/metanow_fiscalization_pos/models/pos_order.py:0
+msgid "The paper receipt waits for a person to act."
+msgstr "Kuponi i letrës pret veprimin e një personi."
+
+#. module: metanow_fiscalization_pos
+#: model:ir.model.fields,help:metanow_fiscalization_pos.field_pos_payment_method__metanow_fiscal_xk_payment_type
+msgid "The payment type code from efis's Kosovo country profile."
+msgstr "Kodi i llojit të pagesës sipas profilit të Kosovës në efis."
+
+#. module: metanow_fiscalization_pos
+#. odoo-python
+#: code:addons/metanow_fiscalization/efis/kosovo.py:0
+msgid ""
+"The payments (%(paid)s) do not add up to the receipt's total (%(total)s)."
+msgstr "Pagesat (%(paid)s) nuk mblidhen në totalin e kuponit (%(total)s)."
+
+#. module: metanow_fiscalization_pos
+#. odoo-python
+#: code:addons/metanow_fiscalization/efis/kosovo.py:0
+msgid "The point of sale has no address; it is printed on every receipt."
+msgstr "Pika e shitjes nuk ka adresë; adresa shtypet në çdo kupon."
+
+#. module: metanow_fiscalization_pos
+#. odoo-python
+#: code:addons/metanow_fiscalization/efis/kosovo.py:0
+msgid "The point of sale has no business unit code."
+msgstr "Pika e shitjes nuk ka kod njësie."
+
+#. module: metanow_fiscalization_pos
+#. odoo-python
+#: code:addons/metanow_fiscalization/efis/kosovo.py:0
+msgid "The point of sale has no device code."
+msgstr "Pika e shitjes nuk ka kod pajisjeje."
+
+#. module: metanow_fiscalization_pos
+#. odoo-python
+#: code:addons/metanow_fiscalization/efis/kosovo.py:0
+msgid "The point of sale has no location."
+msgstr "Pika e shitjes nuk ka vendndodhje."
+
+#. module: metanow_fiscalization_pos
+#: model:ir.model.fields,help:metanow_fiscalization_pos.field_pos_config__metanow_fiscal_xk_device_code
+msgid "The point of sale in the authority's registry."
+msgstr "Pika e shitjes në regjistrin e ATK."
+
+#. module: metanow_fiscalization_pos
+#: model:ir.model.fields,help:metanow_fiscalization_pos.field_pos_config__metanow_fiscal_xk_location
+msgid "The point of sale's location, which efis requires."
+msgstr "Vendndodhja e pikës së shitjes, e kërkuar nga efis."
+
+#. module: metanow_fiscalization_pos
+#: model:ir.model.fields,help:metanow_fiscalization_pos.field_account_tax__metanow_fiscal_xk_rate
+msgid ""
+"The rate code from efis's Kosovo country profile, such as 0, 8 or 18 from "
+"the list efis publishes."
+msgstr ""
+"Kodi i normës sipas profilit të Kosovës në efis, p.sh. 0, 8 ose 18 sipas "
+"listës që efis publikon."
+
+#. module: metanow_fiscalization_pos
+#: model:ir.model.fields,help:metanow_fiscalization_pos.field_pos_order__metanow_fiscal_xk_offline
+msgid ""
+"The receipt is printed marked OFFLINE: the authority could not be reached."
+msgstr "Kuponi shtypet i shënuar OFFLINE: autoriteti nuk u arrit."
+
+#. module: metanow_fiscalization_pos
+#: model:ir.model.fields,help:metanow_fiscalization_pos.field_pos_order__metanow_fiscal_xk_tax_groups
+msgid "The receipt's totals per VAT letter, as efis sealed them."
+msgstr "Totalet e kuponit sipas shkronjës së TVSH, siç i vulosi efis."
+
+#. module: metanow_fiscalization_pos
+#: model:ir.model.fields,help:metanow_fiscalization_pos.field_pos_order__metanow_fiscal_xk_totals
+msgid "The receipt's untaxed total, VAT and total, as efis sealed them."
+msgstr "Totali pa TVSH, TVSH-ja dhe totali i kuponit, siç i vulosi efis."
+
+#. module: metanow_fiscalization_pos
+#: model:ir.model.fields,help:metanow_fiscalization_pos.field_pos_order__metanow_fiscal_xk_paper
+msgid ""
+"The sale was written by hand while the point of sale did not work, and is "
+"registered later."
+msgstr ""
+"Shitja u shkrua me dorë kur pika e shitjes nuk punonte dhe regjistrohet më "
+"vonë."
+
+#. module: metanow_fiscalization_pos
+#. odoo-python
+#: code:addons/metanow_fiscalization/efis/kosovo.py:0
+msgid "The software code is missing."
+msgstr "Mungon kodi i programit."
+
+#. module: metanow_fiscalization_pos
+#: model:ir.model.fields,help:metanow_fiscalization_pos.field_metanow_fiscal_xk_special_block__incident_id
+msgid ""
+"The stop of the point of sale during which the receipt was written, as efis "
+"holds it."
+msgstr ""
+"Ndalimi i pikës së shitjes gjatë të cilit u shkrua kuponi, siç e ka efis."
+
+#. module: metanow_fiscalization_pos
+#. odoo-python
+#: code:addons/metanow_fiscalization_pos/wizard/special_block.py:0
+msgid "The time written on the paper cannot be read."
+msgstr "Koha e shkruar në letër nuk lexohet."
+
+#. module: metanow_fiscalization_pos
+#. odoo-python
+#: code:addons/metanow_fiscalization_pos/paper.py:0
+msgid ""
+"The time written on the paper is not inside the chosen incident (from the "
+"stop to the restore), or it is in the future."
+msgstr ""
+"Koha e shkruar në letër nuk bie brenda ndërprerjes së zgjedhur (nga ndalimi "
+"deri te rikthimi), ose është në të ardhmen."
+
+#. module: metanow_fiscalization_pos
+#: model:ir.model.fields,help:metanow_fiscalization_pos.field_pos_order__metanow_fiscal_xk_printed_totals
+msgid "The totals the receipt prints, read from what efis sealed."
+msgstr "Totalet që shtyp kuponi, të lexuara nga ajo që vulosi efis."
+
+#. module: metanow_fiscalization_pos
+#: model:ir.model.fields,help:metanow_fiscalization_pos.field_uom_uom__metanow_fiscal_xk_unit
+msgid "The unit of measure code from efis's Kosovo country profile."
+msgstr "Kodi i njësisë matëse sipas profilit të Kosovës në efis."
+
+#. module: metanow_fiscalization_pos
+#. odoo-python
+#: code:addons/metanow_fiscalization_pos/paper.py:0
+msgid ""
+"This serial is already registered for another receipt of this point of sale."
+" Check the number printed on the paper."
+msgstr ""
+"Ky numër serik është regjistruar tashmë për një kupon tjetër të kësaj pike "
+"shitjeje. Kontrolloni numrin e shtypur në letër."
+
+#. module: metanow_fiscalization_pos
+#: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_metanow_fiscal_xk_special_block__paper_time
+#: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_pos_order__metanow_fiscal_xk_block_issued_at
+msgid "Time written on the paper"
+msgstr "Koha e shkruar në letër"
+
+#. module: metanow_fiscalization_pos
+#: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_pos_order__metanow_fiscal_xk_registration_code
+msgid "Transaction number"
+msgstr "Nr. i transaksionit"
+
+#. module: metanow_fiscalization_pos
+#: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_pos_order__metanow_fiscal_xk_unsent
+msgid "Unsent receipts"
+msgstr "Kuponë të padërguar"
+
+#. module: metanow_fiscalization_pos
+#: model:ir.model.fields,help:metanow_fiscalization_pos.field_pos_config__metanow_fiscal_xk_operator_code
+msgid "Used when the user has no code of their own."
+msgstr "Përdoret kur përdoruesi nuk ka kodin e vet."
+
+#. module: metanow_fiscalization_pos
+#: model:ir.model,name:metanow_fiscalization_pos.model_res_users
+msgid "User"
+msgstr "Përdoruesi"
+
+#. module: metanow_fiscalization_pos
+#: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_pos_order__metanow_fiscal_xk_tax_groups
+msgid "VAT groups"
+msgstr "Grupet e TVSH"
+
+#. module: metanow_fiscalization_pos
+#: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_pos_order__metanow_fiscal_xk_printed_tax_groups
+msgid "VAT groups as printed"
+msgstr "Grupet e TVSH siç shtypen"
+
+#. module: metanow_fiscalization_pos
+#: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_pos_order_line__metanow_fiscal_xk_tax_letter
+msgid "VAT letter"
+msgstr "Grupi i TVSH"
+
+#. module: metanow_fiscalization_pos
+#: model:ir.model.fields.selection,name:metanow_fiscalization_pos.selection__pos_order__metanow_fiscal_xk_state__parked
+msgid "Waiting for action"
+msgstr "Në pritje të veprimit"
+
+#. module: metanow_fiscalization_pos
+#: model:ir.model.fields.selection,name:metanow_fiscalization_pos.selection__pos_order__metanow_fiscal_xk_verdict__wait
+msgid "Waiting for the answer"
+msgstr "Në pritje të përgjigjes"
+
+#. module: metanow_fiscalization_pos
+#: model:ir.model.fields,help:metanow_fiscalization_pos.field_pos_order__metanow_fiscal_xk_verdict
+msgid "What efis said may be printed."
+msgstr "Çfarë tha efis se mund të shtypet."
+
+#. module: metanow_fiscalization_pos
+#. odoo-python
+#: code:addons/metanow_fiscalization_pos/paper.py:0
+msgid "efis answered without a list of incidents."
+msgstr "efis u përgjigj pa listë ndërprerjesh."
+
+#. module: metanow_fiscalization_pos
+#. odoo-python
+#: code:addons/metanow_fiscalization_pos/models/pos_order.py:0
+msgid "efis did not answer. (%(error)s)"
+msgstr "efis nuk u përgjigj. (%(error)s)"
+
+#. module: metanow_fiscalization_pos
+#. odoo-python
+#: code:addons/metanow_fiscalization_pos/models/pos_order.py:0
+msgid ""
+"efis did not answer. The receipt stays queued and is sent by itself, with "
+"the same content."
+msgstr ""
+"efis nuk u përgjigj. Kuponi mbetet në radhë dhe dërgohet vetë, me të njëjtat"
+" të dhëna."
+
+#. module: metanow_fiscalization_pos
+#. odoo-python
+#: code:addons/metanow_fiscalization_pos/paper.py:0
+msgid "efis did not list the device incidents. (%(detail)s)"
+msgstr "efis nuk i dha ndërprerjet e pajisjes. (%(detail)s)"
+
+#. module: metanow_fiscalization_pos
+#. odoo-python
+#: code:addons/metanow_fiscalization_pos/paper.py:0
+msgid "efis did not list the device incidents. (no answer)"
+msgstr "efis nuk i dha ndërprerjet e pajisjes. (pa përgjigje)"
+
+#. module: metanow_fiscalization_pos
+#: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_pos_order__metanow_fiscal_xk_document_id
+msgid "efis document"
+msgstr "Dokumenti në efis"
+
+#. module: metanow_fiscalization_pos
+#. odoo-python
+#: code:addons/metanow_fiscalization/efis/kosovo.py:0
+msgid "efis does not know the receipt kind %(kind)s (%(published)s)."
+msgstr "Lloji i kuponit %(kind)s nuk njihet nga efis (%(published)s)."
+
+#. module: metanow_fiscalization_pos
+#. odoo-python
+#: code:addons/metanow_fiscalization/efis/kosovo.py:0
+msgid ""
+"efis does not say this country's receipts are sent before they are printed."
+msgstr "efis nuk thotë që kuponat e këtij vendi dërgohen para shtypjes."
+
+#. module: metanow_fiscalization_pos
+#. odoo-python
+#: code:addons/metanow_fiscalization_pos/models/pos_order.py:0
+msgid ""
+"efis has no device incident for the point of sale %(point_of_sale)s. Record "
+"the device's stop in efis first."
+msgstr ""
+"efis nuk ka asnjë ndërprerje të pajisjes për pikën e shitjes "
+"%(point_of_sale)s. Regjistroni së pari ndalimin e pajisjes në efis."
+
+#. module: metanow_fiscalization_pos
+#: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_metanow_fiscal_xk_special_block_incident__incident
+msgid "efis id"
+msgstr "Identifikuesi në efis"
+
+#. module: metanow_fiscalization_pos
+#. odoo-python
+#: code:addons/metanow_fiscalization_pos/paper.py:0
+msgid "efis no longer recognises this company; pair it again. (%(detail)s)"
+msgstr "efis nuk e njeh më këtë kompani; çiftojeni përsëri. (%(detail)s)"
+
+#. module: metanow_fiscalization_pos
+#. odoo-python
+#: code:addons/metanow_fiscalization_pos/models/pos_order.py:0
+msgid "efis numbered the receipt (%(number)s), but the authority refused it."
+msgstr "efis e numëroi kuponin (%(number)s), por autoriteti e refuzoi."
+
+#. module: metanow_fiscalization_pos
+#. odoo-python
+#: code:addons/metanow_fiscalization_pos/models/pos_order.py:0
+msgid ""
+"efis numbered the receipt (%(number)s); the authority's answer follows."
+msgstr ""
+"efis e numëroi kuponin (%(number)s); përgjigja e autoritetit vjen më vonë."
+
+#. module: metanow_fiscalization_pos
+#. odoo-python
+#: code:addons/metanow_fiscalization_pos/paper.py:0
+msgid ""
+"efis refused the paper receipt and spent no number. Correct it and register "
+"it again."
+msgstr ""
+"efis e refuzoi kuponin e letrës dhe nuk harxhoi asnjë numër. Korrigjojeni "
+"dhe regjistrojeni përsëri."
+
+#. module: metanow_fiscalization_pos
+#. odoo-python
+#: code:addons/metanow_fiscalization_pos/paper.py:0
+msgid ""
+"efis registers no paper receipts from the special block for this country."
+msgstr "efis nuk regjistron kuponë letre nga blloku special për këtë vend."
+
+#. module: metanow_fiscalization_pos
+#: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_metanow_fiscal_xk_special_block__message
+#: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_pos_order__metanow_fiscal_xk_error
+msgid "efis's answer"
+msgstr "Përgjigja e efis"
+
+#. module: metanow_fiscalization_pos
+#. odoo-python
+#: code:addons/metanow_fiscalization/efis/kosovo.py:0
+msgid ""
+"efis's country profile has not been fetched yet; run the configuration "
+"check."
+msgstr ""
+"Profili i vendit nga efis nuk është marrë ende; kontrolloni konfigurimin."
+
+#. module: metanow_fiscalization_pos
+#: model:ir.actions.server,name:metanow_fiscalization_pos.ir_cron_metanow_fiscal_xk_decide_ir_actions_server
+msgid "efis: read the print decision"
+msgstr "efis: lexo vendimin e shtypjes"
+
+#. module: metanow_fiscalization_pos
+#: model:ir.actions.server,name:metanow_fiscalization_pos.ir_cron_metanow_fiscal_xk_send_ir_actions_server
+msgid "efis: send queued receipts"
+msgstr "efis: dërgo kuponat në radhë"
+
+#. module: metanow_fiscalization_pos
+#. odoo-python
+#: code:addons/metanow_fiscalization_pos/paper.py:0
+msgid "register by %(time)s"
+msgstr "regjistroni deri më %(time)s"
+
+#. module: metanow_fiscalization_pos
+#. odoo-python
+#: code:addons/metanow_fiscalization_pos/paper.py:0
+msgid "still open"
+msgstr "ende e hapur"
+
+#. module: metanow_fiscalization_pos
+#: model:ir.module.module,shortdesc:base.module_metanow_fiscalization_pos
+msgid "Fiskalizimi POS me efis"
+msgstr "Fiskalizimi POS me efis"
+
+#. module: metanow_fiscalization_pos
+#: model:ir.module.module,summary:base.module_metanow_fiscalization_pos
+msgid ""
+"Point of Sale through efis: the cash register's float and cash in and out, and fiscal receipts where the country registers a receipt before it is printed."
+msgstr ""
+"Pika e shitjes përmes efis: gjendja fillestare e arkës, futjet dhe tërheqjet e parave, dhe kuponat fiskalë aty ku vendi e regjistron kuponin para se të shtypet."
+
+#. module: metanow_fiscalization_pos
+#: model:ir.module.module,description:base.module_metanow_fiscalization_pos
+msgid ""
+"\n"
+"Odoo Point of Sale with efis, an external service by Metanow (https://metanow.com). An add-on to\n"
+"the base module metanow_fiscalization, which pairs the company with efis.\n"
+"\n"
+"What it does follows the country profile of the efis the company is paired with, never a country\n"
+"set in Odoo:\n"
+"\n"
+"Cash register. A point of sale that names its efis device declares the day's opening float when a\n"
+"session is opened, and each cash in or out, to efis, which registers them with the tax authority.\n"
+"\n"
+"Fiscal receipts. Where the country profile says a receipt reaches the authority before it is\n"
+"printed (sendBeforePrint), each point-of-sale order is sent to efis, the till asks efis what it may\n"
+"print, and prints what efis answered: the receipt number, the issuer security code, the\n"
+"registration number and the QR code. When the authority cannot be reached, efis says so and the\n"
+"receipt is printed marked offline, with the count of receipts still to be delivered. Receipts\n"
+"written on paper while a point of sale did not work are entered afterwards and registered against\n"
+"the device incident they were written under. Odoo units of measure, product categories, taxes and\n"
+"payment methods are mapped to the codes efis's country profile lists; a sale whose unit,\n"
+"category, tax or payment method is not mapped is refused before it is issued, never sent with a\n"
+"guessed code.\n"
+"\n"
+"It does not sign, number or compute a security code, it holds no certificate and no key, and it\n"
+"never talks to the tax authority. It needs an efis account.\n"
+msgstr ""
+"\n"
+"Pika e shitjes në Odoo me efis, një shërbim i jashtëm i Metanow (https://metanow.com). Shtesë e\n"
+"modulit bazë metanow_fiscalization, i cili e çifton kompaninë me efis.\n"
+"\n"
+"Çfarë bën varet nga profili i vendit i efis-it me të cilin është çiftuar kompania, kurrë nga një\n"
+"vend i vendosur në Odoo:\n"
+"\n"
+"Arka. Një pikë shitjeje që emërton pajisjen e saj në efis deklaron gjendjen fillestare të ditës\n"
+"kur hapet një seancë, dhe çdo futje ose tërheqje parash, te efis, i cili i regjistron ato te\n"
+"autoriteti tatimor.\n"
+"\n"
+"Kuponat fiskalë. Aty ku profili i vendit thotë se kuponi arrin te autoriteti para se të shtypet\n"
+"(sendBeforePrint), çdo porosi e pikës së shitjes i dërgohet efis-it, arka e pyet efis se çfarë\n"
+"mund të shtypë dhe shtyp atë që u përgjigj efis: numrin e kuponit, kodin e sigurisë së\n"
+"lëshuesit, numrin e regjistrimit dhe kodin QR. Kur autoriteti nuk mund të arrihet, efis e thotë\n"
+"këtë dhe kuponi shtypet i shënuar jashtë linje, me numrin e kuponave që ende duhen dorëzuar.\n"
+"Kuponat e shkruar në letër ndërsa një pikë shitjeje nuk punonte futen më pas dhe regjistrohen\n"
+"nën ndërprerjen e pajisjes gjatë së cilës u shkruan. Njësitë matëse, kategoritë e produkteve,\n"
+"taksat dhe mënyrat e pagesës në Odoo lidhen me kodet që liston profili i vendit në efis; një\n"
+"shitje, njësia, kategoria, taksa ose mënyra e pagesës së së cilës nuk është lidhur refuzohet\n"
+"para se të lëshohet, kurrë nuk dërgohet me një kod të hamendësuar.\n"
+"\n"
+"Nuk nënshkruan, nuk numëron dhe nuk llogarit kod sigurie, nuk mban certifikatë as çelës, dhe\n"
+"kurrë nuk flet me autoritetin tatimor. Ka nevojë për një llogari efis.\n"
+
+#. module: metanow_fiscalization_pos
+#: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_pos_config__metanow_fiscal_device_code
+msgid "Kodi i pajisjes në efis / efis device code"
+msgstr "Kodi i pajisjes në efis / efis device code"
+
+#. module: metanow_fiscalization_pos
+#: model:ir.model.fields,help:metanow_fiscalization_pos.field_pos_config__metanow_fiscal_device_code
+msgid ""
+"Gjendja fillestare, futjet dhe tërheqjet e parave deklarohen te efis për këtë pajisje. Bosh: nuk deklarohet asgjë. / The opening float and cash put in or taken out are declared to efis for this device. Empty: nothing is declared."
+msgstr ""
+"Gjendja fillestare, futjet dhe tërheqjet e parave deklarohen te efis për këtë pajisje. Bosh: nuk deklarohet asgjë. / The opening float and cash put in or taken out are declared to efis for this device. Empty: nothing is declared."
+
+#. module: metanow_fiscalization_pos
+#: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_pos_session__metanow_fiscal_initial_state
+msgid "Gjendja fillestare në efis / Opening float in efis"
+msgstr "Gjendja fillestare në efis / Opening float in efis"
+
+#. module: metanow_fiscalization_pos
+#: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_pos_session__metanow_fiscal_initial_registration_code
+msgid "Kodi i regjistrimit / Registration code"
+msgstr "Kodi i regjistrimit / Registration code"
+
+#. module: metanow_fiscalization_pos
+#: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_pos_session__metanow_fiscal_initial_error
+msgid "Shënim nga efis / Note from efis"
+msgstr "Shënim nga efis / Note from efis"
+
+#. module: metanow_fiscalization_pos
+#: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_pos_session__metanow_fiscal_cash_summary
+msgid "Futjet dhe tërheqjet në efis / Cash in and out in efis"
+msgstr "Futjet dhe tërheqjet në efis / Cash in and out in efis"
+
+#. module: metanow_fiscalization_pos
+#: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_account_bank_statement_line__metanow_fiscal_deposit_state
+msgid "Në efis / In efis"
+msgstr "Në efis / In efis"
+
+#. module: metanow_fiscalization_pos
+#: model:ir.model.fields.selection,name:metanow_fiscalization_pos.selection__account_bank_statement_line__metanow_fiscal_deposit_state__to_send
+#: model:ir.model.fields.selection,name:metanow_fiscalization_pos.selection__pos_session__metanow_fiscal_initial_state__to_send
+msgid "Në radhë për efis / Queued for efis"
+msgstr "Në radhë për efis / Queued for efis"
+
+#. module: metanow_fiscalization_pos
+#: model:ir.model.fields.selection,name:metanow_fiscalization_pos.selection__account_bank_statement_line__metanow_fiscal_deposit_state__sent
+#: model:ir.model.fields.selection,name:metanow_fiscalization_pos.selection__pos_session__metanow_fiscal_initial_state__sent
+msgid "Dërguar te efis / Sent to efis"
+msgstr "Dërguar te efis / Sent to efis"
+
+#. module: metanow_fiscalization_pos
+#: model:ir.model.fields.selection,name:metanow_fiscalization_pos.selection__account_bank_statement_line__metanow_fiscal_deposit_state__deferred
+#: model:ir.model.fields.selection,name:metanow_fiscalization_pos.selection__pos_session__metanow_fiscal_initial_state__deferred
+msgid "Shtyrë / Deferred"
+msgstr "Shtyrë / Deferred"
+
+#. module: metanow_fiscalization_pos
+#: model:ir.model.fields.selection,name:metanow_fiscalization_pos.selection__account_bank_statement_line__metanow_fiscal_deposit_state__registered
+#: model:ir.model.fields.selection,name:metanow_fiscalization_pos.selection__pos_session__metanow_fiscal_initial_state__registered
+msgid "Regjistruar / Registered"
+msgstr "Regjistruar / Registered"
+
+#. module: metanow_fiscalization_pos
+#: model:ir.model.fields.selection,name:metanow_fiscalization_pos.selection__account_bank_statement_line__metanow_fiscal_deposit_state__rejected
+#: model:ir.model.fields.selection,name:metanow_fiscalization_pos.selection__pos_session__metanow_fiscal_initial_state__rejected
+msgid "Refuzuar nga autoriteti / Rejected by the authority"
+msgstr "Refuzuar nga autoriteti / Rejected by the authority"
+
+#. module: metanow_fiscalization_pos
+#: model:ir.model.fields.selection,name:metanow_fiscalization_pos.selection__account_bank_statement_line__metanow_fiscal_deposit_state__refused
+#: model:ir.model.fields.selection,name:metanow_fiscalization_pos.selection__pos_session__metanow_fiscal_initial_state__refused
+msgid "Refuzuar nga efis / Refused by efis"
+msgstr "Refuzuar nga efis / Refused by efis"
+
+#. module: metanow_fiscalization_pos
+#: model:ir.model.fields.selection,name:metanow_fiscalization_pos.selection__account_bank_statement_line__metanow_fiscal_deposit_state__skipped
+#: model:ir.model.fields.selection,name:metanow_fiscalization_pos.selection__pos_session__metanow_fiscal_initial_state__skipped
+msgid "Pa dërguar / Not sent"
+msgstr "Pa dërguar / Not sent"
+
+#. module: metanow_fiscalization_pos
+#: model:ir.actions.server,name:metanow_fiscalization_pos.ir_cron_metanow_fiscal_pos_send_ir_actions_server
+msgid "efis: dërgo lëvizjet e arkës POS / send POS cash movements"
+msgstr "efis: dërgo lëvizjet e arkës POS / send POS cash movements"
+
+#. module: metanow_fiscalization_pos
+#: model:ir.actions.server,name:metanow_fiscalization_pos.ir_cron_metanow_fiscal_pos_poll_ir_actions_server
+msgid ""
+"efis: lexo gjendjen e lëvizjeve të arkës POS / read POS cash movement states"
+msgstr ""
+"efis: lexo gjendjen e lëvizjeve të arkës POS / read POS cash movement states"
+
+#. module: metanow_fiscalization_pos
+#: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_account_bank_statement_line__metanow_fiscal_deposit_document_id
+msgid "Metanow Fiscal Deposit Document"
+msgstr "Metanow Fiscal Deposit Document"
+
+#. module: metanow_fiscalization_pos
+#: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_account_bank_statement_line__metanow_fiscal_deposit_registration_code
+msgid "Metanow Fiscal Deposit Registration Code"
+msgstr "Metanow Fiscal Deposit Registration Code"
+
+#. module: metanow_fiscalization_pos
+#: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_account_bank_statement_line__metanow_fiscal_deposit_key
+msgid "Metanow Fiscal Deposit Key"
+msgstr "Metanow Fiscal Deposit Key"
+
+#. module: metanow_fiscalization_pos
+#: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_account_bank_statement_line__metanow_fiscal_deposit_request
+msgid "Metanow Fiscal Deposit Request"
+msgstr "Metanow Fiscal Deposit Request"
+
+#. module: metanow_fiscalization_pos
+#: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_account_bank_statement_line__metanow_fiscal_deposit_error
+msgid "Metanow Fiscal Deposit Error"
+msgstr "Metanow Fiscal Deposit Error"
+
+#. module: metanow_fiscalization_pos
+#: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_pos_session__metanow_fiscal_initial_document_id
+msgid "Metanow Fiscal Initial Document"
+msgstr "Metanow Fiscal Initial Document"
+
+#. module: metanow_fiscalization_pos
+#: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_pos_session__metanow_fiscal_initial_key
+msgid "Metanow Fiscal Initial Key"
+msgstr "Metanow Fiscal Initial Key"
+
+#. module: metanow_fiscalization_pos
+#: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_pos_session__metanow_fiscal_initial_request
+msgid "Metanow Fiscal Initial Request"
+msgstr "Metanow Fiscal Initial Request"
+
+#. module: metanow_fiscalization_pos
+#: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_pos_session__metanow_fiscal_initial_day
+msgid "Metanow Fiscal Initial Day"
+msgstr "Metanow Fiscal Initial Day"
+
+#. module: metanow_fiscalization_pos
+#: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_account_tax__metanow_fiscal_receipts_first
+#: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_pos_config__metanow_fiscal_receipts_first
+#: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_pos_payment_method__metanow_fiscal_receipts_first
+#: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_product_category__metanow_fiscal_receipts_first
+#: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_product_template__metanow_fiscal_receipts_first
+#: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_res_company__metanow_fiscal_receipts_first
+#: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_res_config_settings__metanow_fiscal_receipts_first
+#: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_res_users__metanow_fiscal_receipts_first
+#: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_uom_uom__metanow_fiscal_receipts_first
+msgid "Receipts registered before printing"
+msgstr "Kuponat regjistrohen para shtypjes"
+
+#. module: metanow_fiscalization_pos
+#: model:ir.model.fields,help:metanow_fiscalization_pos.field_account_tax__metanow_fiscal_receipts_first
+#: model:ir.model.fields,help:metanow_fiscalization_pos.field_pos_config__metanow_fiscal_receipts_first
+#: model:ir.model.fields,help:metanow_fiscalization_pos.field_pos_payment_method__metanow_fiscal_receipts_first
+#: model:ir.model.fields,help:metanow_fiscalization_pos.field_product_category__metanow_fiscal_receipts_first
+#: model:ir.model.fields,help:metanow_fiscalization_pos.field_product_template__metanow_fiscal_receipts_first
+#: model:ir.model.fields,help:metanow_fiscalization_pos.field_res_company__metanow_fiscal_receipts_first
+#: model:ir.model.fields,help:metanow_fiscalization_pos.field_res_config_settings__metanow_fiscal_receipts_first
+#: model:ir.model.fields,help:metanow_fiscalization_pos.field_res_users__metanow_fiscal_receipts_first
+#: model:ir.model.fields,help:metanow_fiscalization_pos.field_uom_uom__metanow_fiscal_receipts_first
+msgid "The country profile of the efis this company is paired with sends a receipt to the authority before it is printed."
+msgstr "Profili i vendit i efis-it me të cilin është çiftuar kjo kompani e dërgon kuponin te autoriteti para se të shtypet."

@@ -141,3 +141,19 @@ grep -q '^ODOO-INVOICE-PASSED' odoo-install.log || { echo "An invoice's correcti
 # the buying company sending e-invoices.
 compose --profile odoo run --rm -T   -e EFIS_BASE_URL=http://api:8080   -e EFIS_SUPPLIER_PAIRING_CODE="$(field supplierCode)"   -e EFIS_SUPPLIER_TAX_ID="$(field supplierTaxId)"   -e EFIS_BUSINESS_UNIT_CODE="$(field businessUnitCode)"   -e EFIS_OPERATOR_CODE="$(field operatorCode)"   -e EFIS_SOFTWARE_CODE="$(field softwareCode)"   odoo odoo shell -d ci < ci/inbound_check.py | tee -a odoo-install.log
 grep -q '^ODOO-INBOUND-PASSED' odoo-install.log || { echo "A purchase e-invoice did not arrive as a vendor bill." >&2; exit 1; }
+
+# DEV-2586: the modules a Kosovo customer installs -- the same three as an Albanian one; the Point
+# of Sale add-on holds the Kosovo till -- into a database of its own, so the Albanian company above
+# is untouched. Nothing is sent from it: no company there is paired with efis. Its views, access
+# rules and the special block's form are checked by Odoo itself.
+# DEV-2585: with Albanian and Serbian (Latin) loaded, so Odoo reads the add-on's i18n/ as it ships.
+compose --profile odoo run --rm -T odoo odoo -d ci_xk \
+  -i metanow_fiscalization,metanow_fiscalization_stock,metanow_fiscalization_pos --load-language=sq_AL,sr@latin \
+  --stop-after-init --no-http >> odoo-install.log 2>&1 \
+  || { tail -n 100 odoo-install.log >&2; echo "The Kosovo database did not install." >&2; exit 1; }
+
+# DEV-2585: a user's language picks the till's text on every kind of term it has, and the printed
+# receipt block is byte for byte the same in every language (ci/check_xk_languages.py).
+compose --profile odoo run --rm -T odoo odoo shell -d ci_xk --no-http < ci/check_xk_languages.py \
+  | tee -a odoo-install.log
+grep -q '^XK-LANGUAGES-PASSED' odoo-install.log || { echo "The Kosovo till does not read in Albanian and Serbian." >&2; exit 1; }

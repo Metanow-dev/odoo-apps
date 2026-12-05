@@ -6,29 +6,8 @@ from metanow_fiscalization.efis import money
 from metanow_fiscalization.efis.payload import PayloadInvalid, build
 
 
-def _schema_properties(document, name, seen=None):
-    """Every property name reachable from a schema, keyed by schema name."""
-    schemas = document["components"]["schemas"]
-    seen = {} if seen is None else seen
-    if name in seen:
-        return seen
-    schema = schemas[name]
-    seen[name] = set(schema.get("properties", {}))
-    for prop in schema.get("properties", {}).values():
-        for ref in _refs(prop):
-            _schema_properties(document, ref, seen)
-    return seen
-
-
-def _refs(node):
-    if isinstance(node, dict):
-        if "$ref" in node:
-            yield node["$ref"].rsplit("/", 1)[-1]
-        for value in node.values():
-            yield from _refs(value)
-    elif isinstance(node, list):
-        for value in node:
-            yield from _refs(value)
+# The OpenAPI reader lives in support.py: two test modules check their bodies against it.
+_schema_properties = support.schema_properties
 
 
 class MoneyTests(unittest.TestCase):
