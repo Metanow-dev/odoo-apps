@@ -26,6 +26,16 @@ class ResCompany(models.Model):
         help="Enter it exactly as efis shows it.",
     )
 
+    # Where an invoice is issued as a receipt (efis/kosovo.py): the sale location and the business
+    # unit's address every receipt states. A till states its own (pos.config); an invoice, issued
+    # from no till, states the company's.
+    metanow_fiscal_xk_location = fields.Char(
+        string="Invoice sale location",
+        help="The location an invoice issued as a receipt states, which efis requires.")
+    metanow_fiscal_xk_business_unit_address = fields.Char(
+        string="Invoice business unit address",
+        help="The business unit address printed on an invoice issued as a receipt.")
+
     @api.model
     def _load_pos_data_fields(self, *args, **kwargs):
         # The till prints it on its own receipt (point_of_sale.pos_order_receipt), which reads the

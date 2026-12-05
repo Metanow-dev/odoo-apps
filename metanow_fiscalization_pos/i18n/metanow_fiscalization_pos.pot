@@ -325,6 +325,7 @@ msgstr ""
 
 #. module: metanow_fiscalization_pos
 #: model:ir.model.fields.selection,name:metanow_fiscalization_pos.selection__pos_order__metanow_fiscal_xk_verdict__fiscalised
+#: model:ir.model.fields.selection,name:metanow_fiscalization_pos.selection__account_move__metanow_fiscal_xk_verdict__fiscalised
 msgid "Fiscalised"
 msgstr ""
 
@@ -399,6 +400,7 @@ msgstr ""
 #. module: metanow_fiscalization_pos
 #. odoo-python
 #: code:addons/metanow_fiscalization_pos/models/pos_order.py:0
+#: code:addons/metanow_fiscalization_pos/models/account_move.py:0
 msgid ""
 "Line %(line)s: carries more than one tax; a Kosovo line carries one rate."
 msgstr ""
@@ -496,12 +498,14 @@ msgstr ""
 
 #. module: metanow_fiscalization_pos
 #: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_pos_order__metanow_fiscal_xk_security_code
+#: model_terms:ir.ui.view,arch_db:metanow_fiscalization_pos.view_move_form_metanow_fiscal_xk
 msgid "NUIKF"
 msgstr ""
 
 #. module: metanow_fiscalization_pos
 #: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_pos_order__metanow_fiscal_xk_offline
 #: model:ir.model.fields.selection,name:metanow_fiscalization_pos.selection__pos_order__metanow_fiscal_xk_verdict__offline
+#: model:ir.model.fields.selection,name:metanow_fiscalization_pos.selection__account_move__metanow_fiscal_xk_verdict__offline
 msgid "Offline"
 msgstr ""
 
@@ -625,6 +629,7 @@ msgstr ""
 
 #. module: metanow_fiscalization_pos
 #: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_pos_order__metanow_fiscal_xk_verdict
+#: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_account_move__metanow_fiscal_xk_verdict
 msgid "Print decision"
 msgstr ""
 
@@ -677,16 +682,19 @@ msgstr ""
 
 #. module: metanow_fiscalization_pos
 #: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_pos_order__metanow_fiscal_xk_kind
+#: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_account_move__metanow_fiscal_xk_kind
 msgid "Receipt kind"
 msgstr ""
 
 #. module: metanow_fiscalization_pos
 #: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_pos_order__metanow_fiscal_xk_number
+#: model_terms:ir.ui.view,arch_db:metanow_fiscalization_pos.view_move_form_metanow_fiscal_xk
 msgid "Receipt number"
 msgstr ""
 
 #. module: metanow_fiscalization_pos
 #: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_pos_order__metanow_fiscal_xk_totals
+#: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_account_move__metanow_fiscal_xk_totals
 msgid "Receipt totals"
 msgstr ""
 
@@ -697,6 +705,7 @@ msgstr ""
 
 #. module: metanow_fiscalization_pos
 #: model:ir.model.fields.selection,name:metanow_fiscalization_pos.selection__pos_order__metanow_fiscal_xk_verdict__refused
+#: model:ir.model.fields.selection,name:metanow_fiscalization_pos.selection__account_move__metanow_fiscal_xk_verdict__refused
 msgid "Refused"
 msgstr ""
 
@@ -965,11 +974,13 @@ msgstr ""
 
 #. module: metanow_fiscalization_pos
 #: model:ir.model.fields,help:metanow_fiscalization_pos.field_pos_order__metanow_fiscal_xk_tax_groups
+#: model:ir.model.fields,help:metanow_fiscalization_pos.field_account_move__metanow_fiscal_xk_tax_groups
 msgid "The receipt's totals per VAT letter, as efis sealed them."
 msgstr ""
 
 #. module: metanow_fiscalization_pos
 #: model:ir.model.fields,help:metanow_fiscalization_pos.field_pos_order__metanow_fiscal_xk_totals
+#: model:ir.model.fields,help:metanow_fiscalization_pos.field_account_move__metanow_fiscal_xk_totals
 msgid "The receipt's untaxed total, VAT and total, as efis sealed them."
 msgstr ""
 
@@ -1033,6 +1044,7 @@ msgstr ""
 
 #. module: metanow_fiscalization_pos
 #: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_pos_order__metanow_fiscal_xk_registration_code
+#: model_terms:ir.ui.view,arch_db:metanow_fiscalization_pos.view_move_form_metanow_fiscal_xk
 msgid "Transaction number"
 msgstr ""
 
@@ -1053,6 +1065,7 @@ msgstr ""
 
 #. module: metanow_fiscalization_pos
 #: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_pos_order__metanow_fiscal_xk_tax_groups
+#: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_account_move__metanow_fiscal_xk_tax_groups
 msgid "VAT groups"
 msgstr ""
 
@@ -1073,11 +1086,13 @@ msgstr ""
 
 #. module: metanow_fiscalization_pos
 #: model:ir.model.fields.selection,name:metanow_fiscalization_pos.selection__pos_order__metanow_fiscal_xk_verdict__wait
+#: model:ir.model.fields.selection,name:metanow_fiscalization_pos.selection__account_move__metanow_fiscal_xk_verdict__wait
 msgid "Waiting for the answer"
 msgstr ""
 
 #. module: metanow_fiscalization_pos
 #: model:ir.model.fields,help:metanow_fiscalization_pos.field_pos_order__metanow_fiscal_xk_verdict
+#: model:ir.model.fields,help:metanow_fiscalization_pos.field_account_move__metanow_fiscal_xk_verdict
 msgid "What efis said may be printed."
 msgstr ""
 
@@ -1435,4 +1450,82 @@ msgstr ""
 #. odoo-python
 #: code:addons/metanow_fiscalization/efis/kosovo.py:0
 msgid "The software code %(code)s is not a positive whole number, which is how ATK identifies the software."
+msgstr ""
+
+#. module: metanow_fiscalization_pos
+#: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_account_move__metanow_fiscal_xk_qr
+msgid "Receipt QR"
+msgstr ""
+
+#. module: metanow_fiscalization_pos
+#: model:ir.model.fields,help:metanow_fiscalization_pos.field_account_move__metanow_fiscal_xk_qr
+msgid "The QR efis sealed with the receipt, exactly as efis returned it."
+msgstr ""
+
+#. module: metanow_fiscalization_pos
+#: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_account_move__metanow_fiscal_xk_qr_src
+msgid "Receipt QR image"
+msgstr ""
+
+#. module: metanow_fiscalization_pos
+#: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_res_company__metanow_fiscal_xk_location
+#: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_res_config_settings__metanow_fiscal_xk_location
+msgid "Invoice sale location"
+msgstr ""
+
+#. module: metanow_fiscalization_pos
+#: model:ir.model.fields,help:metanow_fiscalization_pos.field_res_company__metanow_fiscal_xk_location
+#: model:ir.model.fields,help:metanow_fiscalization_pos.field_res_config_settings__metanow_fiscal_xk_location
+msgid "The location an invoice issued as a receipt states, which efis requires."
+msgstr ""
+
+#. module: metanow_fiscalization_pos
+#: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_res_company__metanow_fiscal_xk_business_unit_address
+#: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_res_config_settings__metanow_fiscal_xk_business_unit_address
+msgid "Invoice business unit address"
+msgstr ""
+
+#. module: metanow_fiscalization_pos
+#: model:ir.model.fields,help:metanow_fiscalization_pos.field_res_company__metanow_fiscal_xk_business_unit_address
+#: model:ir.model.fields,help:metanow_fiscalization_pos.field_res_config_settings__metanow_fiscal_xk_business_unit_address
+msgid "The business unit address printed on an invoice issued as a receipt."
+msgstr ""
+
+#. module: metanow_fiscalization_pos
+#: model_terms:ir.ui.view,arch_db:metanow_fiscalization_pos.res_config_settings_view_form_metanow_fiscal_xk
+msgid "Invoices as receipts"
+msgstr ""
+
+#. module: metanow_fiscalization_pos
+#: model_terms:ir.ui.view,arch_db:metanow_fiscalization_pos.res_config_settings_view_form_metanow_fiscal_xk
+msgid "An invoice is issued as a receipt without a buyer. Its sale location and business unit address, which every receipt states."
+msgstr ""
+
+#. module: metanow_fiscalization_pos
+#: model_terms:ir.ui.view,arch_db:metanow_fiscalization_pos.view_move_form_metanow_fiscal_xk
+msgid "Receipt"
+msgstr ""
+
+#. module: metanow_fiscalization_pos
+#. odoo-python
+#: code:addons/metanow_fiscalization_pos/models/account_move.py:0
+msgid "%(move)s: efis would not accept this invoice as a receipt."
+msgstr ""
+
+#. module: metanow_fiscalization_pos
+#. odoo-python
+#: code:addons/metanow_fiscalization_pos/models/account_move.py:0
+msgid "%(move)s: the credit note refers to no invoice; create it from the invoice with \"Credit note\"."
+msgstr ""
+
+#. module: metanow_fiscalization_pos
+#. odoo-python
+#: code:addons/metanow_fiscalization_pos/models/account_move.py:0
+msgid "%(move)s: the invoice %(original)s was not fiscalised by efis, so it cannot be taken back yet."
+msgstr ""
+
+#. module: metanow_fiscalization_pos
+#. odoo-python
+#: code:addons/metanow_fiscalization_pos/models/account_move.py:0
+msgid "Line %(line)s: takes back no line of the original invoice; a credit note takes back what was sold."
 msgstr ""

@@ -340,6 +340,7 @@ msgstr "Fiskalizimi me efis"
 
 #. module: metanow_fiscalization_pos
 #: model:ir.model.fields.selection,name:metanow_fiscalization_pos.selection__pos_order__metanow_fiscal_xk_verdict__fiscalised
+#: model:ir.model.fields.selection,name:metanow_fiscalization_pos.selection__account_move__metanow_fiscal_xk_verdict__fiscalised
 msgid "Fiscalised"
 msgstr "Fiskalizuar"
 
@@ -416,6 +417,7 @@ msgstr "Rreshti %(line)s: ka TVSH, por kompania nuk është në TVSH."
 #. module: metanow_fiscalization_pos
 #. odoo-python
 #: code:addons/metanow_fiscalization_pos/models/pos_order.py:0
+#: code:addons/metanow_fiscalization_pos/models/account_move.py:0
 msgid ""
 "Line %(line)s: carries more than one tax; a Kosovo line carries one rate."
 msgstr ""
@@ -526,12 +528,14 @@ msgstr "Rreshti i dërguar te efis"
 
 #. module: metanow_fiscalization_pos
 #: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_pos_order__metanow_fiscal_xk_security_code
+#: model_terms:ir.ui.view,arch_db:metanow_fiscalization_pos.view_move_form_metanow_fiscal_xk
 msgid "NUIKF"
 msgstr "NUIKF"
 
 #. module: metanow_fiscalization_pos
 #: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_pos_order__metanow_fiscal_xk_offline
 #: model:ir.model.fields.selection,name:metanow_fiscalization_pos.selection__pos_order__metanow_fiscal_xk_verdict__offline
+#: model:ir.model.fields.selection,name:metanow_fiscalization_pos.selection__account_move__metanow_fiscal_xk_verdict__offline
 msgid "Offline"
 msgstr "Jashtë linje"
 
@@ -658,6 +662,7 @@ msgstr "Mënyra e pagesës së pikës së shitjes"
 
 #. module: metanow_fiscalization_pos
 #: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_pos_order__metanow_fiscal_xk_verdict
+#: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_account_move__metanow_fiscal_xk_verdict
 msgid "Print decision"
 msgstr "Vendimi i shtypjes"
 
@@ -712,16 +717,19 @@ msgstr "Në radhë për efis"
 
 #. module: metanow_fiscalization_pos
 #: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_pos_order__metanow_fiscal_xk_kind
+#: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_account_move__metanow_fiscal_xk_kind
 msgid "Receipt kind"
 msgstr "Lloji i kuponit"
 
 #. module: metanow_fiscalization_pos
 #: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_pos_order__metanow_fiscal_xk_number
+#: model_terms:ir.ui.view,arch_db:metanow_fiscalization_pos.view_move_form_metanow_fiscal_xk
 msgid "Receipt number"
 msgstr "Nr. i kuponit"
 
 #. module: metanow_fiscalization_pos
 #: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_pos_order__metanow_fiscal_xk_totals
+#: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_account_move__metanow_fiscal_xk_totals
 msgid "Receipt totals"
 msgstr "Totalet e kuponit"
 
@@ -732,6 +740,7 @@ msgstr "Totalet e kuponit siç shtypen"
 
 #. module: metanow_fiscalization_pos
 #: model:ir.model.fields.selection,name:metanow_fiscalization_pos.selection__pos_order__metanow_fiscal_xk_verdict__refused
+#: model:ir.model.fields.selection,name:metanow_fiscalization_pos.selection__account_move__metanow_fiscal_xk_verdict__refused
 msgid "Refused"
 msgstr "Refuzuar"
 
@@ -1008,11 +1017,13 @@ msgstr "Kuponi shtypet i shënuar OFFLINE: autoriteti nuk u arrit."
 
 #. module: metanow_fiscalization_pos
 #: model:ir.model.fields,help:metanow_fiscalization_pos.field_pos_order__metanow_fiscal_xk_tax_groups
+#: model:ir.model.fields,help:metanow_fiscalization_pos.field_account_move__metanow_fiscal_xk_tax_groups
 msgid "The receipt's totals per VAT letter, as efis sealed them."
 msgstr "Totalet e kuponit sipas shkronjës së TVSH, siç i vulosi efis."
 
 #. module: metanow_fiscalization_pos
 #: model:ir.model.fields,help:metanow_fiscalization_pos.field_pos_order__metanow_fiscal_xk_totals
+#: model:ir.model.fields,help:metanow_fiscalization_pos.field_account_move__metanow_fiscal_xk_totals
 msgid "The receipt's untaxed total, VAT and total, as efis sealed them."
 msgstr "Totali pa TVSH, TVSH-ja dhe totali i kuponit, siç i vulosi efis."
 
@@ -1083,6 +1094,7 @@ msgstr "Koha e shkruar në letër"
 
 #. module: metanow_fiscalization_pos
 #: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_pos_order__metanow_fiscal_xk_registration_code
+#: model_terms:ir.ui.view,arch_db:metanow_fiscalization_pos.view_move_form_metanow_fiscal_xk
 msgid "Transaction number"
 msgstr "Nr. i transaksionit"
 
@@ -1103,6 +1115,7 @@ msgstr "Përdoruesi"
 
 #. module: metanow_fiscalization_pos
 #: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_pos_order__metanow_fiscal_xk_tax_groups
+#: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_account_move__metanow_fiscal_xk_tax_groups
 msgid "VAT groups"
 msgstr "Grupet e TVSH"
 
@@ -1123,11 +1136,13 @@ msgstr "Në pritje të veprimit"
 
 #. module: metanow_fiscalization_pos
 #: model:ir.model.fields.selection,name:metanow_fiscalization_pos.selection__pos_order__metanow_fiscal_xk_verdict__wait
+#: model:ir.model.fields.selection,name:metanow_fiscalization_pos.selection__account_move__metanow_fiscal_xk_verdict__wait
 msgid "Waiting for the answer"
 msgstr "Në pritje të përgjigjes"
 
 #. module: metanow_fiscalization_pos
 #: model:ir.model.fields,help:metanow_fiscalization_pos.field_pos_order__metanow_fiscal_xk_verdict
+#: model:ir.model.fields,help:metanow_fiscalization_pos.field_account_move__metanow_fiscal_xk_verdict
 msgid "What efis said may be printed."
 msgstr "Çfarë tha efis se mund të shtypet."
 
@@ -1521,3 +1536,81 @@ msgstr "Kodi i pajisjes %(code)s nuk është numër i plotë pozitiv, siç e ide
 #: code:addons/metanow_fiscalization/efis/kosovo.py:0
 msgid "The software code %(code)s is not a positive whole number, which is how ATK identifies the software."
 msgstr "Kodi i programit %(code)s nuk është numër i plotë pozitiv, siç e identifikon ATK programin."
+
+#. module: metanow_fiscalization_pos
+#: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_account_move__metanow_fiscal_xk_qr
+msgid "Receipt QR"
+msgstr "QR i kuponit"
+
+#. module: metanow_fiscalization_pos
+#: model:ir.model.fields,help:metanow_fiscalization_pos.field_account_move__metanow_fiscal_xk_qr
+msgid "The QR efis sealed with the receipt, exactly as efis returned it."
+msgstr "QR që efis vulosi me kuponin, saktësisht siç e ktheu efis."
+
+#. module: metanow_fiscalization_pos
+#: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_account_move__metanow_fiscal_xk_qr_src
+msgid "Receipt QR image"
+msgstr "Imazhi i QR të kuponit"
+
+#. module: metanow_fiscalization_pos
+#: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_res_company__metanow_fiscal_xk_location
+#: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_res_config_settings__metanow_fiscal_xk_location
+msgid "Invoice sale location"
+msgstr "Vendi i shitjes për faturat"
+
+#. module: metanow_fiscalization_pos
+#: model:ir.model.fields,help:metanow_fiscalization_pos.field_res_company__metanow_fiscal_xk_location
+#: model:ir.model.fields,help:metanow_fiscalization_pos.field_res_config_settings__metanow_fiscal_xk_location
+msgid "The location an invoice issued as a receipt states, which efis requires."
+msgstr "Vendi që shënon një faturë e lëshuar si kupon, të cilin e kërkon efis."
+
+#. module: metanow_fiscalization_pos
+#: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_res_company__metanow_fiscal_xk_business_unit_address
+#: model:ir.model.fields,field_description:metanow_fiscalization_pos.field_res_config_settings__metanow_fiscal_xk_business_unit_address
+msgid "Invoice business unit address"
+msgstr "Adresa e njësisë së biznesit për faturat"
+
+#. module: metanow_fiscalization_pos
+#: model:ir.model.fields,help:metanow_fiscalization_pos.field_res_company__metanow_fiscal_xk_business_unit_address
+#: model:ir.model.fields,help:metanow_fiscalization_pos.field_res_config_settings__metanow_fiscal_xk_business_unit_address
+msgid "The business unit address printed on an invoice issued as a receipt."
+msgstr "Adresa e njësisë së biznesit që printohet në një faturë të lëshuar si kupon."
+
+#. module: metanow_fiscalization_pos
+#: model_terms:ir.ui.view,arch_db:metanow_fiscalization_pos.res_config_settings_view_form_metanow_fiscal_xk
+msgid "Invoices as receipts"
+msgstr "Faturat si kuponë"
+
+#. module: metanow_fiscalization_pos
+#: model_terms:ir.ui.view,arch_db:metanow_fiscalization_pos.res_config_settings_view_form_metanow_fiscal_xk
+msgid "An invoice is issued as a receipt without a buyer. Its sale location and business unit address, which every receipt states."
+msgstr "Një faturë lëshohet si kupon pa blerës. Vendi i saj i shitjes dhe adresa e njësisë së biznesit, që i shënon çdo kupon."
+
+#. module: metanow_fiscalization_pos
+#: model_terms:ir.ui.view,arch_db:metanow_fiscalization_pos.view_move_form_metanow_fiscal_xk
+msgid "Receipt"
+msgstr "Kuponi"
+
+#. module: metanow_fiscalization_pos
+#. odoo-python
+#: code:addons/metanow_fiscalization_pos/models/account_move.py:0
+msgid "%(move)s: efis would not accept this invoice as a receipt."
+msgstr "%(move)s: efis nuk do ta pranonte këtë faturë si kupon."
+
+#. module: metanow_fiscalization_pos
+#. odoo-python
+#: code:addons/metanow_fiscalization_pos/models/account_move.py:0
+msgid "%(move)s: the credit note refers to no invoice; create it from the invoice with \"Credit note\"."
+msgstr "%(move)s: nota e kreditit nuk i referohet asnjë fature; krijojeni nga fatura me \"Notë krediti\"."
+
+#. module: metanow_fiscalization_pos
+#. odoo-python
+#: code:addons/metanow_fiscalization_pos/models/account_move.py:0
+msgid "%(move)s: the invoice %(original)s was not fiscalised by efis, so it cannot be taken back yet."
+msgstr "%(move)s: fatura %(original)s nuk është fiskalizuar nga efis, prandaj nuk mund të kthehet ende."
+
+#. module: metanow_fiscalization_pos
+#. odoo-python
+#: code:addons/metanow_fiscalization_pos/models/account_move.py:0
+msgid "Line %(line)s: takes back no line of the original invoice; a credit note takes back what was sold."
+msgstr "Rreshti %(line)s: nuk kthen asnjë rresht të faturës origjinale; nota e kreditit kthen atë që u shit."
