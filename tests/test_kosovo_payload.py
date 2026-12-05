@@ -90,6 +90,23 @@ class BodyTests(unittest.TestCase):
             [body["businessUnitCode"], body["deviceCode"], body["operatorCode"], body["softwareCode"]],
             ["1", "2", "3", "4"])
 
+    def test_a_code_atk_identifies_by_a_whole_number_is_refused_when_it_is_not_one(self):
+        # efis's coupon builder refuses these after the number is spent, so they are refused here.
+        self.assertIn("business unit code bb123bb123", refusal(business_unit_code="bb123bb123"))
+        self.assertIn("device code 0", refusal(device_code="0"))
+        self.assertIn("software code -4", refusal(software_code="-4"))
+        self.assertIn("tax number K12345678L", refusal(tax_id="K12345678L"))
+        self.assertIn("device code 2.0", refusal(device_code="2.0"))
+        # The operator is not identified by a number: any code efis confirmed is sent as it is.
+        self.assertEqual(kosovo.build(support.kosovo_receipt(), support.kosovo_config(operator_code="op-3"),
+                                      support.kosovo_profile())["operatorCode"], "op-3")
+
+    def test_a_whole_number_is_digits_only_and_not_zero(self):
+        for value in ("1", "42", " 7 ", "9" * 19):
+            self.assertTrue(kosovo.whole_number(value), value)
+        for value in (None, "", "0", "00", "-1", "1.0", "1e3", "x1", "9" * 20):
+            self.assertFalse(kosovo.whole_number(value), value)
+
     def test_the_sef_identifier_is_not_sent_but_is_required_to_print(self):
         # efis puts the certified identifier on the receipt from its own configuration; a till
         # never states it. It is still required here, because the receipt is printed by Odoo and

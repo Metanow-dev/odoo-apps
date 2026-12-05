@@ -1497,3 +1497,27 @@ msgstr "Kuponat regjistrohen para shtypjes"
 #: model:ir.model.fields,help:metanow_fiscalization_pos.field_uom_uom__metanow_fiscal_receipts_first
 msgid "The country profile of the efis this company is paired with sends a receipt to the authority before it is printed."
 msgstr "Profili i vendit i efis-it me të cilin është çiftuar kjo kompani e dërgon kuponin te autoriteti para se të shtypet."
+
+#. module: metanow_fiscalization_pos
+#. odoo-python
+#: code:addons/metanow_fiscalization/efis/kosovo.py:0
+msgid "The company's tax number %(code)s is not a positive whole number, which is how ATK identifies a business."
+msgstr "Numri tatimor i kompanisë %(code)s nuk është numër i plotë pozitiv, siç e identifikon ATK një biznes."
+
+#. module: metanow_fiscalization_pos
+#. odoo-python
+#: code:addons/metanow_fiscalization/efis/kosovo.py:0
+msgid "The business unit code %(code)s is not a positive whole number, which is how ATK identifies a branch."
+msgstr "Kodi i njësisë së biznesit %(code)s nuk është numër i plotë pozitiv, siç e identifikon ATK një njësi."
+
+#. module: metanow_fiscalization_pos
+#. odoo-python
+#: code:addons/metanow_fiscalization/efis/kosovo.py:0
+msgid "The device code %(code)s is not a positive whole number, which is how ATK identifies a point of sale."
+msgstr "Kodi i pajisjes %(code)s nuk është numër i plotë pozitiv, siç e identifikon ATK një pikë shitjeje."
+
+#. module: metanow_fiscalization_pos
+#. odoo-python
+#: code:addons/metanow_fiscalization/efis/kosovo.py:0
+msgid "The software code %(code)s is not a positive whole number, which is how ATK identifies the software."
+msgstr "Kodi i programit %(code)s nuk është numër i plotë pozitiv, siç e identifikon ATK programin."

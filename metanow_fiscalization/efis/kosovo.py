@@ -206,6 +206,20 @@ def _unit_price(line_amount, quantity, places, total_places):
     return price
 
 
+# ATK identifies the business, its branch, its point of sale and the software by a positive
+# whole number (models.proto PosCoupon.BusinessId, BranchId, PosId, ApplicationId; efis's coupon
+# builder refuses anything else). efis takes the receipt and spends its number before that
+# refusal, so a code that is not one is refused here, before anything is sent.
+_WHOLE_NUMBER = re.compile(r"[0-9]{1,19}")
+
+
+def whole_number(value):
+    """True for a positive whole number as ATK identifies a business, a branch, a point of sale
+    or the software: digits only, at most nineteen of them, and not zero."""
+    text = _text(value)
+    return bool(text and _WHOLE_NUMBER.fullmatch(text) and int(text) > 0)
+
+
 def kinds(profile):
     """The receipt kinds efis publishes for the country, as it publishes them."""
     return profile.codes(RECEIPT_KINDS) if profile is not None else frozenset()
@@ -244,6 +258,8 @@ def build(receipt, config, profile):
     ):
         if not _text(config.get(name)):
             problems.append(label)
+
+    problems.extend(_registry_numbers(config))
 
     issuer_in_vat = config.get("issuer_in_vat")
     if issuer_in_vat not in (True, False):
@@ -374,6 +390,32 @@ def build(receipt, config, profile):
     # clock and refuses one that states its own time (issued_at_set_by_efis); the coupon the
     # authority receives carries no buyer, and a submission that names one is refused.
     return body
+
+
+def _registry_numbers(config):
+    """Every configured code ATK identifies by a positive whole number that is not one."""
+    problems = []
+    code = _text(config.get("tax_id"))
+    if code is not None and not whole_number(code):
+        problems.append(Problem(
+            "The company's tax number %(code)s is not a positive whole number, which is how ATK identifies a business.",
+            code=code))
+    code = _text(config.get("business_unit_code"))
+    if code is not None and not whole_number(code):
+        problems.append(Problem(
+            "The business unit code %(code)s is not a positive whole number, which is how ATK identifies a branch.",
+            code=code))
+    code = _text(config.get("device_code"))
+    if code is not None and not whole_number(code):
+        problems.append(Problem(
+            "The device code %(code)s is not a positive whole number, which is how ATK identifies a point of sale.",
+            code=code))
+    code = _text(config.get("software_code"))
+    if code is not None and not whole_number(code):
+        problems.append(Problem(
+            "The software code %(code)s is not a positive whole number, which is how ATK identifies the software.",
+            code=code))
+    return problems
 
 
 def _line(number, line, config, profile, corrective, unit_places, total_places):

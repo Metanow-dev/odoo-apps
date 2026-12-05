@@ -5,9 +5,10 @@ from odoo import api, fields, models
 from odoo.exceptions import UserError, ValidationError
 
 from ..efis import client as efis_client
+from ..efis import kosovo as efis_kosovo
 from ..efis import registry as efis_registry
 from ..efis import webhooks as efis_webhooks
-from ..efis.profile import Profile
+from ..efis.profile import SEND_BEFORE_PRINT, Profile
 from ..efis.restore import CONFLICT, REASONS
 
 _logger = logging.getLogger(__name__)
@@ -33,6 +34,14 @@ COMPANY_CODES = (
     ("metanow_fiscal_operator_code", efis_registry.OPERATOR),
     ("metanow_fiscal_software_code", efis_registry.SOFTWARE),
     ("metanow_fiscal_device_code", efis_registry.DEVICE),
+)
+
+# The codes the authority identifies by a positive whole number where documents reach it before
+# they are printed (efis/kosovo.py, whole_number). The operator is not one of them.
+WHOLE_NUMBER_CODES = (
+    "metanow_fiscal_business_unit_code",
+    "metanow_fiscal_software_code",
+    "metanow_fiscal_device_code",
 )
 
 
@@ -131,6 +140,21 @@ class ResCompany(models.Model):
         # Only a code efis has confirmed may be chosen. Before the company has read its registry
         # from efis there is nothing to check against; posting checks again (account_move).
         for company in self:
+            # Where documents reach the authority before they are printed (the profile's
+            # sendBeforePrint), the authority identifies the branch, the point of sale and the
+            # software by a positive whole number, and efis would spend a number before refusing
+            # anything else. The receipt builder refuses it too; this says so when it is typed.
+            profile = company._metanow_fiscal_profile()
+            if profile is not None and profile.has_flag(SEND_BEFORE_PRINT):
+                wrong = [
+                    f"{efis_registry.LABELS[kind]}: {company[name]}"
+                    for name, kind in COMPANY_CODES
+                    if name in WHOLE_NUMBER_CODES and company[name] and not efis_kosovo.whole_number(company[name])
+                ]
+                if wrong:
+                    raise ValidationError(
+                        "Këto kode duhet të jenë numra të plotë pozitivë. / These codes must be positive whole numbers.\n"
+                        + "\n".join(wrong))
             registry = company._metanow_fiscal_registry()
             if registry is None:
                 continue
