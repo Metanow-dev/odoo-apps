@@ -21,12 +21,20 @@ OTHER_EIC = "a1b2c3d4-0000-4000-8000-000000000002"
 def wanted(**overrides):
     """A vendor bill as relink.match reads it: the test bill 15/2026, 1200.00 ALL from L98765432K."""
     values = {"key": 77, "eic": None, "seller": "L98765432K", "number": "15/2026",
-              "amount_total": 1200.0, "has_lines": True, "currency": "ALL"}
+              "amount_total": 1200.0, "has_lines": True, "currency": "ALL", "national_currency": "ALL"}
     values.update(overrides)
     return values
 
 
 class MatchTests(unittest.TestCase):
+    def test_an_e_invoice_without_a_currency_is_in_the_company_currency(self):
+        euro = wanted(currency="EUR", national_currency="EUR")
+        self.assertEqual(relink.expected(euro)["currency"], "EUR")
+        self.assertEqual(relink.expected(wanted(currency=None))["currency"], "ALL")
+        self.assertIsNone(relink._difference(relink.expected(euro), {"currency": None, "amount": "1200.00"}))
+        self.assertEqual(relink._difference(relink.expected(euro), {"currency": "ALL", "amount": "1200.00"}),
+                         relink.CURRENCY_DIFFERS)
+
     def test_the_eic_the_chatter_names_is_certain_by_itself(self):
         matches, skipped = relink.match([wanted(eic=EIC, number=False, seller=None, amount_total=0.0)], [view()])
         self.assertEqual(matches, [(77, view())])
