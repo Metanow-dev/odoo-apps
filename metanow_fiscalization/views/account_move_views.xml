@@ -44,8 +44,9 @@
             </xpath>
             <!-- DEV-2431: what a credit note is, for efis. Chosen in draft, never after sending. -->
             <xpath expr="//field[@name='invoice_date']" position="after">
+                <field name="metanow_fiscal_receipts_first" invisible="1"/>
                 <field name="metanow_fiscal_correction_kind"
-                       invisible="move_type != 'out_refund'"
+                       invisible="move_type != 'out_refund' or metanow_fiscal_receipts_first"
                        readonly="state != 'draft'"/>
             </xpath>
             <xpath expr="//notebook" position="inside">

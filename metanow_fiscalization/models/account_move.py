@@ -16,7 +16,7 @@ from ..efis import qr
 from ..efis import receivables
 from ..efis import relink
 from ..efis import restore
-from ..efis.profile import PAYMENT_METHODS
+from ..efis.profile import PAYMENT_METHODS, SEND_BEFORE_PRINT
 
 _logger = logging.getLogger(__name__)
 
@@ -195,6 +195,26 @@ class AccountMove(models.Model):
                              f"afati / due {record['dueBy']}  {state}")
             move.metanow_fiscal_payment_records_summary = "\n".join(lines) or False
 
+    # Whether this company's documents reach the authority before they are printed: its efis
+    # profile's sendBeforePrint (Kosovo). Such an invoice goes to efis as a receipt without a
+    # buyer, built by the Point of Sale add-on, which holds that country's till and mappings.
+    metanow_fiscal_receipts_first = fields.Boolean(
+        string="Regjistrohet para printimit / Registered before printing",
+        compute="_compute_metanow_fiscal_receipts_first")
+
+    @api.depends("company_id")
+    def _compute_metanow_fiscal_receipts_first(self):
+        for move in self:
+            move.metanow_fiscal_receipts_first = move._metanow_fiscal_receipts_first()
+
+    def _metanow_fiscal_receipts_first(self):
+        self.ensure_one()
+        company = self.company_id
+        if not company or not company.metanow_fiscal_enabled:
+            return False
+        profile = company._metanow_fiscal_profile()
+        return bool(profile is not None and profile.has_flag(SEND_BEFORE_PRINT))
+
     @api.depends("metanow_fiscal_verification_url")
     def _compute_metanow_fiscal_qr_src(self):
         for move in self:
@@ -213,7 +233,10 @@ class AccountMove(models.Model):
                     "Faturat e arkës nuk fiskalizohen ende nga ky modul. "
                     "/ Receipts are not fiscalised by this module yet.")
             if move._metanow_fiscal_applies() and move.move_type == CREDIT_NOTE:
-                move._metanow_fiscal_check_credit_note()
+                if move._metanow_fiscal_receipts_first():
+                    move._metanow_fiscal_receipt_check_credit_note()
+                else:
+                    move._metanow_fiscal_check_credit_note()
         posted = super()._post(soft)
         queued = False
         for move in posted:
@@ -356,6 +379,8 @@ class AccountMove(models.Model):
 
     def _metanow_fiscal_payload(self, operator=None):
         self.ensure_one()
+        if self._metanow_fiscal_receipts_first():
+            return self._metanow_fiscal_receipt_payload(operator)
         company = self.company_id
         refusal = f"{self.name}: efis nuk do ta pranonte këtë faturë. / efis would not accept this invoice.\n"
         try:
@@ -370,6 +395,36 @@ class AccountMove(models.Model):
         if problems:
             raise UserError(refusal + "\n".join(problems))
         return body
+
+    # ------------------------------------------------------------------ receipts first (Kosovo)
+
+    # Where the company's profile sends documents before they are printed (Kosovo), an invoice is
+    # issued as that country's receipt, without a buyer, by the receipt builder the till uses
+    # (efis/kosovo.py). The unit, category and VAT mappings, the SEF identifier and the sale
+    # location it needs belong to the Point of Sale add-on, which overrides these four methods.
+    # Without it, nothing is sent the Albania way: posting is refused and says why.
+
+    def _metanow_fiscal_receipt_missing(self):
+        raise UserError(
+            f"{self.name}: kjo kompani i regjistron dokumentet para printimit; faturat e saj fiskalizohen nga "
+            "shtesa \"Fiskalizimi POS me efis\" (metanow_fiscalization_pos). Instalojeni. "
+            "/ This company registers its documents before they are printed; its invoices are fiscalised by "
+            "the add-on \"Fiskalizimi POS me efis\" (metanow_fiscalization_pos). Install it.")
+
+    def _metanow_fiscal_receipt_payload(self, operator=None):
+        """The invoice as the country's receipt: the request body, or a UserError with every reason."""
+        self.ensure_one()
+        self._metanow_fiscal_receipt_missing()
+
+    def _metanow_fiscal_receipt_check_credit_note(self):
+        """Refuse, before anything is posted, a credit note the country's receipt cannot carry."""
+        self.ensure_one()
+        self._metanow_fiscal_receipt_missing()
+
+    def _metanow_fiscal_receipt_poll(self, client):
+        """efis's answer for an invoice sent as a receipt, read and stored. False if none was read."""
+        self.ensure_one()
+        return False
 
     # ------------------------------------------------------------------ write-back
 
@@ -451,6 +506,8 @@ class AccountMove(models.Model):
             return False
         try:
             client = self.company_id._metanow_fiscal_client()
+            if self._metanow_fiscal_receipts_first():
+                return self._metanow_fiscal_receipt_poll(client)
             response = client.get_document(self.metanow_fiscal_document_id)
         except (efis_client.EfisUnavailable, UserError) as error:
             _logger.info("efis read of %s failed: %s", self.metanow_fiscal_document_id, error)
@@ -551,14 +608,16 @@ class AccountMove(models.Model):
         """The invoice as plain values for restore.match."""
         self.ensure_one()
         partner = self.commercial_partner_id
+        # A receipt (Kosovo) names no buyer, and a return is a positive receipt of its own kind.
+        receipt = self._metanow_fiscal_receipts_first()
         return {
             "key": self.id,
             "reference": self.name,
             "amount_total": self.amount_total,
-            "credit_note": self.move_type == CREDIT_NOTE,
+            "credit_note": self.move_type == CREDIT_NOTE and not receipt,
             "currency": self.currency_id.name,
             "national_currency": self.company_id.currency_id.name,
-            "buyer_identifier": partner.vat if partner else None,
+            "buyer_identifier": partner.vat if partner and not receipt else None,
         }
 
     @api.model
@@ -759,8 +818,10 @@ class AccountMove(models.Model):
     def _metanow_fiscal_payments_apply(self):
         """Whether efis tracks this invoice's payments: an invoice efis has numbered, not refused."""
         self.ensure_one()
+        # A receipt (Kosovo) has no due date, and efis tracks no payment on one.
         return (self.move_type == "out_invoice" and bool(self.company_id.metanow_fiscal_enabled)
-                and self.metanow_fiscal_state not in (outcome.REJECTED, outcome.REFUSED))
+                and self.metanow_fiscal_state not in (outcome.REJECTED, outcome.REFUSED)
+                and not self._metanow_fiscal_receipts_first())
 
     def _metanow_fiscal_mark_payments(self):
         """Odoo's payments on these invoices changed: send them to efis on the next pass."""

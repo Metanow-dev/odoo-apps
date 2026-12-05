@@ -112,6 +112,23 @@ _COPY_FIELDS = (
 )
 
 
+# On account.move: an invoice issued as a receipt (the Point of Sale add-on's fields). Its number,
+# NUIKF and ATK transaction id go into the invoice's own fiscal fields (outcome.FISCAL_NUMBER,
+# SECURITY_CODE, REGISTRATION_CODE); the QR, the print decision, the receipt's kind and its
+# printed figures are a receipt's alone, and carry the names they carry on a till's order, so the
+# figures are read and printed by the same code (TAX_GROUPS, TOTALS, KIND below).
+INVOICE_QR = "metanow_fiscal_xk_qr"
+INVOICE_VERDICT = "metanow_fiscal_xk_verdict"
+
+_INVOICE_DECISION_FIELDS = (
+    ("fiscalNumber", outcome.FISCAL_NUMBER),
+    ("securityCode", outcome.SECURITY_CODE),
+    ("registrationCode", outcome.REGISTRATION_CODE),
+    ("qr", INVOICE_QR),
+)
+INVOICE_WRITE_ONCE = outcome.WRITE_ONCE + (INVOICE_QR,)
+
+
 def _error_text(response):
     """efis's PlatformError as a receipt stores it: `code: detail (correlation ...)`.
 
@@ -624,6 +641,37 @@ def decision_values(current, response):
         values[ERROR] = False
         if verdict in PRINTABLE:
             values[STATE] = outcome.REGISTERED if verdict == FISCALISED else outcome.SENT
+            values.update(_figure_values(current, response))
+    return values
+
+
+def invoice_decision_values(current, response):
+    """One write's worth of values on an invoice after GET /v1/documents/{id}/print-decision.
+
+    The same verdicts as a till's, stored in the invoice's own fields: refused is rejected and
+    never printed as a fiscal document; fiscalised is registered; offline is printable and still
+    being sent by efis, so it is read again; wait is read again.
+    """
+    if response is None:
+        return None
+    if not (200 <= response.status < 300):
+        return outcome.failure_values(response, outcome.ALBANIA)
+    body = response.body if isinstance(response.body, dict) else {}
+    verdict = _text(body.get("verdict")) or WAIT
+    values = outcome.merge(current, body, _INVOICE_DECISION_FIELDS, INVOICE_WRITE_ONCE)
+    if current.get(INVOICE_VERDICT) != verdict:
+        values[INVOICE_VERDICT] = verdict
+    if verdict == REFUSED:
+        values[outcome.STATE] = outcome.REJECTED
+        values[outcome.ERROR] = _text(body.get("reason")) or REFUSED
+    else:
+        if current.get(outcome.ERROR):
+            values[outcome.ERROR] = False
+        if verdict == FISCALISED:
+            values[outcome.STATE] = outcome.REGISTERED
+        elif current.get(outcome.STATE) not in outcome.POLLED:
+            values[outcome.STATE] = outcome.SENT
+        if verdict in PRINTABLE:
             values.update(_figure_values(current, response))
     return values
 
