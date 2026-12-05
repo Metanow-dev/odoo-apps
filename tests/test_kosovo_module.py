@@ -65,7 +65,9 @@ FROZEN_XML_IDS = {
     # DEV-2832 follow-up: the fiscal block over plain values, and the block on Odoo 20's own
     # point-of-sale receipt. Added, none renamed; a human merges this.
     "pos_receipt_fiscal_values_metanow_fiscal_xk",
-    "pos_order_receipt_metanow_fiscal_xk",
+    # Odoo 20 line only: pos_order_receipt_metanow_fiscal_xk inherits Odoo 20's server receipt
+    # point_of_sale.pos_order_receipt, which Odoo 19 has not; this line puts the block on Odoo 19's
+    # OWL receipt (static/src/app/order_receipt.xml), which is an asset and no record.
 }
 # Moved to the base module (decided 5 Dec 2026, before any release): the unit, category and VAT
 # mapping views (product_uom_form_view_metanow_fiscal_xk, product_category_form_view_metanow_fiscal_xk,
@@ -146,7 +148,8 @@ class InvariantTests(unittest.TestCase):
 
 class ManifestTests(unittest.TestCase):
     def test_one_major_version(self):
-        self.assertTrue(manifest()["version"].startswith("20.0."), "this tree builds the Odoo 20 module only")
+        from test_module import SERIES
+        self.assertTrue(manifest()["version"].startswith(SERIES + "."), f"this tree builds the Odoo {SERIES} module only")
 
     def test_it_depends_on_the_base_module_and_on_the_point_of_sale(self):
         self.assertEqual(manifest()["depends"], ["metanow_fiscalization", "point_of_sale"])
@@ -258,12 +261,16 @@ class PrintedWordsTests(unittest.TestCase):
         for path in module_files(".xml"):
             source = path.read_text(encoding="utf-8")
             # t-key is the point-of-sale client's Owl directive; the server's QWeb warns it is
-            # unknown, so it is not written in a server-rendered template either.
-            for directive in ("t-esc=", "t-raw=", "t-key="):
+            # unknown, so it is not written in a server-rendered template either. The till's own
+            # Owl template (static/src, Odoo 19) needs it on a loop.
+            owl = "static" in path.relative_to(MODULE).parts
+            for directive in ("t-esc=", "t-raw=") + (() if owl else ("t-key=",)):
                 self.assertNotIn(directive, source, f"{path.name}: {directive}")
         source = self.receipt()
         # Each value is printed with t-out from the block's own values, and both ways in -- the
-        # order record, and the dicts the point-of-sale receipt is handed -- fill it from the field.
+        # order record here, and the order the till holds (static/src/app/order_receipt.xml) --
+        # fill it from the field.
+        till = (MODULE / "static" / "src" / "app" / "order_receipt.xml").read_text(encoding="utf-8")
         for key, field, owner in (("number", "metanow_fiscal_xk_number", "order"),
                                   ("security_code", "metanow_fiscal_xk_security_code", "order"),
                                   ("registration_code", "metanow_fiscal_xk_registration_code", "order"),
@@ -272,14 +279,14 @@ class PrintedWordsTests(unittest.TestCase):
             self.assertIn(f"t-out=\"fiscal['{key}']\"", source, key)
             record = f"'{key}': order.company_id.{field}" if owner == "company" else f"'{key}': order.{field}"
             self.assertIn(record, source, key)
-            self.assertIn(f"'{key}': {owner}.get('{field}')", source, key)
+            self.assertIn(f't-out="order.company.{field}"' if owner == "company" else f't-out="order.{field}"', till, key)
 
     def test_the_tax_block_prints_what_efis_published_and_sums_nothing(self):
         # The groups and the totals are efis's, read from the sealed coupon and stored on the
         # order (DEV-2832); the template prints their text as it came. It reads no line, no tax
         # and no Odoo amount, and formats nothing through a float widget that would round 4.50
         # or print a currency the layout does not.
-        source = self.receipt()
+        source = self.receipt() + (MODULE / "static" / "src" / "app" / "order_receipt.xml").read_text(encoding="utf-8")
         for read in ("_metanow_fiscal_xk_tax_groups()", "_metanow_fiscal_xk_totals()",
                      "metanow_fiscal_xk_printed_tax_groups", "metanow_fiscal_xk_printed_totals",
                      "tax_group['letter']", "tax_group['taxable']", "tax_group['tax']",
@@ -300,86 +307,58 @@ class PrintedWordsTests(unittest.TestCase):
 
 
 class TillReceiptTests(unittest.TestCase):
-    """The fiscal block on Odoo 20's own point-of-sale receipt (DEV-2832 follow-up).
+    """The fiscal block on Odoo 19's own point-of-sale receipt.
 
-    Odoo 20 prints the till's receipt from the server template point_of_sale.pos_order_receipt:
-    in Python for a receipt mailed or printed from the back office, and in the till's browser,
-    which converts the template's Python to JavaScript by rewriting its text
-    (point_of_sale/static/src/app/utils/convert_python_template.js). That the anchor exists and the
-    block renders is checked in a real Odoo 20 (ci/check_xk_languages.py); what can be read
-    from the source is checked here: where the block goes, and that every expression it holds
-    means the same once rewritten.
+    Odoo 19 renders the till's receipt in the browser from its OWL template
+    point_of_sale.OrderReceipt, so the block is added to it by an OWL extension in this module's
+    point-of-sale assets (static/src/app/order_receipt.xml). The 20.0 line inherits Odoo 20's server
+    template point_of_sale.pos_order_receipt instead. That it renders is checked in a real Odoo 19;
+    what can be read from the source is checked here: where it goes, that it is never translated,
+    that it prints the record block's words, and that the till is given what it reads.
     """
 
-    # What the till's converter rewrites, mirrored: .get('key') with one argument, len(), and
-    # the Python words. Anything else is read by the browser as JavaScript as it stands.
-    DOT_GET = re.compile(r"\.get\(\s*(['\"])(.*?)\1\s*\)")
+    TILL = MODULE / "static" / "src" / "app" / "order_receipt.xml"
 
-    def templates(self):
-        root = ElementTree.parse(MODULE / "report" / "pos_order_receipt.xml").getroot()
-        return {element.get("id"): element for element in root if element.tag == "template"}
-
-    def till_expressions(self):
-        """Every directive's expression in the two templates the till renders."""
-        found = []
-        for name in ("pos_order_receipt_metanow_fiscal_xk", "pos_receipt_fiscal_values_metanow_fiscal_xk"):
-            for element in self.templates()[name].iter():
-                found += [(name, key, value) for key, value in element.attrib.items() if key.startswith("t-")]
-        return found
+    def till(self):
+        return ElementTree.parse(self.TILL).getroot().find("t")
 
     def test_the_block_goes_on_the_point_of_sale_receipt_before_its_footer(self):
-        inherit = self.templates()["pos_order_receipt_metanow_fiscal_xk"]
-        self.assertEqual(inherit.get("inherit_id"), "point_of_sale.pos_order_receipt")
-        xpath = inherit.find("xpath")
-        self.assertEqual((xpath.get("expr"), xpath.get("position")), ("//div[@name='before-footer']", "before"))
-        self.assertEqual(
-            [child.get("t-call") for child in xpath if child.get("t-call")],
-            ["metanow_fiscalization_pos.pos_receipt_fiscal_values_metanow_fiscal_xk"])
+        template = self.till()
+        self.assertEqual((template.get("t-inherit"), template.get("t-inherit-mode")),
+                         ("point_of_sale.OrderReceipt", "extension"))
+        xpath = template.find("xpath")
+        self.assertEqual((xpath.get("expr"), xpath.get("position")), ("//div[hasclass('before-footer')]", "before"))
+        self.assertEqual([child.get("t-translation") for child in xpath], ["off"])
 
-    def test_the_record_block_and_the_till_block_print_one_template(self):
-        templates = self.templates()
-        called = "metanow_fiscalization_pos.pos_receipt_fiscal_values_metanow_fiscal_xk"
-        for name in ("pos_receipt_fiscal_block_metanow_fiscal_xk", "pos_order_receipt_metanow_fiscal_xk"):
-            calls = [element.get("t-call") for element in templates[name].iter() if element.get("t-call")]
-            self.assertEqual(calls, [called], name)
-            # Neither prints a word of its own: every printed word is in the one block.
-            texts = [text.strip() for element in templates[name].iter()
-                     for text in (element.text, element.tail) if text and text.strip()]
-            self.assertEqual(texts, [], name)
+    def test_the_till_loads_it_with_the_point_of_sale(self):
+        self.assertEqual(manifest()["assets"]["point_of_sale._assets_pos"],
+                         ["metanow_fiscalization_pos/static/src/app/order_receipt.xml"])
 
-    def test_the_till_reads_every_expression_as_python_does(self):
-        for name, directive, expression in self.till_expressions():
-            with self.subTest(template=name, directive=directive):
-                # `in` asks JavaScript for an index; a method call, or .get with a default, is not
-                # rewritten and fails on a plain object; len() is rewritten only around a name.
-                self.assertNotRegex(expression, r"\bin\b")
-                self.assertNotRegex(expression, r"\.get\([^)]*,")
-                self.assertNotRegex(expression, r"len\([^)]*\.get\(")
-                rewritten = self.DOT_GET.sub(lambda match: f"['{match.group(2)}']", expression)
-                self.assertNotRegex(rewritten, r"\.\w+\(", "a method call the browser cannot make")
-                self.assertNotIn("t-key", directive)
-
-    def test_the_till_block_reads_plain_values_only(self):
-        # The till's order and company are dicts, so nothing here reads an attribute of a record.
-        for name, _, expression in self.till_expressions():
-            if name == "pos_order_receipt_metanow_fiscal_xk":
-                self.assertNotRegex(expression, r"\b(order|company)\.(?!get\()", expression)
+    def test_the_till_block_prints_the_record_blocks_words(self):
+        def words(element):
+            return [" ".join(text.split()) for node in element.iter()
+                    for text in (node.text, node.tail) if text and text.strip()]
+        root = ElementTree.parse(MODULE / "report" / "pos_order_receipt.xml").getroot()
+        values = next(e for e in root if e.get("id") == "pos_receipt_fiscal_values_metanow_fiscal_xk")
+        self.assertEqual(words(self.till().find("xpath")), words(values))
 
     def test_the_till_is_handed_what_the_block_reads(self):
         source = (MODULE / "models" / "pos_order.py").read_text(encoding="utf-8")
-        inherit = ElementTree.tostring(self.templates()["pos_order_receipt_metanow_fiscal_xk"], encoding="unicode")
-        for field in re.findall(r"order\.get\('(\w+)'\)", inherit):
+        handed = source.split("POS_FIELDS = [", 1)[1].split("]", 1)[0]
+        till = self.TILL.read_text(encoding="utf-8")
+        constants = {"metanow_fiscal_xk_printed_tax_groups": "PRINTED_TAX_GROUPS",
+                     "metanow_fiscal_xk_printed_totals": "PRINTED_TOTALS", "metanow_fiscal_xk_qr_src": "QR_SRC"}
+        for field in sorted(set(re.findall(r"order\.(metanow_fiscal_xk_\w+)", till))):
             with self.subTest(field=field):
-                constant = {
-                    "metanow_fiscal_xk_printed_tax_groups": "PRINTED_TAX_GROUPS",
-                    "metanow_fiscal_xk_printed_totals": "PRINTED_TOTALS",
-                    "metanow_fiscal_xk_qr_src": "QR_SRC",
-                }.get(field)
-                self.assertTrue(constant is None or constant in source.split("POS_FIELDS = [", 1)[1].split("]", 1)[0], field)
+                constant = constants.get(field) or "kosovo." + {
+                    "metanow_fiscal_xk_verdict": "VERDICT", "metanow_fiscal_xk_kind": "KIND",
+                    "metanow_fiscal_xk_copy_marker": "COPY_MARKER", "metanow_fiscal_xk_number": "FISCAL_NUMBER",
+                    "metanow_fiscal_xk_security_code": "SECURITY_CODE",
+                    "metanow_fiscal_xk_registration_code": "REGISTRATION_CODE"}[field]
+                self.assertIn(constant, handed)
         company = (MODULE / "models" / "res_company.py").read_text(encoding="utf-8")
         self.assertIn('"metanow_fiscal_xk_sef_identifier"]', company)
-        view = (MODULE / "models" / "ir_ui_view.py").read_text(encoding="utf-8")
-        self.assertIn("metanow_fiscalization_pos.pos_receipt_fiscal_values_metanow_fiscal_xk", view)
+        self.assertIn("order.company.metanow_fiscal_xk_sef_identifier", till)
 
 
 def _package_tool():

@@ -51,7 +51,6 @@ RECEIPT_TEMPLATE_ID = "pos_receipt_fiscal_block_metanow_fiscal_xk"
 # The printed block itself, over plain values, which the template above and the point-of-sale
 # receipt both call (DEV-2832 follow-up).
 RECEIPT_VALUES_TEMPLATE_ID = "pos_receipt_fiscal_values_metanow_fiscal_xk"
-RECEIPT_TILL_TEMPLATE_ID = "pos_order_receipt_metanow_fiscal_xk"
 
 # Fields every model has, which Odoo labels itself and exports for a model this module defines.
 MAGIC_FIELDS = {"id", "display_name", "create_uid", "create_date", "write_uid", "write_date"}
@@ -332,14 +331,14 @@ class FixedLegalTextTests(unittest.TestCase):
         self.assertEqual(children[0].get("t-translation"), "off")
         self.assertEqual(_arch_terms(children[0]), set())
         # The two ways in print nothing of their own, so they hold no term either.
-        for name in (RECEIPT_TEMPLATE_ID, RECEIPT_TILL_TEMPLATE_ID):
+        for name in (RECEIPT_TEMPLATE_ID,):
             self.assertEqual(_arch_terms(templates[name]), set(), name)
 
     def test_no_term_comes_from_the_printed_block(self):
         for catalogue in [self.template, *self.languages.values()]:
             for entry in catalogue.entries:
                 for reference in entry.references:
-                    for template_id in (RECEIPT_TEMPLATE_ID, RECEIPT_VALUES_TEMPLATE_ID, RECEIPT_TILL_TEMPLATE_ID):
+                    for template_id in (RECEIPT_TEMPLATE_ID, RECEIPT_VALUES_TEMPLATE_ID):
                         self.assertNotIn(template_id, reference, f"{catalogue.path.name}: {entry.msgid}")
 
     def test_no_fixed_word_is_a_term_of_its_own(self):

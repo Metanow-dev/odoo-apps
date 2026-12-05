@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The Kosovo fiscal block on Odoo 19's point-of-sale receipt.
+
+Odoo 19 renders the till's receipt in the browser, from its OWL template point_of_sale.OrderReceipt
+(Odoo 20 renders a server template, point_of_sale.pos_order_receipt, which the 20.0 line inherits
+instead). So on this line the block is written here a second time, in OWL, before the receipt's
+"before-footer" anchor, over the order the till holds: the same words, in the same order, as
+report/pos_order_receipt.xml's pos_receipt_fiscal_values_metanow_fiscal_xk, which prints it for an
+order printed from the back office. tests/test_kosovo_module.py fails if the two differ in a printed
+word. Every value is exactly what efis answered and the till was given (POS_FIELDS, and the
+company's SEF identifier); nothing here adds anything up, and a receipt efis refused prints no
+fiscal block at all. The words are fixed legal text and are never translated (t-translation="off"). -->
+<templates xml:space="preserve">
+    <t t-name="metanow_fiscalization_pos.OrderReceipt" t-inherit="point_of_sale.OrderReceipt" t-inherit-mode="extension">
+        <xpath expr="//div[hasclass('before-footer')]" position="before">
+            <div class="metanow-fiscal-xk"
+                 t-if="order.metanow_fiscal_xk_verdict === 'fiscalised' or order.metanow_fiscal_xk_verdict === 'offline'"
+                 t-translation="off">
+                <div class="metanow-fiscal-xk-coupon">e-kupon</div>
+                <div class="metanow-fiscal-xk-caption">
+                    <t t-if="order.metanow_fiscal_xk_kind === 'sale'">KUPON FISKAL</t>
+                    <t t-elif="order.metanow_fiscal_xk_kind === 'return'">KUPON I KTHIMIT</t>
+                    <t t-elif="order.metanow_fiscal_xk_kind === 'cancel'">KUPON I ANULIMIT</t>
+                </div>
+                <div t-if="order.metanow_fiscal_xk_copy_marker" class="metanow-fiscal-xk-copy">
+                    <span t-out="order.metanow_fiscal_xk_copy_marker"/>
+                </div>
+                <div t-if="order.metanow_fiscal_xk_printed_totals" class="metanow-fiscal-xk-total-untaxed">
+                    Totali pa TVSH: <span t-out="order.metanow_fiscal_xk_printed_totals.untaxed"/>
+                </div>
+                <div t-if="(order.metanow_fiscal_xk_printed_tax_groups or []).length" class="metanow-fiscal-xk-tax-groups">
+                    <div>Grupet e TVSH</div>
+                    <div t-foreach="order.metanow_fiscal_xk_printed_tax_groups" t-as="tax_group" t-key="tax_group_index">
+                        <span t-out="tax_group.letter"/>
+                        <span t-out="tax_group.taxable"/>
+                        <span t-out="tax_group.tax"/>
+                    </div>
+                </div>
+                <div t-if="order.metanow_fiscal_xk_printed_totals" class="metanow-fiscal-xk-total-tax">
+                    TVSH: <span t-out="order.metanow_fiscal_xk_printed_totals.tax"/>
+                </div>
+                <div t-if="order.metanow_fiscal_xk_printed_totals" class="metanow-fiscal-xk-total">
+                    TOTALI: <span t-out="order.metanow_fiscal_xk_printed_totals.total"/>
+                </div>
+                <div>Aplikacioni: <span t-out="order.company.metanow_fiscal_xk_sef_identifier"/></div>
+                <div>Nr. i kuponit: <span t-out="order.metanow_fiscal_xk_number"/></div>
+                <div>NUIKF: <span t-out="order.metanow_fiscal_xk_security_code"/></div>
+                <div t-if="order.metanow_fiscal_xk_registration_code">
+                    Nr. i transaksionit: <span t-out="order.metanow_fiscal_xk_registration_code"/>
+                </div>
+                <div t-if="order.metanow_fiscal_xk_verdict === 'offline'" class="metanow-fiscal-xk-offline">
+                    OFFLINE
+                </div>
+                <div t-if="order.metanow_fiscal_xk_qr_src" class="metanow-fiscal-xk-qr">
+                    <img t-att-src="order.metanow_fiscal_xk_qr_src" alt="QR"
+                         style="width: 30mm; height: 30mm;"/>
+                </div>
+            </div>
+        </xpath>
+    </t>
+</templates>

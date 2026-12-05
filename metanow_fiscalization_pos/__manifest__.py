@@ -46,6 +46,13 @@ never talks to the tax authority. It needs an efis account.
         "views/special_block_views.xml",
         "report/pos_order_receipt.xml",
     ],
+    # Odoo 19 renders the till's receipt in the browser (point_of_sale.OrderReceipt); the fiscal
+    # block is added to it there. The 20.0 line inherits Odoo 20's server template instead.
+    "assets": {
+        "point_of_sale._assets_pos": [
+            "metanow_fiscalization_pos/static/src/app/order_receipt.xml",
+        ],
+    },
     "images": [],
     "installable": True,
     "application": False,

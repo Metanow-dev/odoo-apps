@@ -117,25 +117,20 @@ for word in ("Grupet e TVSH", "Totali pa TVSH", "TOTALI"):
 for lang in LANGUAGES:
     check(f"receipt in {lang} is byte for byte the English one", rendered[lang] == rendered["en_US"], True)
 
-# DEV-2832 follow-up: the block is on Odoo 20's own point-of-sale receipt. The till renders
-# point_of_sale.pos_order_receipt itself from the templates Odoo hands it, so the inheritance must
-# apply against Odoo 20's real anchor, the template the block is written in must be handed over
-# with it, and the till must be given the values the block reads.
+# Odoo 19: the till's receipt is the OWL template point_of_sale.OrderReceipt, rendered in the
+# browser, and the block is an OWL extension of it in the point-of-sale assets
+# (static/src/app/order_receipt.xml). The 20.0 line checks Odoo 20's server receipt here instead.
 VALUES = f"{MODULE}.pos_receipt_fiscal_values_metanow_fiscal_xk"
-check("the till loads the fiscal block's template", VALUES in env["ir.ui.view"]._get_xml_ids_to_load(), True)
-till_receipt = env["ir.qweb"]._get_template("point_of_sale.pos_order_receipt")[1]
-till_receipt = till_receipt if isinstance(till_receipt, str) else str(till_receipt)
-check("the till's receipt calls the fiscal block", VALUES in till_receipt, True)
-check("the fiscal block comes before the receipt's footer",
-      till_receipt.index(VALUES) < till_receipt.index('name="before-footer"'), True)
+TILL = f"{MODULE}/static/src/app/order_receipt.xml"
+paths = [entry[0] for entry in env["ir.asset"]._get_asset_paths("point_of_sale._assets_pos", {})]
+check("the till loads the fiscal block", any(path.endswith(TILL) for path in paths), True)
 for name in ("metanow_fiscal_xk_printed_tax_groups", "metanow_fiscal_xk_printed_totals"):
     check(f"pos.order has {name}", env["pos.order"]._fields[name].type, "json")
-# Odoo 20's pos.order hands the till every field, which pos.load.mixin spells as an empty list:
-# the add-on must leave it so (adding to it once left the till an order with no lines).
+# pos.load.mixin hands the till every field of pos.order as an empty list: the add-on leaves it so.
 order_fields = env["pos.order"]._load_pos_data_fields(env["pos.config"])
 check("the till is given every order field", order_fields, [])
 for name in ("metanow_fiscal_xk_printed_tax_groups", "metanow_fiscal_xk_printed_totals", "metanow_fiscal_xk_qr_src"):
-    check(f"the till is given {name}", name in env["pos.order"]._load_data_relations(order_fields), True)
+    check(f"pos.order has the field the till reads, {name}", name in env["pos.order"]._fields, True)
 company_fields = env["res.company"]._load_pos_data_fields(env["pos.config"])
 check("the till is given the SEF identifier",
       not company_fields or "metanow_fiscal_xk_sef_identifier" in company_fields, True)

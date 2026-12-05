@@ -51,7 +51,10 @@ of downloading it), and so do self-hosted customers who have not moved to Odoo 2
 
 The **Odoo 20 line** is `develop` (day-to-day work) and `main` (releases), series branch `20.0`.
 The two lines are separate code: a fix both need is made once and cherry-picked, and every place
-where they differ carries a comment saying so. Today that is three places, all of them Odoo's doing:
+where they differ carries a comment saying so. Today that is four places, all of them Odoo's doing:
+the till's receipt (Odoo 19's OWL `point_of_sale.OrderReceipt`, extended by
+`metanow_fiscalization_pos/static/src/app/order_receipt.xml`; Odoo 20's server template
+`point_of_sale.pos_order_receipt` on the 20 line),
 `ir.config_parameter.get_param` (Odoo 20 reads parameters by type), the Point of Sale session's cash
 lines (`statement_line_ids` in 19, `bank_statement_line_ids` through an `account.bank.statement` in
 20, which also drops `try_cash_in_out`'s `extras`), and the session form's balance fields

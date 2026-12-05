@@ -25,20 +25,13 @@ word of this block out of the module's catalogue, so the receipt prints byte for
 whatever language the cashier's Odoo speaks. A test fails if the attribute goes, or if any of
 these words turns up as a term in i18n/.
 
-The block is written once, over plain values (`fiscal`: a dict, never a record), and reached two
-ways. pos_receipt_fiscal_block_metanow_fiscal_xk takes the order as a record and is called with
-t-call, as it always was. pos_order_receipt_metanow_fiscal_xk puts it on the point-of-sale
-receipt itself: Odoo 20 prints the till's receipt from the server template
-point_of_sale.pos_order_receipt, which it renders both in Python (a receipt mailed or printed from
-the back office) and in the till's browser (registerPythonTemplate, which converts a small Python
-subset to JavaScript by rewriting the text). So the block is inserted before that template's
-name="before-footer" anchor, reads the order and the company as the dicts that template is handed,
-and is written in that subset only: .get('key') with one argument, == and or, len() of a list,
-dict and list literals; no `in`, no method call, no .get with a default, nothing that reads
-differently in JavaScript. The till is handed the fields it needs as it is handed every other
-order field (POS_FIELDS, and the company's SEF identifier), the tax groups and the totals already
-parsed (DEV-2832 follow-up), and the template the block lives in is loaded with Odoo's own
-(ir.ui.view._get_xml_ids_to_load).
+The block is written once here, over plain values (`fiscal`: a dict, never a record), and
+pos_receipt_fiscal_block_metanow_fiscal_xk takes the order as a record and calls it, for an order
+printed from the back office. On this, the Odoo 19 line, the till prints its receipt from the OWL
+template point_of_sale.OrderReceipt in the browser, so the till's block is
+static/src/app/order_receipt.xml, in the same words (a test compares them), over the order the till
+holds: it is handed the fields it needs as it is handed every other order field (POS_FIELDS, and
+the company's SEF identifier), the tax groups and the totals already parsed (DEV-2832 follow-up).
 
 Each value is written with t-out, which escapes it. Odoo 20's QWeb no longer knows t-esc: it
 warns "Unknown directives" and renders the span empty, so a receipt printed with t-esc carried no
@@ -110,23 +103,8 @@ number, no NUIKF and no copy marker. A test refuses t-esc anywhere in this modul
         <t t-call="metanow_fiscalization_pos.pos_receipt_fiscal_values_metanow_fiscal_xk"/>
     </template>
 
-    <!-- The block on the point-of-sale receipt, in the till and in the back office alike. The
-         order and the company are the dicts point_of_sale.pos_order_receipt is handed. -->
-    <template id="pos_order_receipt_metanow_fiscal_xk" inherit_id="point_of_sale.pos_order_receipt">
-        <xpath expr="//div[@name='before-footer']" position="before">
-            <t t-set="fiscal" t-value="{
-                'verdict': order.get('metanow_fiscal_xk_verdict'),
-                'kind': order.get('metanow_fiscal_xk_kind'),
-                'copy_marker': order.get('metanow_fiscal_xk_copy_marker'),
-                'sef': company.get('metanow_fiscal_xk_sef_identifier'),
-                'number': order.get('metanow_fiscal_xk_number'),
-                'security_code': order.get('metanow_fiscal_xk_security_code'),
-                'registration_code': order.get('metanow_fiscal_xk_registration_code'),
-                'qr_src': order.get('metanow_fiscal_xk_qr_src'),
-                'tax_groups': order.get('metanow_fiscal_xk_printed_tax_groups') or [],
-                'totals': order.get('metanow_fiscal_xk_printed_totals') or None,
-            }"/>
-            <t t-call="metanow_fiscalization_pos.pos_receipt_fiscal_values_metanow_fiscal_xk"/>
-        </xpath>
-    </template>
+    <!-- On Odoo 19 the till's receipt is the OWL template point_of_sale.OrderReceipt, rendered in
+         the browser: the block is on it through static/src/app/order_receipt.xml, in the same
+         words. Odoo 20's server template point_of_sale.pos_order_receipt, which the 20.0 line
+         inherits here, does not exist in Odoo 19. -->
 </odoo>

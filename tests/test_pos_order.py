@@ -11,7 +11,6 @@ import support
 from metanow_fiscalization.efis import kosovo, outcome
 from metanow_fiscalization.efis.client import EfisClient
 from metanow_fiscalization.models.res_company import ResCompany as AlbaniaCompany
-from odoo.addons.metanow_fiscalization_pos.models.ir_ui_view import IrUiView
 from odoo.addons.metanow_fiscalization_pos.models.pos_order import (
     POS_FIELDS, PRINTED_TAX_GROUPS, PRINTED_TOTALS, QR_SRC, PosOrder, PosOrderLine)
 from odoo.addons.metanow_fiscalization_pos.models.res_company import ResCompany
@@ -768,12 +767,9 @@ class PosClientTests(unittest.TestCase):
         record._compute_metanow_fiscal_xk_printed()
         self.assertEqual((record[PRINTED_TAX_GROUPS], record[PRINTED_TOTALS]), ([], None))
 
-    def test_the_till_is_given_the_sef_identifier_and_the_template_the_block_is_written_in(self):
+    def test_the_till_is_given_the_sef_identifier(self):
         self.assertEqual(
             ResCompany()._load_pos_data_fields("config"), ["name", "metanow_fiscal_xk_sef_identifier"])
-        self.assertEqual(
-            IrUiView()._get_xml_ids_to_load(),
-            ["point_of_sale.pos_order_receipt", "metanow_fiscalization_pos.pos_receipt_fiscal_values_metanow_fiscal_xk"])
 
 
 if __name__ == "__main__":
