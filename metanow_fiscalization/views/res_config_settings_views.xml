@@ -128,7 +128,9 @@
                             </div>
                             <div class="row mt8">
                                 <label for="metanow_fiscal_software_code_pick" class="col-lg-4 o_light_label"/>
-                                <field name="metanow_fiscal_software_code_pick"/>
+                                <field name="metanow_fiscal_software_code_fixed" invisible="1"/>
+                                <!-- Filled in from efis, read-only, where efis confirms one code. -->
+                                <field name="metanow_fiscal_software_code_pick" readonly="metanow_fiscal_software_code_fixed"/>
                             </div>
                             <div class="row mt8">
                                 <label for="metanow_fiscal_device_code_pick" class="col-lg-4 o_light_label"/>

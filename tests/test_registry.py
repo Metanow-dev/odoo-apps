@@ -80,6 +80,32 @@ class CompanyTests(unittest.TestCase):
         self.assertEqual(list(record.writes[0]), ["metanow_fiscal_registry"])
         self.assertEqual(record._metanow_fiscal_registry().codes, support.registry().codes)
 
+    def test_the_one_software_code_efis_confirms_is_filled_in(self):
+        # Albania's software code and Kosovo's ApplicationId are the certified software's, and
+        # efis says which; one confirmed code is the company's, in the same write as the codes.
+        env = environment()
+        record = company(env, opener=support.FakeOpener((200, support.REGISTRY_DOCUMENT)),
+                         metanow_fiscal_software_code=False)
+        record._metanow_fiscal_refresh_registry()
+        self.assertEqual(len(record.writes), 1)
+        self.assertEqual(record.metanow_fiscal_software_code, "ss123ss123")
+
+    def test_several_software_codes_leave_the_choice_to_a_person(self):
+        env = environment()
+        document = dict(support.REGISTRY_DOCUMENT, software=["ss123ss123", "ss456ss456"])
+        record = company(env, opener=support.FakeOpener((200, document)), metanow_fiscal_software_code=False)
+        record._metanow_fiscal_refresh_registry()
+        self.assertFalse(record.metanow_fiscal_software_code)
+        self.assertIsNone(record._metanow_fiscal_registry().only(efis_registry.SOFTWARE))
+
+    def test_settings_show_the_one_software_code_read_only(self):
+        env = environment()
+        settings = ResConfigSettings(env, company_id=paired(env))
+        settings._compute_metanow_fiscal_software_code_fixed()
+        self.assertTrue(settings.metanow_fiscal_software_code_fixed)
+        view = (support.MODULE_DIR / "views" / "res_config_settings_views.xml").read_text(encoding="utf-8")
+        self.assertIn('<field name="metanow_fiscal_software_code_pick" readonly="metanow_fiscal_software_code_fixed"/>', view)
+
     def test_an_error_or_an_unreadable_answer_stores_nothing(self):
         for answer in ((403, {"code": "forbidden", "retryable": False, "authorityCode": None}),
                        (200, {"businessUnits": "x"})):
@@ -203,7 +229,7 @@ class SettingsTests(unittest.TestCase):
     def test_the_settings_page_offers_pick_lists_not_text_fields(self):
         view = (support.MODULE_DIR / "views" / "res_config_settings_views.xml").read_text(encoding="utf-8")
         for name in ("business_unit", "operator", "software", "device"):
-            self.assertIn(f'<field name="metanow_fiscal_{name}_code_pick"/>', view)
+            self.assertIn(f'<field name="metanow_fiscal_{name}_code_pick"', view)
             self.assertNotIn(f'<field name="metanow_fiscal_{name}_code"/>', view)
 
 
