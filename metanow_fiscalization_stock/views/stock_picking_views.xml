@@ -18,6 +18,17 @@
                         string="Lësho faturën e transportit / Issue transport invoice"
                         invisible="not metanow_fiscal_wtn_applies or metanow_fiscal_transport_document != 'ti' or metanow_fiscal_wtn_state in ('to_send', 'sent', 'deferred', 'registered', 'rejected') or state in ('done', 'cancel')"
                         confirm="Fatura e transportit lëshohet sot, para nisjes së mallit, dhe nuk anulohet. Ta lëshoni? / The transport invoice is issued today, before the goods leave, and cannot be cancelled. Issue it?"/>
+                <!-- Decided 3 Dec 2026: the transfer note is printed as efis's own PDF. -->
+                <button name="action_metanow_fiscal_print_wtn" type="object"
+                        string="Printo faturën shoqëruese / Print transfer note"
+                        context="{'metanow_fiscal_paper': 'a4'}"
+                        invisible="metanow_fiscal_transport_kind != 'wtn' or not metanow_fiscal_wtn_document_id"/>
+                <button name="action_metanow_fiscal_print_wtn" type="object"
+                        string="Printo fletën shoqëruese / Print transfer slip"
+                        context="{'metanow_fiscal_paper': 'slip'}"
+                        invisible="metanow_fiscal_transport_kind != 'wtn' or not metanow_fiscal_wtn_document_id"/>
+                <field name="metanow_fiscal_transport_kind" invisible="1"/>
+                <field name="metanow_fiscal_wtn_document_id" invisible="1"/>
             </xpath>
             <xpath expr="//header" position="after">
                 <div class="alert alert-danger mb-0" role="alert"

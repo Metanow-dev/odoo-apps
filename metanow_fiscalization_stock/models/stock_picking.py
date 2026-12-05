@@ -1,3 +1,4 @@
+import base64
 import json
 import logging
 from datetime import datetime
@@ -224,6 +225,36 @@ class StockPicking(models.Model):
     def _metanow_fiscal_now():
         """Now in Tirana, to the second, with its offset (CLAUDE.md: explicit offset, no milliseconds)."""
         return datetime.now(TIRANA).replace(microsecond=0).isoformat()
+
+    def action_metanow_fiscal_print_wtn(self):
+        """The transfer note as efis prints it (decided 3 Dec 2026: the printed fiscal document is
+        efis's PDF), on A4 or as the 80 mm slip that travels with the goods (context
+        metanow_fiscal_paper). It is kept on the transfer and downloaded. efis serves it as soon as
+        the note is numbered, because its QR is printed before the authority answers."""
+        self.ensure_one()
+        paper = self.env.context.get("metanow_fiscal_paper") or "a4"
+        if self.metanow_fiscal_transport_kind != transport.TRANSFER_NOTE or not self.metanow_fiscal_wtn_document_id:
+            raise UserError(f"{self.name}: efis nuk ka numëruar ende një faturë shoqëruese për këtë transferim. "
+                            "/ efis has not numbered a transfer note for this transfer yet.")
+        try:
+            response = self.company_id._metanow_fiscal_client().get_transport_document_pdf(
+                self.metanow_fiscal_wtn_document_id, paper)
+        except efis_client.EfisUnavailable as error:
+            raise UserError(f"efis nuk u përgjigj; provoni përsëri. / efis did not answer; try again. ({error})") from error
+        if response.status != 200 or not isinstance(response.body, bytes) or not response.body.startswith(b"%PDF"):
+            raise UserError(
+                f"{self.name}: efis nuk e dha PDF-në e faturës shoqëruese. / efis did not return the transfer note's PDF. "
+                + efis_outcome.error_text(response))
+        name = (self.metanow_fiscal_wtn_number or self.name).replace("/", "_")
+        attachment = self.env["ir.attachment"].create({
+            "name": f"{name}-{paper}.pdf",
+            "type": "binary",
+            "datas": base64.b64encode(response.body),
+            "res_model": "stock.picking",
+            "res_id": self.id,
+            "mimetype": "application/pdf",
+        })
+        return {"type": "ir.actions.act_url", "url": f"/web/content/{attachment.id}?download=true", "target": "self"}
 
     def action_metanow_fiscal_issue_wtn(self):
         """Issue the transfer note, today, immediately before the goods move (Art. 39(3)).
