@@ -71,7 +71,7 @@ for kind, amount, reason in (("in", 500.0, "Futje parash / Cash in"), ("out", 12
     # Odoo 19: the session's cash lines are statement_line_ids, and try_cash_in_out takes an
     # `extras` argument (Odoo 20: bank_statement_line_ids, four arguments; models/pos_session.py).
     before = set(session.statement_line_ids.ids)
-    session.try_cash_in_out(kind, amount, reason, False, {})
+    session.try_cash_in_out(kind, amount, reason, False, {"translatedType": kind})
     env.cr.commit()  # noqa: F821
     session.invalidate_recordset()
     line = session.statement_line_ids.filtered(lambda row: row.id not in before)
