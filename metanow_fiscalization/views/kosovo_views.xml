@@ -12,7 +12,9 @@ without that add-on. Every field here shows only where the profile says it appli
     <record id="product_uom_form_view_metanow_fiscal_xk" model="ir.ui.view">
         <field name="name">uom.uom.form.metanow_fiscal_xk</field>
         <field name="model">uom.uom</field>
-        <field name="inherit_id" ref="uom.uom_uom_view_form"/>
+        <!-- Odoo 19's unit form is uom.product_uom_form_view; Odoo 20 renamed it uom_uom_view_form,
+             which the 20.0 line inherits. -->
+        <field name="inherit_id" ref="uom.product_uom_form_view"/>
         <field name="arch" type="xml">
             <xpath expr="//field[@name='name']" position="after">
                 <field name="metanow_fiscal_receipts_first" invisible="1"/>
