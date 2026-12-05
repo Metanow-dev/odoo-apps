@@ -464,7 +464,14 @@ class ResCompany(models.Model):
             registry = efis_registry.Registry(response.body)
         except ValueError as error:
             raise UserError("efis ktheu kode të palexueshme. / efis returned unreadable codes.") from error
-        self.write({"metanow_fiscal_registry": registry.to_json()})
+        values = {"metanow_fiscal_registry": registry.to_json()}
+        # The software is certified with efis, and its code (Albania's software code, Kosovo's
+        # ApplicationId) is efis's to say: where efis confirms exactly one, it is the company's and
+        # Settings shows it read-only. Several leave the choice to a person, as before.
+        software = registry.only(efis_registry.SOFTWARE)
+        if software and self.metanow_fiscal_software_code != software:
+            values["metanow_fiscal_software_code"] = software
+        self.write(values)
         return registry
 
     def _metanow_fiscal_registry(self):

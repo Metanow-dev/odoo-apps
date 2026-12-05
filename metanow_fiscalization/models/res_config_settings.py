@@ -26,6 +26,8 @@ class ResConfigSettings(models.TransientModel):
         selection="_metanow_fiscal_device_choices", string="Kodi i pajisjes / Device code",
         help="Vetëm për faturat me para në dorë. / Only for cash invoices.")
     metanow_fiscal_registry_notice = fields.Text(compute="_compute_metanow_fiscal_registry_notice")
+    # True when efis confirms exactly one software code: it is filled in from efis and not chosen.
+    metanow_fiscal_software_code_fixed = fields.Boolean(compute="_compute_metanow_fiscal_software_code_fixed")
     metanow_fiscal_vat_status = fields.Selection(related="company_id.metanow_fiscal_vat_status", readonly=False)
     # Where documents reach the authority before they are printed (Kosovo).
     metanow_fiscal_receipts_first = fields.Boolean(related="company_id.metanow_fiscal_receipts_first")
@@ -49,6 +51,13 @@ class ResConfigSettings(models.TransientModel):
     # DEV-1704
     metanow_fiscal_webhook_status = fields.Text(related="company_id.metanow_fiscal_webhook_status")
     metanow_fiscal_certificate_notice = fields.Text(compute="_compute_metanow_fiscal_certificate_notice")
+
+    @api.depends("company_id")
+    def _compute_metanow_fiscal_software_code_fixed(self):
+        for settings in self:
+            registry = settings.company_id._metanow_fiscal_registry()
+            settings.metanow_fiscal_software_code_fixed = bool(
+                registry is not None and registry.only(efis_registry.SOFTWARE))
 
     @api.depends("company_id", "metanow_fiscal_einvoice")
     def _compute_metanow_fiscal_einvoice_notice(self):
