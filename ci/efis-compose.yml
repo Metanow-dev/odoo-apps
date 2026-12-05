@@ -1,19 +1,25 @@
-# EFIS_POSTGRES_PASSWORD is the database password. Set it in the server
-# environment or a gitignored .env beside this file. The variable name is
-# documented in deploy/postgres.env.example. This file has no password.
+# EFIS_POSTGRES_PASSWORD is the owning role's password: postgres, migrate and db-roles use it.
+# EFIS_POSTGRES_APP_PASSWORD is efis_app's: the api, the worker and the signer use it and
+# nothing else. Both are required, both are set in the server environment or a gitignored .env
+# beside this file, and both are documented in deploy/postgres.env.example. This file has no
+# password.
 #
-# EFIS_IMAGE is the image CI published. Deploy sets
-# $CI_REGISTRY_IMAGE:$CI_COMMIT_SHA and the server pulls it.
+# EFIS_IMAGE is the image CI published for this environment's country, pinned to its digest:
+# $CI_REGISTRY_IMAGE/al or /xk, at the commit (development) or the release tag (staging and
+# production). deploy/remote-up.sh sets it and the server pulls it.
 # Local default: efis:local.
 
 services:
   postgres:
     # Pinned to a minor version and a Debian suite (DEV-1808): a floating postgres:17 let a
     # deploy move the engine with nothing to roll back to. Moving it is a reviewed change to
-    # this line, deploy/postgres/Dockerfile, compose.app-role.yml and the CI store service,
+    # this line, db-roles' image below, deploy/postgres/Dockerfile and the CI store service,
     # which verify-backup-lane.py keeps equal. No WAL archiving here: compose.backup.yml
     # turns it on (runbook section 10).
     image: postgres:17.11-trixie
+    # Every long-running service comes back after a crash or a host reboot; only the one-shot
+    # migrate and db-roles stay "no" (deploy/verify-deploy-lane.py).
+    restart: unless-stopped
     environment:
       POSTGRES_USER: efis
       POSTGRES_PASSWORD: "${EFIS_POSTGRES_PASSWORD:?EFIS_POSTGRES_PASSWORD is required}"
@@ -42,11 +48,37 @@ services:
       postgres:
         condition: service_healthy
 
+  # DEV-1808, on by default since DEV-2824 (audit finding O4): the api, the worker and the
+  # signer connect as efis_app, a role that reads and writes rows and owns nothing, so none of
+  # them can DISABLE TRIGGER, DROP or TRUNCATE. migrate and this service keep the owning role.
+  # One-shot, after migrate: applies deploy/postgres/app-role.sql as the migrator and sets
+  # efis_app's password. Idempotent; it runs on every deploy so a new migration's tables are
+  # granted before anything serves. deploy/verify-deploy-lane.py refuses a configuration in
+  # which a service connects as anything else, and remote-up.sh refuses to start one.
+  db-roles:
+    image: postgres:17.11-trixie
+    restart: "no"
+    entrypoint: ["sh", "/opt/efis/postgres/apply-app-role.sh"]
+    environment:
+      PGHOST: postgres
+      PGDATABASE: efis
+      PGUSER: efis
+      PGPASSWORD: "${EFIS_POSTGRES_PASSWORD:?EFIS_POSTGRES_PASSWORD is required}"
+      EFIS_POSTGRES_APP_PASSWORD: "${EFIS_POSTGRES_APP_PASSWORD:?EFIS_POSTGRES_APP_PASSWORD is required: generated, at least 32 characters}"
+    volumes:
+      - ./deploy/postgres:/opt/efis/postgres:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+
   api:
     # Time to stop cleanly on docker stop: ASP.NET finishes requests in flight within its 30-second shutdown timeout.
     stop_grace_period: 35s
     image: "${EFIS_IMAGE:-efis:local}"
     pull_policy: "${EFIS_PULL_POLICY:-missing}"
+    restart: unless-stopped
     build: .
     environment:
       # Production unless a deployment says otherwise: Development shows stack traces.
@@ -55,6 +87,17 @@ services:
       # default, because a production stack silently falling back to Test would print a
       # buyer-facing link that does not verify.
       Efis__AuthorityEnvironment: "${EFIS_AUTHORITY_ENVIRONMENT:?EFIS_AUTHORITY_ENVIRONMENT is required: Test or Production}"
+      # The SEF identifier every Kosovo receipt prints (AI MF 01/2026 Art. 39), assigned with
+      # certification (DEV-2601). Empty means this deployment issues no Kosovo receipt.
+      Efis__Kosovo__SefIdentifier: "${EFIS_KOSOVO_SEF_IDENTIFIER:-}"
+      # Which build is serving (DEV-2593). The digest is the one deploy/check-certification.py
+      # matched against certification.json and printed, so nothing can name a digest the gate
+      # did not accept; the revision is the commit the image was built from. Both empty means
+      # the deployment states no build identity, which the console shows as unstated and never
+      # as certified. A development deploy pulls by tag and resolves no digest, so it states
+      # the revision only.
+      Efis__Build__Digest: "${EFIS_BUILD_DIGEST:-}"
+      Efis__Build__Revision: "${CI_COMMIT_SHA:-}"
       # Authorises POST /v1/tenants and nothing else. Required, with no default, because
       # the alternative is a deployment where a stranger can create tenants. It is one
       # secret for the whole stack and it names no partner: see ProvisioningKey for what
@@ -64,12 +107,17 @@ services:
       # console login files under. Empty means the demo tenant. Set on a test deployment
       # only, to sign in to a real taxpayer's test tenant.
       Efis__Console__PersonTaxId: "${EFIS_CONSOLE_TAX_ID:-}"
+      # DEV-2201: seals each business's console invoice credential (AES-256-GCM); at least 32
+      # characters, generated (openssl rand -base64 32). Optional: empty means the console
+      # invoice form is off and its routes say so. Keep it with the database backups' secrets:
+      # changed or lost, every sealed credential stops opening and each business pairs again.
+      Efis__Console__ChannelKey: "${EFIS_CONSOLE_CHANNEL_KEY:-}"
       # The first admin. The first sign-in with exactly these creates the admin account and
       # keeps only a hash; after that the stored password is the one that counts. Optional:
       # empty means no admin is created and nothing else changes.
       Efis__Admin__Email: "${EFIS_ADMIN_EMAIL:-}"
       Efis__Admin__Password: "${EFIS_ADMIN_PASSWORD:-}"
-      ConnectionStrings__Postgres: "Host=postgres;Database=efis;Username=efis;Password=${EFIS_POSTGRES_PASSWORD:?EFIS_POSTGRES_PASSWORD is required}"
+      ConnectionStrings__Postgres: "Host=postgres;Database=efis;Username=efis_app;Password=${EFIS_POSTGRES_APP_PASSWORD:?EFIS_POSTGRES_APP_PASSWORD is required: generated, at least 32 characters}"
       # Error reporting. Off unless set: there is no default destination for errors.
       Sentry__Dsn: "${EFIS_SENTRY_DSN:-}"
       # Webhooks. Derives every endpoint's signing secret; at least 32 characters, generated
@@ -89,9 +137,29 @@ services:
       # platform admin without it every platform route; both keep their sign-in and My account,
       # where they turn it on. Needs Efis__Accounts__TwoFactorKey set, or nobody can comply.
       Efis__Accounts__TwoFactorRequired: "${EFIS_TWO_FACTOR_REQUIRED:-}"
+      # DEV-2596: two-factor for the admin roles at sign-in. Empty means required; offered puts
+      # back the behaviour before DEV-2596 for a rollout that needs time (docs/runbooks.md,
+      # "Two-factor for admin roles"). Any other value reads as required.
+      Efis__Accounts__AdminTwoFactor: "${EFIS_ADMIN_TWO_FACTOR:-}"
+      # How many hours a password reset code stays usable. Empty means 24 (decided 5 Nov 2026).
+      # A code works once, and the next code for the same person cancels it.
+      Efis__Accounts__ResetCodeHours: "${EFIS_RESET_CODE_HOURS:-}"
+      # DEV-2713: the time limits a test stack has to watch expire (Appendix B of the test plan),
+      # in minutes -- the session and the reset code here, the upload link further down. Each wins
+      # over the coarser setting beside it where both are passed. Leave them empty on a
+      # deployment: the hours and days settings keep their own meaning, so 24 hours passed for a
+      # reset code is never read as 24 minutes.
+      # How long a console sign-in lasts. Empty means 8 hours.
+      Efis__Accounts__SessionMinutes: "${EFIS_SESSION_MINUTES:-}"
+      # How long a password reset code stays usable. Empty falls back to the hours above.
+      Efis__Accounts__ResetCodeMinutes: "${EFIS_RESET_CODE_MINUTES:-}"
       # Document submissions per taxpayer per minute, per api replica. Empty means 600; 0 turns
       # the limit off.
       Efis__RateLimits__DocumentWritesPerMinute: "${EFIS_RATE_LIMIT_PER_MINUTE:-}"
+      # The largest request body the api accepts, in bytes. Empty means 4 MB: room for a batch
+      # of documents each near the authority's 150 kB message limit, and far below the server
+      # default of about 30 MB. A product setting.
+      Efis__Limits__MaxRequestBytes: "${EFIS_MAX_REQUEST_BYTES:-}"
       # BUILD_SPEC 4.9, code 40 (DEV-1721): the most a cash invoice between two taxpayers may
       # carry, and the date it applies from. Empty means 100000.00 from 2026-01-01.
       Efis__Albania__CashCeilingBetweenTaxpayers: "${EFIS_CASH_CEILING:-}"
@@ -99,6 +167,55 @@ services:
       # Compliance metrics (ARCHITECTURE 55) at /metrics, Prometheus text, for a scraper on
       # the host. Empty means the route answers 404. Generated (openssl rand -base64 32).
       Efis__Metrics__Token: "${EFIS_METRICS_TOKEN:-}"
+      # DEV-2425, DEV-2643: whether this deployment issues transport invoices (registerTI, for
+      # goods moved for processing, examination or repair with no change of owner). Empty or
+      # anything but true means POST /v1/transport-invoices answers 503
+      # transport_invoices_disabled -- which is what production keeps until the authority's test
+      # host or helpdesk confirms the working assumptions of 11 Nov 2026 about their security
+      # code and numbering. A test deployment sets true to run those checks.
+      Efis__TransportInvoices__Enabled: "${EFIS_TRANSPORT_INVOICES:-}"
+      # Which counter numbers them: own, which empty also means, or shared-with-transfer-notes,
+      # where a transport invoice and a transfer note draw from one sequence per business unit.
+      # A value that is neither refuses the request (503) rather than numbering a document from
+      # a counter nobody chose.
+      Efis__TransportInvoices__Counter: "${EFIS_TRANSPORT_INVOICE_COUNTER:-}"
+      # DEV-2360: whether a template's schedule may issue on its own. Empty or anything but true
+      # means no schedule issues by itself: issuing unattended is a legal judgement to confirm
+      # with an accountant or the authority first (10 Nov 2026). Where it is on, a schedule
+      # issues under the Owner or Accountant who approved it, and the act is audited.
+      Efis__AutoIssue__Enabled: "${EFIS_AUTO_ISSUE:-}"
+      # DEV-2467: the Bank of Albania's official rates, read once a working day at 13:00 in
+      # Tirana and offered on the invoice form as a one-click fill. On unless this is false; a
+      # page that cannot be read is a warning, and the form simply offers no rate it does not
+      # have.
+      Efis__FxRates__Enabled: "${EFIS_FX_RATES:-}"
+      # How many days a partner's certificate upload link stays usable. Empty means 7. A product
+      # setting, not a tax rule.
+      Efis__Partners__UploadLinkDays: "${EFIS_PARTNER_UPLOAD_LINK_DAYS:-}"
+      # DEV-2713: the same limit in minutes, for a test stack. Empty falls back to the days above.
+      Efis__Partners__UploadLinkMinutes: "${EFIS_PARTNER_UPLOAD_LINK_MINUTES:-}"
+      # How long an invite stands before it lapses (default 2 days). Shorter than an upload
+      # link by default: an invite is a way into the account, where an upload link only lets
+      # a file in. Minutes win where set, so a test stack need not wait two days.
+      Efis__Partners__InviteDays: "${EFIS_PARTNER_INVITE_DAYS:-}"
+      Efis__Partners__InviteMinutes: "${EFIS_PARTNER_INVITE_MINUTES:-}"
+      # How long a portal sign-in link stands, in minutes. Empty means 2. Minutes and not days
+      # because nothing in that flow waits on a person reading an email: the link is minted
+      # while a browser is already following the redirect that asked for it, and while it
+      # lives it is worth as much as that person's password.
+      Efis__Partners__SignInLinkMinutes: "${EFIS_PARTNER_SIGN_IN_LINK_MINUTES:-}"
+      # Authenticates the billing system on /v1/usage, in X-Billing-Key; at least 32 characters,
+      # generated (openssl rand -base64 32). Optional: empty means those routes refuse
+      # everything -- there is no default key. An admin reads the same usage with a session.
+      Efis__Billing__Key: "${EFIS_BILLING_KEY:-}"
+      # Authorises the account-management routes /v1/management/* in X-Management-Key:
+      # creating partners, their businesses and their connection keys, for a system that
+      # sells and bills customers and has to open the account it just sold. At least 32
+      # characters, generated not chosen. Unset means those routes refuse everyone, which
+      # is the right default for a deployment that has no such system. It is deliberately
+      # not the billing key: that one reads counts and suspends, this one creates, and
+      # they rotate apart. Neither can touch a certificate.
+      Efis__Management__Key: "${EFIS_MANAGEMENT_KEY:-}"
       # DEV-1773: an answer ZIP imported from the authority's portal is checked against the same
       # signer the worker trusts (BUILD_SPEC 4.6). The same three settings as the worker's.
       EFIS_GATEWAY_SIGNER: "${EFIS_GATEWAY_SIGNER:-authority}"
@@ -116,9 +233,8 @@ services:
       # GET /v1/documents/{id}/pdf serves, and each document's locked objects in the archive
       # exports. The api only reads them (Documents/CustodyReader.cs). Empty means custody is
       # off, as if nobody had chosen, and a stored printout is not served; a store named with
-      # one of its values missing refuses to start, as in the worker. The api and the worker
-      # read the same names, so one deployment passes one credential to both and it must be
-      # allowed to read the bucket (DEV-2622 splits them). Runbook section 10.
+      # one of its values missing refuses to start, as in the worker. The api and the worker name
+      # the same bucket, endpoint and region. Runbook section 10.
       EFIS_CUSTODY_STORE: "${EFIS_CUSTODY_STORE:-}"
       EFIS_CUSTODY_DIRECTORY: "${EFIS_CUSTODY_DIRECTORY:-}"
       EFIS_CUSTODY_S3_ENDPOINT: "${EFIS_CUSTODY_S3_ENDPOINT:-}"
@@ -126,6 +242,14 @@ services:
       EFIS_CUSTODY_S3_REGION: "${EFIS_CUSTODY_S3_REGION:-}"
       EFIS_CUSTODY_S3_ACCESS_KEY_ID: "${EFIS_CUSTODY_S3_ACCESS_KEY_ID:-}"
       EFIS_CUSTODY_S3_SECRET_ACCESS_KEY: "${EFIS_CUSTODY_S3_SECRET_ACCESS_KEY:-}"
+      # DEV-2622: the api's own credential for that bucket, where the deployment has one. The
+      # worker writes each accepted document and locks it; the api only reads, so these two may
+      # be a key with read access alone -- the one credential that cannot be used to add or
+      # relock an object. Set both or neither: one alone refuses to start rather than falling
+      # back silently to the writing key above, which is what the api is given when both are
+      # empty.
+      EFIS_CUSTODY_READ_S3_ACCESS_KEY_ID: "${EFIS_CUSTODY_READ_S3_ACCESS_KEY_ID:-}"
+      EFIS_CUSTODY_READ_S3_SECRET_ACCESS_KEY: "${EFIS_CUSTODY_READ_S3_SECRET_ACCESS_KEY:-}"
       # The signer's socket. The api holds no key; it asks the signer, over a socket only
       # the containers that mount this volume can reach.
       Signer__Socket: /run/efis-signer/signer.sock
@@ -154,6 +278,8 @@ services:
         condition: service_healthy
       migrate:
         condition: service_completed_successfully
+      db-roles:
+        condition: service_completed_successfully
       signer:
         condition: service_healthy
 
@@ -162,22 +288,34 @@ services:
     stop_grace_period: 60s
     image: "${EFIS_IMAGE:-efis:local}"
     pull_policy: "${EFIS_PULL_POLICY:-missing}"
+    restart: unless-stopped
     build: .
     entrypoint: ["dotnet", "/opt/efis/worker/Efis.Worker.dll"]
     environment:
-      ConnectionStrings__Postgres: "Host=postgres;Database=efis;Username=efis;Password=${EFIS_POSTGRES_PASSWORD:?EFIS_POSTGRES_PASSWORD is required}"
+      ConnectionStrings__Postgres: "Host=postgres;Database=efis;Username=efis_app;Password=${EFIS_POSTGRES_APP_PASSWORD:?EFIS_POSTGRES_APP_PASSWORD is required: generated, at least 32 characters}"
       EFIS_HEARTBEAT_FILE: /tmp/efis-heartbeat
       # Where the worker sends. Empty means it sends nothing -- there is deliberately no
       # default. Live tenants only; sandbox twins go to EFIS_SANDBOX_GATEWAY_ENDPOINT. On a
       # test-only deployment it may be the mock (http://mock-cis:8080/FiscalizationService-v3,
       # with EFIS_GATEWAY_SIGNER=mock). Pointing it at the authority is a decision, not a default.
       EFIS_GATEWAY_ENDPOINT: "${EFIS_GATEWAY_ENDPOINT:-}"
+      # Where Kosovo receipts are sent (design 09). Empty sends nothing, and there is no default.
+      # Only a Test deployment may set it until the Kosovo production gate exists (DEV-2603).
+      EFIS_ATK_ENDPOINT: "${EFIS_ATK_ENDPOINT:-}"
+      EFIS_ATK_IDLE_MS: "${EFIS_ATK_IDLE_MS:-1000}"
       # Whose signature an answer must carry before it counts (BUILD_SPEC 4.6). "authority" by
       # default; "mock" only on a test deployment, and a Production deployment refuses it.
       EFIS_GATEWAY_SIGNER: "${EFIS_GATEWAY_SIGNER:-authority}"
       # Where sandbox twins' documents go (builder-log 30.7): the mock, only ever. Live tenants'
-      # documents never go here; sandbox tenants' never go to EFIS_GATEWAY_ENDPOINT.
+      # documents never go here; sandbox tenants' never go to EFIS_GATEWAY_ENDPOINT. Their cash
+      # registers are registered through this endpoint too (DEV-2711). The worker refuses to start
+      # if this or EFIS_SANDBOX_EINVOICE_ENDPOINT is set to anything but http://mock-cis:8080 (task 11192).
       EFIS_SANDBOX_GATEWAY_ENDPOINT: "${EFIS_SANDBOX_GATEWAY_ENDPOINT:-http://mock-cis:8080/FiscalizationService-v3}"
+      # DEV-2711: where sandbox twins' e-invoices go -- the mock's own e-invoice service, which is
+      # a different service from its fiscalisation one, hence a second address. Empty means a
+      # sandbox twin's e-invoices wait, as they did before this existed. Whether they are sent at
+      # all is still EFIS_EINVOICE_SEND, the same switch live businesses are held by.
+      EFIS_SANDBOX_EINVOICE_ENDPOINT: "${EFIS_SANDBOX_EINVOICE_ENDPOINT:-http://mock-cis:8080/EinvoiceService-v1}"
       # BUILD_SPEC 4.6: the authority's certificate is "issued by AKSHI CA, and CN contains
       # GDT eFiskalizimi". Configuration, not source, like the production address. Check both
       # against the first real answer (DEV-1695) before go-live.
@@ -248,6 +386,8 @@ services:
         condition: service_healthy
       migrate:
         condition: service_completed_successfully
+      db-roles:
+        condition: service_completed_successfully
       signer:
         condition: service_healthy
 
@@ -261,13 +401,18 @@ services:
   #   EFIS_SIGNER_SEALING_KEY_FILE=/var/lib/efis-signer/sealing.key
   # once. The key file is created on first start in the signer-keys volume, which only
   # this service mounts; removing that volume makes every sealed key unreadable.
+  #
+  # One file for both sealed stores: a tenant's uploaded PKCS#12 and, for a country that
+  # certifies each point of sale, a POS's own key (DEV-2571). Losing it costs a tenant an
+  # upload and a POS an onboarding, and nothing that was already issued.
   signer:
     image: "${EFIS_IMAGE:-efis:local}"
     pull_policy: "${EFIS_PULL_POLICY:-missing}"
+    restart: unless-stopped
     build: .
     entrypoint: ["dotnet", "/opt/efis/signer/Efis.Signer.Host.dll"]
     environment:
-      ConnectionStrings__Postgres: "Host=postgres;Database=efis;Username=efis;Password=${EFIS_POSTGRES_PASSWORD:?EFIS_POSTGRES_PASSWORD is required}"
+      ConnectionStrings__Postgres: "Host=postgres;Database=efis;Username=efis_app;Password=${EFIS_POSTGRES_APP_PASSWORD:?EFIS_POSTGRES_APP_PASSWORD is required: generated, at least 32 characters}"
       Signer__Socket: /run/efis-signer/signer.sock
       Signer__SealingKeyFile: "${EFIS_SIGNER_SEALING_KEY_FILE:-}"
       # DEV-2196: how many read-back signatures an hour the signer will make for one business, for
@@ -293,6 +438,8 @@ services:
         condition: service_healthy
       migrate:
         condition: service_completed_successfully
+      db-roles:
+        condition: service_completed_successfully
 
   # The mock authority. It implements the archived fiscalization contract so the whole
   # submission path runs on every commit instead of nightly against a government endpoint,
@@ -306,6 +453,7 @@ services:
   mock-cis:
     image: "${EFIS_IMAGE:-efis:local}"
     pull_policy: "${EFIS_PULL_POLICY:-missing}"
+    restart: unless-stopped
     build: .
     entrypoint: ["dotnet", "/opt/efis/mockcis/Efis.MockCis.dll"]
     environment:

@@ -26,7 +26,11 @@ variables:
   ODOO_SERIES: "20.0"
   # The efis version the module is tested against. Move it together with the two copies listed
   # in contract/README.md, never on its own.
-  EFIS_IMAGE: "cloud3.cloud-blueberry.com/efis/efis:fe095180feb4401f04f6c531fe687637a79e8b08"
+  # Since efis MR !73 efis publishes one image per country ($CI_REGISTRY_IMAGE/al and /xk, at the
+  # commit); both carry the whole code base and serve both countries, and the tenant's country
+  # decides which rules a document follows. The install job runs Albania's and provisions a
+  # Kosovo business beside the Albanian ones.
+  EFIS_IMAGE: "cloud3.cloud-blueberry.com/efis/efis/al:45ba22a764c4d3f5ac61fefbd062508a9a316f06"
   EFIS_ODOO_IMAGE: "odoo:20.0"
 
 test:
