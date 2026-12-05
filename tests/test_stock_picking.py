@@ -133,6 +133,56 @@ ACCEPTED = {
 }
 
 
+class PrintTests(unittest.TestCase):
+    """Decided 3 Dec 2026: the transfer note is printed as efis's own PDF."""
+
+    def setup(self, *answers):
+        from test_inbound import _PdfAnswer
+        env = environment()
+        seen = []
+        queue = [_PdfAnswer(answer) if isinstance(answer, bytes) else answer for answer in answers]
+
+        def opener(request, data=None, timeout=None):
+            seen.append(request.full_url)
+            answer = queue.pop(0)
+            if isinstance(answer, BaseException):
+                raise answer
+            return answer
+
+        owner = company(env)
+        owner._metanow_fiscal_client = lambda authenticated=True: EfisClient(
+            "https://efis.example.invalid", credential="c-1", tenant="t-1", opener=opener)
+        created = []
+        env.models["ir.attachment"] = SimpleNamespace(
+            create=lambda values: created.append(values) or SimpleNamespace(id=99, **values))
+        record = picking(env, owner, metanow_fiscal_transport_kind=transport.TRANSFER_NOTE,
+                         metanow_fiscal_wtn_document_id="d-1", metanow_fiscal_wtn_number="1/2026")
+        return env, record, seen, created
+
+    def test_the_slip_is_efis_pdf_kept_on_the_transfer_and_downloaded(self):
+        env, record, seen, created = self.setup(b"%PDF-1.7 slip")
+        env.context = {"metanow_fiscal_paper": "slip"}
+        action = record.action_metanow_fiscal_print_wtn()
+        self.assertEqual(seen, ["https://efis.example.invalid/v1/transport-documents/d-1/pdf?paper=slip"])
+        self.assertEqual(created[0]["name"], "1_2026-slip.pdf")
+        self.assertEqual(created[0]["res_id"], 7)
+        self.assertEqual(action["url"], "/web/content/99?download=true")
+
+    def test_a4_is_the_default(self):
+        env, record, seen, _ = self.setup(b"%PDF-1.7 a4")
+        env.context = {}
+        record.action_metanow_fiscal_print_wtn()
+        self.assertTrue(seen[0].endswith("?paper=a4"))
+
+    def test_nothing_is_printed_before_efis_numbered_the_note(self):
+        env, record, seen, created = self.setup()
+        env.context = {}
+        record.metanow_fiscal_wtn_document_id = False
+        with self.assertRaises(fake_odoo.UserError):
+            record.action_metanow_fiscal_print_wtn()
+        self.assertEqual((seen, created), ([], []))
+
+
 class KosovoTests(unittest.TestCase):
     """Where efis's profile sends documents before they are printed there is no transfer note."""
 

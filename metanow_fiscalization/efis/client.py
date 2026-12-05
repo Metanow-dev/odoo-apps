@@ -38,6 +38,10 @@ LIST_WEBHOOKS = ("GET", "/v1/webhooks")
 CREATE_WEBHOOK = ("POST", "/v1/webhooks")
 DISABLE_WEBHOOK = ("POST", "/v1/webhooks/{id}/disable")
 GET_TENANT_HEALTH = ("GET", "/v1/tenants/{id}/health")
+# The printed fiscal document is efis's own PDF (decided 3 Dec 2026): the invoice as Instruction
+# 16/2020 Art. 9 prints it, and the warehouse transfer note (A4, or the 80 mm slip).
+GET_DOCUMENT_PDF = ("GET", "/v1/documents/{id}/pdf")
+GET_TRANSPORT_DOCUMENT_PDF = ("GET", "/v1/transport-documents/{id}/pdf")
 
 # Where the country sends a document to the authority before it may be printed (the profile's
 # sendBeforePrint flag): what the till may print now, and a copy of a receipt already printed.
@@ -54,6 +58,7 @@ ROUTES = (
     SUBMIT_TRANSPORT_DOCUMENT, LIST_TRANSPORT_DOCUMENTS, SUBMIT_TRANSPORT_INVOICE, LIST_TRANSPORT_INVOICES,
     SUBMIT_CASH_DEPOSIT, LIST_CASH_DEPOSITS,
     LIST_WEBHOOKS, CREATE_WEBHOOK, DISABLE_WEBHOOK, GET_TENANT_HEALTH,
+    GET_DOCUMENT_PDF, GET_TRANSPORT_DOCUMENT_PDF,
 )
 
 # The routes the Kosovo till (metanow_fiscalization_pos) calls: the shared ones and the two above.
@@ -173,6 +178,16 @@ class EfisClient:
 
     def get_inbound(self, inbound_id):
         return self._call(GET_INBOUND, {"id": inbound_id})
+
+    def get_document_pdf(self, document_id):
+        """The invoice as efis prints it: the PDF's bytes (Response.body is bytes, not JSON)."""
+        return self._call(GET_DOCUMENT_PDF, {"id": document_id}, raw=True)
+
+    def get_transport_document_pdf(self, document_id, paper="a4"):
+        """The transfer note as efis prints it, on A4 or as the 80 mm slip (paper=slip)."""
+        if paper not in ("a4", "slip"):
+            raise ValueError("paper is a4 or slip")
+        return self._call(GET_TRANSPORT_DOCUMENT_PDF, {"id": document_id}, query={"paper": paper}, raw=True)
 
     def get_inbound_pdf(self, inbound_id):
         """The PDF's bytes, as efis serves them (Response.body is bytes, not JSON)."""
