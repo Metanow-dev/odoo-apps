@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- XML IDs in this module are frozen for its life (BUILD_SPEC 10.1). Never rename one. -->
+<odoo>
+    <record id="view_pos_pos_form_metanow_fiscal_xk" model="ir.ui.view">
+        <field name="name">pos.order.form.metanow_fiscal_xk</field>
+        <field name="model">pos.order</field>
+        <field name="inherit_id" ref="point_of_sale.view_pos_pos_form"/>
+        <field name="arch" type="xml">
+            <!-- DEV-2586: a paper receipt from the special block is registered from its own order. -->
+            <xpath expr="//header" position="inside">
+                <field name="metanow_fiscal_xk_paper" invisible="1"/>
+                <button name="action_metanow_fiscal_xk_special_block" type="object" class="oe_highlight"
+                        string="Register the paper receipt with efis"
+                        invisible="not metanow_fiscal_xk_paper or state not in ['paid', 'done'] or metanow_fiscal_xk_document_id or metanow_fiscal_xk_state not in [False, 'refused']"
+                        groups="point_of_sale.group_pos_user"/>
+            </xpath>
+            <xpath expr="//sheet" position="inside">
+                <group string="Paper receipt from the special block"
+                       name="metanow_fiscal_xk_paper"
+                       invisible="not metanow_fiscal_xk_paper">
+                    <field name="metanow_fiscal_xk_block_serial"/>
+                    <field name="metanow_fiscal_xk_block_issued_at"/>
+                    <field name="metanow_fiscal_xk_block_incident"/>
+                </group>
+                <group string="Fiscalisation with efis"
+                       name="metanow_fiscal_xk"
+                       invisible="not metanow_fiscal_xk_state">
+                    <group>
+                        <field name="metanow_fiscal_xk_state"/>
+                        <field name="metanow_fiscal_xk_verdict"/>
+                        <field name="metanow_fiscal_xk_kind"/>
+                        <field name="metanow_fiscal_xk_number"/>
+                        <field name="metanow_fiscal_xk_unsent"
+                                invisible="metanow_fiscal_xk_verdict != 'offline'"/>
+                    </group>
+                    <group>
+                        <field name="metanow_fiscal_xk_security_code"/>
+                        <field name="metanow_fiscal_xk_registration_code"/>
+                        <field name="metanow_fiscal_xk_qr"/>
+                        <field name="metanow_fiscal_xk_document_id"/>
+                        <field name="metanow_fiscal_xk_copies" invisible="not metanow_fiscal_xk_copies"/>
+                    </group>
+                    <field name="metanow_fiscal_xk_error" invisible="not metanow_fiscal_xk_error"/>
+                    <button name="action_metanow_fiscal_xk_copy" type="object"
+                            string="Ask efis for a copy"
+                            invisible="metanow_fiscal_xk_verdict not in ['fiscalised', 'offline']"
+                            groups="point_of_sale.group_pos_manager"/>
+                </group>
+            </xpath>
+        </field>
+    </record>
+</odoo>

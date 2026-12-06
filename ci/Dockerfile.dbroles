@@ -1,0 +1,6 @@
+# efis's db-roles service (compose.yml, efis MR !73) runs deploy/postgres/apply-app-role.sh from a
+# bind mount of efis's own tree. In the install job compose talks to a Docker-in-Docker daemon,
+# which sees none of this job's files, so a bind mount would be empty: the two copies
+# (ci/efis-postgres, contract/README.md) are baked into the image efis's service already uses.
+FROM postgres:17.11-trixie
+COPY ci/efis-postgres /opt/efis-ci/postgres

@@ -1,7 +1,7 @@
 <section class="oe_container">
     <div class="oe_row oe_spaced">
-        <h2 class="oe_slogan">Point of Sale cash for Albania, through efis</h2>
-        <h3 class="oe_slogan">An add-on to "AL - Fiskalizimi me efis"</h3>
+        <h2 class="oe_slogan">Point of Sale through efis</h2>
+        <h3 class="oe_slogan">An add-on to "Fiskalizimi me efis"</h3>
         <p>
             In Albania the cash in a register is declared to the tax authority: the day's opening
             float, and each time cash is put in or taken out. This add-on declares them from Odoo
@@ -14,8 +14,31 @@
             <li>A resend never declares the same movement twice.</li>
         </ul>
         <p>
-            The add-on does not fiscalise Point of Sale orders, does not sign or number anything, holds
-            no certificate or key, and never talks to the tax authority.
+            What the add-on does follows the country profile of the efis the company is paired with,
+            never a country set in Odoo. In Albania it declares the cash register's movements and
+            does not fiscalise Point of Sale orders.
+        </p>
+    </div>
+</section>
+
+<section class="oe_container">
+    <div class="oe_row oe_spaced">
+        <h3 class="oe_slogan">Fiscal receipts where a receipt is registered before it is printed</h3>
+        <p>
+            Where the country profile says a receipt reaches the tax authority before it is printed,
+            as in Kosovo, each Point of Sale order is sent to efis, the till asks efis what it may
+            print, and prints what efis answered: the receipt number, the issuer security code, the
+            registration number and the QR code.
+        </p>
+        <ul>
+            <li>When the authority cannot be reached, the receipt is printed marked offline, with the count of receipts still to be delivered.</li>
+            <li>Receipts written on paper while a point of sale did not work are entered afterwards and registered against the device incident.</li>
+            <li>Units, product categories, taxes and payment methods are mapped to the codes efis publishes; an unmapped sale is refused before it is issued.</li>
+            <li>Albanian and Serbian (Latin) translations are included.</li>
+        </ul>
+        <p>
+            The add-on does not sign or number anything, holds no certificate or key, and never talks
+            to the tax authority.
         </p>
     </div>
 </section>
@@ -26,7 +49,7 @@
         <p>
             efis is an external service run by Metanow. This add-on is its Odoo client and does
             nothing on its own: your business needs an efis account, and the main module
-            "AL - Fiskalizimi me efis" is what pairs Odoo with it. To get an account, write to
+            "Fiskalizimi me efis" is what pairs Odoo with it. To get an account, write to
             <a href="mailto:support@odoo.metanow.com">support@odoo.metanow.com</a> or visit
             metanow.com.
         </p>
@@ -35,8 +58,9 @@
             Nothing leaves Odoo until an administrator pairs the company with efis and names an
             efis device on the point of sale. From then on, opening a session sends the day's
             opening float, and each cash in or out sends its amount and the moment it happened,
-            under that device's code. efis declares them to the Albanian tax authority and returns
-            the result. No order, customer or product is sent.
+            under that device's code. efis declares them to the tax authority and returns the
+            result. Where the country registers a receipt before it is printed, each order's lines,
+            totals, payments and the till's codes are sent too, for the receipt efis issues.
         </p>
     </div>
 </section>

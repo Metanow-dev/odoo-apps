@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- XML IDs in this module are frozen for its life (BUILD_SPEC 10.1). Never rename one.
+
+Where the paired efis's profile sends documents before they are printed (Kosovo), the mappings a
+receipt needs, for an invoice and for the Point of Sale add-on's till alike: which of the
+authority's units of measure an Odoo unit is, which of its goods and services categories a product
+or a product category is, and which of its VAT rates a tax is. Each code is checked against the
+list efis publishes when it is saved; none of them is a value this module carries. They moved here
+from the Point of Sale add-on with their IDs' names (5 Dec 2026), so a Kosovo company invoices
+without that add-on. Every field here shows only where the profile says it applies. -->
+<odoo>
+    <record id="product_uom_form_view_metanow_fiscal_xk" model="ir.ui.view">
+        <field name="name">uom.uom.form.metanow_fiscal_xk</field>
+        <field name="model">uom.uom</field>
+        <!-- Odoo 19's unit form is uom.product_uom_form_view; Odoo 20 renamed it uom_uom_view_form,
+             which the 20.0 line inherits. -->
+        <field name="inherit_id" ref="uom.product_uom_form_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='name']" position="after">
+                <field name="metanow_fiscal_receipts_first" invisible="1"/>
+                <field name="metanow_fiscal_xk_unit" invisible="not metanow_fiscal_receipts_first"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="product_category_form_view_metanow_fiscal_xk" model="ir.ui.view">
+        <field name="name">product.category.form.metanow_fiscal_xk</field>
+        <field name="model">product.category</field>
+        <field name="inherit_id" ref="product.product_category_form_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='parent_id']" position="after">
+                <field name="metanow_fiscal_receipts_first" invisible="1"/>
+                <field name="metanow_fiscal_xk_category" invisible="not metanow_fiscal_receipts_first"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="product_template_form_view_metanow_fiscal_xk" model="ir.ui.view">
+        <field name="name">product.template.form.metanow_fiscal_xk</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="product.product_template_form_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='categ_id']" position="after">
+                <field name="metanow_fiscal_receipts_first" invisible="1"/>
+                <field name="metanow_fiscal_xk_category" invisible="not metanow_fiscal_receipts_first"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_tax_form_metanow_fiscal_xk" model="ir.ui.view">
+        <field name="name">account.tax.form.metanow_fiscal_xk</field>
+        <field name="model">account.tax</field>
+        <field name="inherit_id" ref="view_tax_form_metanow_fiscal"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='metanow_fiscal_exemption']" position="before">
+                <field name="metanow_fiscal_receipts_first" invisible="1"/>
+                <field name="metanow_fiscal_xk_rate" invisible="not metanow_fiscal_receipts_first"/>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

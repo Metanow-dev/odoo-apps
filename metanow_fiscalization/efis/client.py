@@ -2,7 +2,8 @@
 
 The module talks to efis and to nothing else. It never holds a certificate or a key: pairing
 gives it a credential for one tenant, and every call carries that credential and the tenant's
-id. ROUTES lists every route this client calls; a test checks each against the OpenAPI document.
+id. ROUTES and KOSOVO_ROUTES list every route this client calls; a test checks each against the
+OpenAPI document of the efis it is for (contract/README.md).
 """
 
 import ipaddress
@@ -37,6 +38,17 @@ LIST_WEBHOOKS = ("GET", "/v1/webhooks")
 CREATE_WEBHOOK = ("POST", "/v1/webhooks")
 DISABLE_WEBHOOK = ("POST", "/v1/webhooks/{id}/disable")
 GET_TENANT_HEALTH = ("GET", "/v1/tenants/{id}/health")
+# The printed fiscal document is efis's own PDF (decided 3 Dec 2026): the invoice as Instruction
+# 16/2020 Art. 9 prints it, and the warehouse transfer note (A4, or the 80 mm slip).
+GET_DOCUMENT_PDF = ("GET", "/v1/documents/{id}/pdf")
+GET_TRANSPORT_DOCUMENT_PDF = ("GET", "/v1/transport-documents/{id}/pdf")
+
+# Where the country sends a document to the authority before it may be printed (the profile's
+# sendBeforePrint flag): what the till may print now, and a copy of a receipt already printed.
+# Neither sends, numbers nor seals anything, so asking again is free. Only the Kosovo till
+# calls them, and the Kosovo efis publishes them (KOSOVO_ROUTES, contract/README.md).
+GET_PRINT_DECISION = ("GET", "/v1/documents/{id}/print-decision")
+COPY_DOCUMENT = ("POST", "/v1/documents/{id}/copies")
 
 ROUTES = (
     PAIR, SUBMIT_DOCUMENT, LIST_DOCUMENTS, GET_DOCUMENT, GET_PROFILE, GET_DOCUMENT_EINVOICE, GET_REGISTRY,
@@ -46,7 +58,11 @@ ROUTES = (
     SUBMIT_TRANSPORT_DOCUMENT, LIST_TRANSPORT_DOCUMENTS, SUBMIT_TRANSPORT_INVOICE, LIST_TRANSPORT_INVOICES,
     SUBMIT_CASH_DEPOSIT, LIST_CASH_DEPOSITS,
     LIST_WEBHOOKS, CREATE_WEBHOOK, DISABLE_WEBHOOK, GET_TENANT_HEALTH,
+    GET_DOCUMENT_PDF, GET_TRANSPORT_DOCUMENT_PDF,
 )
+
+# The routes the Kosovo till (metanow_fiscalization_pos) calls: the shared ones and the two above.
+KOSOVO_ROUTES = (PAIR, SUBMIT_DOCUMENT, GET_DOCUMENT, GET_PROFILE, GET_PRINT_DECISION, COPY_DOCUMENT)
 
 USER_AGENT = "metanow_fiscalization"
 
@@ -64,10 +80,18 @@ class EfisUnavailable(Exception):
 
 
 class Response:
-    def __init__(self, status, body, headers=None):
+    """One answer from efis: its status, its body read as JSON, and the bytes it came as.
+
+    `raw` is kept beside the parsed body because a JSON number read through Python's float is
+    no longer the amount efis sealed: 4.50 comes back as 4.5. An amount that is printed as it
+    was sealed is read again from these bytes as a Decimal (kosovo.printed_figures).
+    """
+
+    def __init__(self, status, body, headers=None, raw=None):
         self.status = status
         self.body = body
         self.headers = dict(headers or {})
+        self.raw = raw
 
     def __repr__(self):
         return f"Response({self.status}, {self.body!r})"
@@ -155,6 +179,16 @@ class EfisClient:
     def get_inbound(self, inbound_id):
         return self._call(GET_INBOUND, {"id": inbound_id})
 
+    def get_document_pdf(self, document_id):
+        """The invoice as efis prints it: the PDF's bytes (Response.body is bytes, not JSON)."""
+        return self._call(GET_DOCUMENT_PDF, {"id": document_id}, raw=True)
+
+    def get_transport_document_pdf(self, document_id, paper="a4"):
+        """The transfer note as efis prints it, on A4 or as the 80 mm slip (paper=slip)."""
+        if paper not in ("a4", "slip"):
+            raise ValueError("paper is a4 or slip")
+        return self._call(GET_TRANSPORT_DOCUMENT_PDF, {"id": document_id}, query={"paper": paper}, raw=True)
+
     def get_inbound_pdf(self, inbound_id):
         """The PDF's bytes, as efis serves them (Response.body is bytes, not JSON)."""
         return self._call(GET_INBOUND_PDF, {"id": inbound_id}, raw=True)
@@ -210,6 +244,14 @@ class EfisClient:
     def get_profile(self, country):
         return self._call(GET_PROFILE, {"country": country}, authenticated=False)
 
+    def get_print_decision(self, document_id):
+        return self._call(GET_PRINT_DECISION, {"id": document_id})
+
+    def copy_document(self, document_id, operator_code=None):
+        """Ask for a copy of a printed receipt. The operator is who pressed reprint, recorded
+        by efis and never used to decide anything; a till's own credential cannot say otherwise."""
+        return self._call(COPY_DOCUMENT, {"id": document_id}, body={"operatorCode": operator_code})
+
     def _call(self, route, parameters, body=None, headers=None, authenticated=True, query=None, raw=False):
         method, template = route
         path = template.format(**{key: urllib.parse.quote(str(value), safe="") for key, value in parameters.items()})
@@ -232,13 +274,13 @@ class EfisClient:
         try:
             with self._open(request, data=data, timeout=self.timeout) as answer:
                 content = answer.read()
-                return Response(answer.status, content if raw else _json(content), answer.headers.items())
+                return Response(answer.status, content if raw else _json(content), answer.headers.items(), raw=content)
         except urllib.error.HTTPError as error:
             try:
                 raw = error.read()
             finally:
                 error.close()
-            return Response(error.code, _json(raw), error.headers.items() if error.headers else ())
+            return Response(error.code, _json(raw), error.headers.items() if error.headers else (), raw=raw)
         except (urllib.error.URLError, OSError, ValueError) as error:
             raise EfisUnavailable(str(error)) from error
 

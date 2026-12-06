@@ -80,6 +80,34 @@ _RESPONSE_FIELDS = (
 _RETRY_STATUSES = (429,)
 
 
+class FieldNames:
+    """Where one record kind stores what efis answered.
+
+    A country layer stores the same answer on its own Odoo model under its own field names,
+    and the rules about *which* answer is terminal, retried or parked are the same in every
+    country: a client fault is terminal, a lost credential parks, nothing else resends. So the
+    field names are data here and the classification below is written once.
+    """
+
+    def __init__(self, response, state, efis_state, error, write_once, warnings=None, describe=None):
+        self.response = tuple(response)
+        self.state = state
+        self.efis_state = efis_state
+        self.error = error
+        self.write_once = tuple(write_once)
+        # DocumentDetailResponse.warnings, where the record kind stores them; None: not stored.
+        self.warnings = warnings
+        # How a refusal is written into `error`: error_text below unless the country layer
+        # reads its stored errors in a form of its own.
+        self._describe = describe
+
+    def describe(self, response):
+        return (self._describe or error_text)(response)
+
+
+ALBANIA = FieldNames(_RESPONSE_FIELDS, STATE, EFIS_STATE, ERROR, WRITE_ONCE, WARNINGS)
+
+
 class SecurityCodeConflict(Exception):
     """efis answered with a value different from one already stored on the invoice."""
 
@@ -88,37 +116,50 @@ def odoo_state(efis_state):
     return _EFIS_STATES.get((efis_state or "").strip().lower(), SENT)
 
 
-def document_values(current, document):
+def document_values(current, document, names=None):
     """One write's worth of values for an efis document, merged onto what is stored.
 
-    current: the invoice's stored values, keyed by Odoo field name.
+    current: the record's stored values, keyed by Odoo field name.
     document: efis's DocumentResponse or DocumentDetailResponse body.
+    names: which Odoo fields hold them; Albania's invoice fields by default.
     """
+    names = names or ALBANIA
     if not isinstance(document, dict) or not document.get("id"):
         raise ValueError("efis answered without a document id")
+    values = merge(current, document, names.response, names.write_once)
+    # DocumentDetailResponse.warnings: present on a read, absent from the submission answer.
+    # Only a body that carries the list replaces what is stored, and only where the record kind
+    # has a field for it.
+    if names.warnings and "warnings" in document:
+        warnings = [str(item) for item in (document.get("warnings") or []) if item not in (None, "")]
+        values[names.warnings] = "\n".join(warnings) or False
+    efis_state = str(document.get("state") or "")
+    values[names.efis_state] = efis_state
+    values[names.state] = odoo_state(efis_state)
+    values[names.error] = False
+    return values
+
+
+def merge(current, answer, mapping, write_once):
+    """What of an answer from efis is new, with a stored write-once value never replaced.
+
+    An absent value is not written as empty: efis fills a registration code later, and an
+    answer that does not carry one says nothing about the one already stored.
+    """
     values = {}
-    for prop, field in _RESPONSE_FIELDS:
-        incoming = document.get(prop)
+    for prop, field in mapping:
+        incoming = answer.get(prop)
         stored = current.get(field) or None
         if incoming in (None, ""):
             continue
         incoming = str(incoming)
-        if field in WRITE_ONCE and stored is not None:
+        if field in write_once and stored is not None:
             if stored != incoming:
                 raise SecurityCodeConflict(
                     f"{field}: stored {stored!r}, efis answered {incoming!r}; the stored value is kept")
             continue
         if stored != incoming:
             values[field] = incoming
-    # DocumentDetailResponse.warnings: present on a read, absent from the submission answer.
-    # Only a body that carries the list replaces what is stored.
-    if "warnings" in document:
-        warnings = [str(item) for item in (document.get("warnings") or []) if item not in (None, "")]
-        values[WARNINGS] = "\n".join(warnings) or False
-    efis_state = str(document.get("state") or "")
-    values[EFIS_STATE] = efis_state
-    values[STATE] = odoo_state(efis_state)
-    values[ERROR] = False
     return values
 
 
@@ -149,39 +190,48 @@ def returns_to_draft(response):
     return response is not None and response.status in REFUSED_BEFORE_NUMBERING
 
 
-def submission_values(current, response):
-    """Values for one write after POST /v1/documents. None means: leave the invoice queued.
+def failure_values(response, names=None):
+    """What one failed answer writes, or None to leave the record queued as it is.
 
     A refusal (a 4xx other than 401, 403 and 429) is terminal: it is parked for correction and
     never retried, like a client fault. 401 and 403 park it until the company is paired again.
     No answer, 429, and a 5xx that efis does not mark as final are retried later with the same
     idempotency key and the same body, which efis answers with the same document.
     """
+    names = names or ALBANIA
     if response is None:
         return None
     status = response.status
-    if 200 <= status < 300:
-        return document_values(current, response.body)
     body = response.body if isinstance(response.body, dict) else {}
     retryable = body.get("retryable")
     if status in (401, 403):
-        return {STATE: PARKED, ERROR: error_text(response)}
+        return {names.state: PARKED, names.error: names.describe(response)}
     if status in _RETRY_STATUSES or (status >= 500 and retryable is not False):
-        return {ERROR: error_text(response)}
+        return {names.error: names.describe(response)}
     if 400 <= status < 500 and retryable is True:
-        return {ERROR: error_text(response)}
+        return {names.error: names.describe(response)}
     if status >= 500:
-        return {STATE: PARKED, ERROR: error_text(response)}
-    return {STATE: REFUSED, ERROR: error_text(response)}
+        return {names.state: PARKED, names.error: names.describe(response)}
+    return {names.state: REFUSED, names.error: names.describe(response)}
 
 
-def poll_values(current, response):
+def submission_values(current, response, names=None):
+    """Values for one write after POST /v1/documents. None means: leave the record queued."""
+    if response is None:
+        return None
+    if 200 <= response.status < 300:
+        return document_values(current, response.body, names)
+    return failure_values(response, names)
+
+
+def poll_values(current, response, names=None):
     """Values for one write after GET /v1/documents/{id}, or None when nothing changed."""
+    names = names or ALBANIA
     if response is None or not (200 <= response.status < 300):
         if response is not None and response.status in (401, 403):
-            return {STATE: PARKED, ERROR: error_text(response)}
+            return {names.state: PARKED, names.error: names.describe(response)}
         return None
-    values = document_values(current, response.body)
+    values = document_values(current, response.body, names)
     changed = {key: value for key, value in values.items() if current.get(key) != value}
     if not changed:
         return None

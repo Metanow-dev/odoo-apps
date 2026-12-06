@@ -1,0 +1,730 @@
+{
+  "country": "XK",
+  "version": "2026-11-24.1",
+  "contract": "atk-2026-07-24",
+  "note": "Kosovo (ATK) as data (DEV-2563..DEV-2567). Every value cites its source. pending: built as a working assumption and sent to ATK in DEV-2561; change the value here, not in code, when ATK answers.",
+  "verifiedMarkers": "Each value's `verified` marker is the one docs/research/kosovo_penalties.md and docs/research/kosovo_legal_framework.md use. `from DEV-NNNN`: the figure or article comes from that Linear issue's text, not from a source in this repository, and a person checks it against the PDF (project library, efis-kosove/legal-docs/) before it is quoted to a customer, printed, or written into an alert. `unverified`: needed and available nowhere here. A value with no marker is checkable in this repository, against the citation it carries.",
+  "pendingMarkersNote": "Nothing keeps the `pending` markers in this file in step with BUILD_SPEC.kosovo.md section 14's question list: a marker added here does not appear there, and a question answered there does not clear a marker here. That gap is recorded in NOTES-efis-ks-build.md and has no test.",
+  "currency": {
+    "code": "EUR",
+    "source": "Spec 01-06-1967 Art. 25 (Valuta e përdorur në SEF dhe formati i çmimeve)"
+  },
+  "amounts": {
+    "unitPriceDecimals": 4,
+    "totalDecimals": 2,
+    "itemPriceDecimals": 4,
+    "itemTotalDecimals": 4,
+    "couponTotalDecimals": 2,
+    "source": "Spec Art. 25: unit price four decimals (0,0000), totals two (0,00). pos-csharp README 'Important notes': item prices in €0.0001, totals in €0.01; its ModelBuilder example has item Total in €0.0001 (45000 for €4.50).",
+    "pending": "DEV-2561 question 14 (docs/research/kosovo_atk_open_questions.md): the README's wire example carries Price 150 and item Total 450 for €1.50 and €4.50 (cents); spec/contract/atk-2026-07-24/README.md conflict 1"
+  },
+  "taxGroups": {
+    "base": "net",
+    "source": "pos-csharp README model example: TotalForTax 296 + TotalTax 24 = 320 gross",
+    "pending": "DEV-2561 question 15 (docs/research/kosovo_atk_open_questions.md): the README's wire example has TotalForTax 320 (gross); conflict 2"
+  },
+  "taxLetters": [
+    {
+      "letter": "A",
+      "rate": 0,
+      "exempt": true,
+      "source": "pos-csharp README: \"A\" exempt from VAT"
+    },
+    {
+      "letter": "C",
+      "rate": 0,
+      "exempt": false,
+      "source": "pos-csharp README: \"C\" VAT 0%"
+    },
+    {
+      "letter": "D",
+      "rate": 8,
+      "exempt": false,
+      "source": "pos-csharp README: \"D\" VAT 8%"
+    },
+    {
+      "letter": "E",
+      "rate": 18,
+      "exempt": false,
+      "source": "pos-csharp README: \"E\" VAT 18%"
+    }
+  ],
+  "taxLettersNote": "Letter B is not defined by ATK's reference material; a line that would need it is refused. Spec Art. 25 requires at least four programmable rates (DEV-2566).",
+  "couponTypes": [
+    {
+      "code": "Sale",
+      "wire": 1,
+      "needsReference": false
+    },
+    {
+      "code": "Cancel",
+      "wire": 2,
+      "needsReference": true
+    },
+    {
+      "code": "Return",
+      "wire": 3,
+      "needsReference": true
+    }
+  ],
+  "couponTypesSource": "models.proto CouponType; README: Cancel and Return carry the original CouponId in ReferenceNo or the coupon is rejected",
+  "paymentTypes": [
+    {
+      "code": "Cash",
+      "wire": 1,
+      "isCash": true,
+      "isElectronic": false
+    },
+    {
+      "code": "CreditCard",
+      "wire": 2,
+      "isCash": false,
+      "isElectronic": true
+    },
+    {
+      "code": "Voucher",
+      "wire": 3,
+      "isCash": false,
+      "isElectronic": null
+    },
+    {
+      "code": "Cheque",
+      "wire": 4,
+      "isCash": false,
+      "isElectronic": null
+    },
+    {
+      "code": "CryptoCurrency",
+      "wire": 5,
+      "isCash": false,
+      "isElectronic": null
+    },
+    {
+      "code": "Other",
+      "wire": 6,
+      "isCash": false,
+      "isElectronic": null
+    }
+  ],
+  "paymentTypesSource": "models.proto PaymentType. These six are ATK's whole list, and a receipt may state several of them, each with its own amount (PosCoupon.Payments is repeated). A method outside the list is refused before the receipt is numbered.",
+  "paymentSemanticsSource": "isCash: models.proto names Cash as a value of its own, distinct from the other five, so Cash alone is money in hand. isElectronic on CreditCard: Law 08/L-257 Art. 6.9-6.12 requires a bank or electronic payment above its threshold, and a card payment is an electronic payment.",
+  "paymentSemanticsVerified": "from DEV-2569",
+  "paymentSemanticsPending": "DEV-2569: whether a Voucher, a Cheque, a CryptoCurrency or an Other payment is a \"bank or electronic payment\" for Law Art. 6.9-6.12 is established nowhere in this repository, so isElectronic is null for those four and nothing is read from a null. DEV-2569 also quotes AI MF 01/2026 Art. 39.1-39.2 as counting a *remote* card payment as cash for receipt purposes; ATK's PaymentType draws no remote-or-present distinction and no field says how a card was presented, so no such reading is encoded. Neither point is among DEV-2561's forty-nine questions, and neither article was read from the AI or the Law themselves.",
+  "cashLimits": {
+    "currency": "EUR",
+    "breach": "warned, never refused",
+    "breachSource": "Law 08/L-257 Art. 101.9 fines *accepting* a payment in breach of Art. 6.9-6.12, as Art. 101.2 does. By the time a receipt is submitted the payment has been accepted, so a refusal cannot undo the breach; it would only leave a sale that happened out of the taxpayer's books, which the Law fines in its own right (docs/research/kosovo_penalties.md, Art. 101.2 and 101.6). ATK's coupon carries no buyer (DEV-2561 question 18, docs/research/kosovo_atk_open_questions.md), so a receipt never says whether the other side is a business person: refusing would refuse lawful consumer sales on a guess, the way DEV-2561 question 17 refuses nothing about the payments and the total. The notice sits on efis's own record of the receipt; nothing about it is printed on the receipt or sent to ATK.",
+    "betweenBusinessPersons": {
+      "amount": 300,
+      "appliesTo": "cashAmount",
+      "source": "Law 08/L-257 Art. 6.9-6.12, as DEV-2569 quotes it: a transaction over 300 EUR between business persons is made by bank or electronic payment.",
+      "verified": "from DEV-2569",
+      "pending": "DEV-2569: the figure was not read from Law 08/L-257, which is not in this repository (project library, efis-kosove/legal-docs/01-*, OCR in ocr-text/01-*). A person checks it against the PDF before it is quoted to a customer, the way docs/research/kosovo_penalties.md records its eight amounts. appliesTo is \"cashAmount\": the notice is raised on the cash the receipt carries, which is over the limit under any reading. Art. 6.9's \"transactions over 300 EUR\" could instead mean the receipt's whole value whenever any part of it is cash; that reading is \"receiptTotal\" and is not established here. Change this field, never code."
+    },
+    "mixedCashAndCompensation": {
+      "amount": 100,
+      "source": "Law 08/L-257 Art. 6.9-6.12, as DEV-2569 quotes it: a mixed cash and compensation transaction over 100 EUR is likewise made by bank or electronic payment.",
+      "verified": "from DEV-2569",
+      "pending": "DEV-2569: recorded so the figure is not lost, and evaluated by nothing. ATK's PaymentType has no compensation (kompensim) value (models.proto), so no Kosovo receipt says a transaction was settled partly by set-off, and which of Voucher, Cheque, CryptoCurrency or Other might stand for one is not established. Unchecked against the statute, as betweenBusinessPersons is."
+    },
+    "withANonBusinessIndividual": {
+      "amount": null,
+      "source": "Law 08/L-257 Art. 6.11: the limit on cash paid to a non-business individual is set by Ministerial decision.",
+      "verified": "unverified",
+      "pending": "DEV-2561 question 9 (docs/research/kosovo_atk_open_questions.md): neither the decision nor its amount is named in this repository, so there is no default and nothing is warned about. The amount goes here once the decision is read -- never in code, and never inferred from Albania's 100,000 and 500,000 lekë, which are scoped AL."
+    }
+  },
+  "verificationNumber": {
+    "maxLength": 16,
+    "pattern": "^[A-Za-z0-9]{1,16}$",
+    "source": "Spec Art. 26.11: alphanumeric, one value, no separators, dashes or special characters, at most 16; README: VerificationNo at most 16 characters",
+    "pending": "DEV-2572: ATK publishes no derivation; efis draws 16 random digits once, at issue, and never recomputes them"
+  },
+  "units": {
+    "onWire": "code",
+    "pending": "DEV-2561 question 16 (docs/research/kosovo_atk_open_questions.md): the README example sends Unit \"cope\" (a name); conflict 3",
+    "source": "ATK, 08-Njesite-Matese-dhe-Kategorite.docx (31 units)",
+    "values": [
+      {
+        "id": 1,
+        "code": "EA",
+        "name": "Një (njësi)"
+      },
+      {
+        "id": 2,
+        "code": "CP",
+        "name": "Copë"
+      },
+      {
+        "id": 3,
+        "code": "LTR",
+        "name": "Litër"
+      },
+      {
+        "id": 4,
+        "code": "SEC",
+        "name": "Sekondë"
+      },
+      {
+        "id": 5,
+        "code": "MIN",
+        "name": "Minutë"
+      },
+      {
+        "id": 6,
+        "code": "HUR",
+        "name": "Orë"
+      },
+      {
+        "id": 7,
+        "code": "DAY",
+        "name": "Ditë"
+      },
+      {
+        "id": 8,
+        "code": "MON",
+        "name": "Muaj"
+      },
+      {
+        "id": 9,
+        "code": "ANN",
+        "name": "Vite"
+      },
+      {
+        "id": 10,
+        "code": "KGB",
+        "name": "Kilogram bruto"
+      },
+      {
+        "id": 11,
+        "code": "KGN",
+        "name": "Kilogram neto"
+      },
+      {
+        "id": 12,
+        "code": "TN",
+        "name": "ton"
+      },
+      {
+        "id": 13,
+        "code": "GRM",
+        "name": "Gram"
+      },
+      {
+        "id": 14,
+        "code": "M4",
+        "name": "Vlerë monetare"
+      },
+      {
+        "id": 15,
+        "code": "UDH",
+        "name": "udhetim"
+      },
+      {
+        "id": 16,
+        "code": "KMT",
+        "name": "km"
+      },
+      {
+        "id": 17,
+        "code": "LM",
+        "name": "metër linear"
+      },
+      {
+        "id": 18,
+        "code": "MTS",
+        "name": "m2"
+      },
+      {
+        "id": 19,
+        "code": "MTV",
+        "name": "m3"
+      },
+      {
+        "id": 20,
+        "code": "MSK",
+        "name": "m/s2"
+      },
+      {
+        "id": 21,
+        "code": "KWH",
+        "name": "kWh"
+      },
+      {
+        "id": 22,
+        "code": "NFJ",
+        "name": "numri i fjalëve"
+      },
+      {
+        "id": 23,
+        "code": "NFQ",
+        "name": "numri i faqeve"
+      },
+      {
+        "id": 24,
+        "code": "PRQ",
+        "name": "përqindje për njëqind"
+      },
+      {
+        "id": 25,
+        "code": "DP",
+        "name": "ditë pune"
+      },
+      {
+        "id": 26,
+        "code": "OP",
+        "name": "orë pune"
+      },
+      {
+        "id": 27,
+        "code": "PRD",
+        "name": "përdorim"
+      },
+      {
+        "id": 28,
+        "code": "PAL",
+        "name": "palë"
+      },
+      {
+        "id": 29,
+        "code": "XBX",
+        "name": "kuti"
+      },
+      {
+        "id": 30,
+        "code": "PK",
+        "name": "pako"
+      },
+      {
+        "id": 31,
+        "code": "SET",
+        "name": "set"
+      }
+    ]
+  },
+  "categories": {
+    "onWire": "code",
+    "source": "ATK, 08-Njesite-Matese-dhe-Kategorite.docx (53 categories); README example sends Type \"TT\"",
+    "values": [
+      {
+        "id": 1,
+        "code": "TT",
+        "name": "Te Tjera"
+      },
+      {
+        "id": 2,
+        "code": "UR",
+        "name": "Ushqim Restorani"
+      },
+      {
+        "id": 3,
+        "code": "AU",
+        "name": "Artikuj Ushqimore"
+      },
+      {
+        "id": 4,
+        "code": "VM",
+        "name": "Vashmbathje"
+      },
+      {
+        "id": 5,
+        "code": "KO",
+        "name": "Kozmetike"
+      },
+      {
+        "id": 6,
+        "code": "AP",
+        "name": "Auto Pjese"
+      },
+      {
+        "id": 7,
+        "code": "BM",
+        "name": "Barna Mjeksore"
+      },
+      {
+        "id": 8,
+        "code": "PM",
+        "name": "Paisje Medicionale",
+        "pending": "DEV-2561 question 3 (docs/research/kosovo_atk_open_questions.md): ATK's list gives PM to both id 8 and id 36"
+      },
+      {
+        "id": 9,
+        "code": "PP",
+        "name": "Peme dhe Perime"
+      },
+      {
+        "id": 10,
+        "code": "PE",
+        "name": "Paisje Elektronike"
+      },
+      {
+        "id": 11,
+        "code": "PS",
+        "name": "Paisje Shtepiake"
+      },
+      {
+        "id": 12,
+        "code": "PB",
+        "name": "Paisje Bujqesore"
+      },
+      {
+        "id": 13,
+        "code": "BB",
+        "name": "Barna Bujqesore"
+      },
+      {
+        "id": 14,
+        "code": "KB",
+        "name": "Karburante"
+      },
+      {
+        "id": 15,
+        "code": "EE",
+        "name": "Energji Elektrike"
+      },
+      {
+        "id": 16,
+        "code": "PSE",
+        "name": "Paisje Speciale Elektrike"
+      },
+      {
+        "id": 17,
+        "code": "SM",
+        "name": "Sherbime Medicionale"
+      },
+      {
+        "id": 18,
+        "code": "SJ",
+        "name": "Sherbime Juridike"
+      },
+      {
+        "id": 19,
+        "code": "ST",
+        "name": "Sherbime Tjera"
+      },
+      {
+        "id": 20,
+        "code": "SK",
+        "name": "Sherbime Kontabiliteti"
+      },
+      {
+        "id": 21,
+        "code": "SMK",
+        "name": "Sherbime Mekanike"
+      },
+      {
+        "id": 22,
+        "code": "STR",
+        "name": "Sherbime Transporti"
+      },
+      {
+        "id": 23,
+        "code": "PI",
+        "name": "Paisje Industriale"
+      },
+      {
+        "id": 24,
+        "code": "PT",
+        "name": "Paisje Transporti"
+      },
+      {
+        "id": 25,
+        "code": "SEA",
+        "name": "Shërbimet edukative arsimore"
+      },
+      {
+        "id": 26,
+        "code": "KS",
+        "name": "Klubet sportive"
+      },
+      {
+        "id": 27,
+        "code": "MN",
+        "name": "Material ndërtimor"
+      },
+      {
+        "id": 28,
+        "code": "SHN",
+        "name": "Shërbimet ndërtimore"
+      },
+      {
+        "id": 29,
+        "code": "SDG",
+        "name": "Shtypi dhe dizajni grafik"
+      },
+      {
+        "id": 30,
+        "code": "HT",
+        "name": "Hoteleria dhe Turizmi"
+      },
+      {
+        "id": 31,
+        "code": "SHB",
+        "name": "Shërbimet Bankare"
+      },
+      {
+        "id": 32,
+        "code": "STI",
+        "name": "Shërbimet e TI"
+      },
+      {
+        "id": 33,
+        "code": "SHT",
+        "name": "Shërbime të Telekomunikimit"
+      },
+      {
+        "id": 34,
+        "code": "PBS",
+        "name": "Prodhimi Bimor dhe Shtazor"
+      },
+      {
+        "id": 35,
+        "code": "MPM",
+        "name": "Mishi dhe produkt i mishit"
+      },
+      {
+        "id": 36,
+        "code": "PM",
+        "name": "Mielli dhe produktet e miellit",
+        "pending": "DEV-2561 question 3 (docs/research/kosovo_atk_open_questions.md): ATK's list gives PM to both id 8 and id 36"
+      },
+      {
+        "id": 37,
+        "code": "PPD",
+        "name": "Prodhimi i produkteve të Drurit"
+      },
+      {
+        "id": 38,
+        "code": "PPH",
+        "name": "Prodhimi i produkteve të Hekurit"
+      },
+      {
+        "id": 39,
+        "code": "PPP",
+        "name": "Prodhimi i produkteve të Plastikës"
+      },
+      {
+        "id": 40,
+        "code": "PPA",
+        "name": "Prodhimi i produkteve të Aluminit"
+      },
+      {
+        "id": 41,
+        "code": "PHN",
+        "name": "Pajisje hidraulike dhe të ngrohjes"
+      },
+      {
+        "id": 42,
+        "code": "SHH",
+        "name": "Shërbimet hidraulike"
+      },
+      {
+        "id": 43,
+        "code": "SUA",
+        "name": "Sherbime udhetimi, akomodimi"
+      },
+      {
+        "id": 44,
+        "code": "SHZ",
+        "name": "sherbime te zbukurimit"
+      },
+      {
+        "id": 45,
+        "code": "PJA",
+        "name": "Pijet jo alkoolike"
+      },
+      {
+        "id": 46,
+        "code": "PAL",
+        "name": "Pijet alkoolike"
+      },
+      {
+        "id": 47,
+        "code": "DUH",
+        "name": "Duhani"
+      },
+      {
+        "id": 48,
+        "code": "SHM",
+        "name": "Sherbime Marketingu"
+      },
+      {
+        "id": 49,
+        "code": "PRO",
+        "name": "Prodhimtaria"
+      },
+      {
+        "id": 50,
+        "code": "SFV",
+        "name": "shpërndarja e filmave, videove dhe programeve televizive"
+      },
+      {
+        "id": 51,
+        "code": "BSH",
+        "name": "Blegtoria dhe Shpezëtaria"
+      },
+      {
+        "id": 52,
+        "code": "RPK",
+        "name": "Riparimi i pajisjeve të komunikimit"
+      },
+      {
+        "id": 53,
+        "code": "PTI",
+        "name": "Paisje Teknologjis Informative"
+      }
+    ]
+  },
+  "receipt": {
+    "source": "AI MF 01/2026 Art. 39 (content of the fiscal receipt) and Art. 7.2 (receipt data); Spec 01-06-1967 Art. 25 (functional requirements), Art. 28 (receipt printing), Annex F (receipt sample). DEV-2577.",
+    "mandatoryContent": [
+      {
+        "element": "taxpayer name",
+        "from": "document.parties.seller.name"
+      },
+      {
+        "element": "NUI",
+        "from": "document.parties.seller.taxId",
+        "wire": "PosCoupon.BusinessId"
+      },
+      {
+        "element": "business unit address",
+        "from": "context.businessUnitAddress",
+        "note": "printed only: ATK's wire contract has no field for it. The canonical document's seller address is the taxpayer's, not the unit's."
+      },
+      {
+        "element": "business unit number",
+        "from": "document.registry.businessUnitCode",
+        "wire": "PosCoupon.BranchId"
+      },
+      {
+        "element": "PosId",
+        "from": "document.registry.deviceCode",
+        "wire": "PosCoupon.PosId"
+      },
+      {
+        "element": "SEF identifier",
+        "from": "context.sefIdentifier",
+        "note": "printed only: PosCoupon.ApplicationId is ATK's numeric software id, not this string. DEV-2601 assigns the certified code and version."
+      },
+      {
+        "element": "receipt number",
+        "from": "document.identity.fiscalNumber",
+        "wire": "PosCoupon.CouponId"
+      },
+      {
+        "element": "date and time",
+        "from": "document.issuedAt",
+        "wire": "PosCoupon.Time"
+      },
+      {
+        "element": "item name, quantity, unit, unit price, VAT letter, value",
+        "from": "document.lines[] with context.lineCategories[]",
+        "wire": "PosCoupon.Items[]"
+      },
+      {
+        "element": "totals per VAT letter",
+        "from": "the sum of what each line states",
+        "wire": "PosCoupon.TaxGroups[]"
+      },
+      {
+        "element": "total",
+        "from": "document.totals.total",
+        "wire": "PosCoupon.Total"
+      },
+      {
+        "element": "payment method",
+        "from": "document.payments[].method",
+        "wire": "PosCoupon.Payments[]"
+      },
+      {
+        "element": "NUIKF",
+        "from": "document.identity.securityCode",
+        "wire": "PosCoupon.VerificationNo"
+      },
+      {
+        "element": "QR code",
+        "from": "the citizen coupon sealed at issue",
+        "note": "DEV-2573"
+      },
+      {
+        "element": "\"e-kupon\" text and the RKS/MF logo",
+        "from": "the printed layout",
+        "note": "fixed text and images, not document data: DEV-2583"
+      }
+    ],
+    "cancellationReasons": {
+      "values": [],
+      "source": "Spec 01-06-1967 Art. 25: a cancellation receipt (kupon i anulimit) states its reason, from a fixed list; AI MF 01/2026 Art. 43 (corrections).",
+      "pending": "DEV-2578, DEV-2561 question 35 (docs/research/kosovo_atk_open_questions.md): the list itself is in the scanned Spec (project library, legal-docs/03-*, ocr-text/03-*) and is not transcribed yet. While these values are empty a cancellation must still state a reason and any text is accepted; once they land, a reason outside them is refused. Never hard-code them in code."
+    },
+    "electronicDelivery": {
+      "built": true,
+      "default": "paper",
+      "defaultSource": "DEV-2584: paper is the default. A receipt is handed over electronically only when the till asks for it for that receipt, carrying the buyer's consent; nothing turns it on for a business, a till or a buyer.",
+      "channels": [
+        {
+          "code": "email",
+          "contact": "email",
+          "sentBy": "integrator",
+          "note": "efis sends no email (docs/privacy/kosovo-personal-data.md section 3). It announces the delivery on the receipt.delivery_requested webhook topic, and the integrator subscribed to it sends the receipt and reports the outcome (docs/guide/kosovo.md). A business with no live endpoint on that topic is refused the channel and hands the paper receipt."
+        },
+        {
+          "code": "till",
+          "contact": "none",
+          "sentBy": "till",
+          "note": "The till hands the rendered receipt over itself (GET /v1/receipt-deliveries/{id}/receipt) and reports the outcome; efis keeps no contact for it."
+        }
+      ],
+      "channelsNotOffered": [
+        {
+          "code": "sms",
+          "refusedAs": "channel_not_offered",
+          "why": "efis has no SMS sender, and DEV-2584 invents none. An SMS the integrator sends on its own is outside efis; the channel is refused rather than recorded as something efis did."
+        }
+      ],
+      "contactNote": "The contact is not the receipt's buyer field: it is printed nowhere and never reaches ATK, whose coupon carries no buyer (DEV-2561 question 18, docs/research/kosovo_atk_open_questions.md). It is the address one delivery goes to, kept apart from the consent and erased on the retention below (migration 081).",
+      "consent": {
+        "required": "everyDelivery",
+        "requiredSource": "DEV-2584: consent is captured and stored per delivery, whatever the payment. efis's own rule, wider than the statute below.",
+        "electronicOnly": {
+          "admittedWhen": "everyPaymentNotCash",
+          "source": "AI MF 01/2026 Art. 39.1-39.2, as DEV-2569 quotes it: a receipt given only in electronic form, for a payment that is not cash, needs the buyer's consent.",
+          "verified": "from DEV-2569",
+          "pending": "Neither article was read from the AI itself. What it says of a receipt paid wholly or partly in cash and given in electronic form only is not established here, so efis does not admit one: such a receipt is handed on paper as well (refused as electronic_only_not_established), and may still be sent electronically beside it. DEV-2569's reading that a remote card payment counts as cash is not encoded either: ATK's PaymentType draws no remote-or-present distinction (paymentSemanticsPending). Change admittedWhen here, never in code, once the article is read."
+        }
+      },
+      "retention": {
+        "reportWithinHours": 72,
+        "linkValidHours": 24,
+        "contactKeptAfterOutcomeHours": 24,
+        "source": "efis's own rule (DEV-2584), not a statute: Kosovo's data protection law is not in this repository (docs/privacy/kosovo-personal-data.md section 1). The outcome is reported within reportWithinHours of the request or the delivery is failed and the till told to hand paper; the signed link to the rendered receipt lasts linkValidHours; the contact is deleted contactKeptAfterOutcomeHours after the outcome, so never later than reportWithinHours + contactKeptAfterOutcomeHours after the request. The consent stays, without the contact."
+      },
+      "source": "AI MF 01/2026 Art. 39.1-39.2, as DEV-2569 quotes it; DEV-2584.",
+      "verified": "from DEV-2569"
+    },
+    "sefIdentifier": {
+      "pattern": "^[^\\s-]+-[0-9]+-[^\\s-]+$",
+      "parts": "<SEF code>-<developer NUI>-<version>",
+      "source": "AI MF 01/2026 Art. 39: the receipt carries the SEF identifier as <SEF code>-<developer NUI>-<version>",
+      "pending": "DEV-2561 question 32 (docs/research/kosovo_atk_open_questions.md): ATK's archived material gives the three parts but not the character set of the SEF code or of the version. Only the shape is checked here; DEV-2601 assigns the certified values."
+    }
+  },
+  "buyer": {
+    "identifierTypes": [],
+    "source": "models.proto: PosCoupon carries no buyer field, so nothing a Kosovo receipt states names a buyer. A submission carrying `buyer` is refused with field_not_on_a_receipt, together with sixteen other canonical fields ATK has no place for (src/Efis.Api/Profiles/CountryProfiles.cs; BUILD_SPEC.kosovo.md 14.2 item 18).",
+    "emptyMeansNone": "An empty list here means **none**, not unknown. ATK's coupon fields are the whole of models.proto and none of them is a buyer, so no identifier type can be the one a Kosovo receipt names. That is why it is written as a list that admits nothing rather than as registry.codePattern's empty pattern, which admits everything because the shape itself is unread.",
+    "appliesTo": "The business's saved-buyer directory (migration 051, GET/POST /v1/business/buyers). Before DEV-2818 it admitted all six of Albania's IDTypeSType types to every country, so a Kosovo business could store passport numbers, personal identity numbers and social security numbers in a directory its receipts may never name -- and nothing in efis deletes a row once it is written (docs/privacy/kosovo-personal-data.md). A Kosovo buyer is now saved by name, address, contact and payment defaults only.",
+    "ifAtkAnswers": "DEV-2561 question 18 (docs/research/kosovo_atk_open_questions.md) asks ATK whether a coupon may name a buyer at all. If it answers that one may, the identifier types it admits go in this list -- never in code -- and a Kosovo business may then store those and no others. Rows written before the gate are not touched by filling it in either direction."
+  },
+  "registry": {
+    "codePattern": "",
+    "source": "Spec 01-06-1967 Art. 25.18's example 5130484-812345678-11 shows a business unit number and a PosId; ATK states neither a length nor a character set for either, nor for the fiscalisation number (AI MF 01/2026 Art. 34).",
+    "verified": "unverified",
+    "pending": "DEV-2811, DEV-2561 question 7 (docs/research/kosovo_atk_open_questions.md): ATK's shape for the business unit number and the PosId is established nowhere in this repository, so none is invented. While codePattern is empty efis refuses no shape: a code is recorded as it was typed, and ATK's own register decides. ATK's answer goes here -- one unanchored regular expression over the whole code, as Albania's RegistrationCodeSType is -- and never in code. Filling it makes a code outside the shape refused when it is typed (POST /v1/registry) and before a receipt is numbered.",
+    "wireNote": "Separate from this shape, and already enforced: models.proto carries BranchId and PosId as uint64, so KosovoCouponBuilder refuses a receipt whose unit code or PosId is not a positive whole number, before the receipt is numbered. That is the wire type, not the register's format, and it is not a reason to write a digits-only pattern here: it says nothing about length, leading zeros, or whether ATK's register uses letters. Spec Art. 25.18's 5130484 and a PosId of 1 both satisfy it."
+  },
+  "limits": {
+    "verificationNumberLength": 16
+  }
+}

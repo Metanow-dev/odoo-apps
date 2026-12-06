@@ -68,11 +68,13 @@ assert not later.metanow_fiscal_initial_document_id, "a second float reached efi
 
 lines = {}
 for kind, amount, reason in (("in", 500.0, "Futje parash / Cash in"), ("out", 120.0, "Tërheqje / Cash out")):
-    before = set(session.bank_statement_line_ids.ids)
-    session.try_cash_in_out(kind, amount, reason, False)
+    # Odoo 19: the session's cash lines are statement_line_ids, and try_cash_in_out takes an
+    # `extras` argument (Odoo 20: bank_statement_line_ids, four arguments; models/pos_session.py).
+    before = set(session.statement_line_ids.ids)
+    session.try_cash_in_out(kind, amount, reason, False, {"translatedType": kind})
     env.cr.commit()  # noqa: F821
     session.invalidate_recordset()
-    line = session.bank_statement_line_ids.filtered(lambda row: row.id not in before)
+    line = session.statement_line_ids.filtered(lambda row: row.id not in before)
     assert len(line) == 1, (kind, line)
     assert line.metanow_fiscal_deposit_state == "to_send", line.metanow_fiscal_deposit_error
     body = line.metanow_fiscal_deposit_request
