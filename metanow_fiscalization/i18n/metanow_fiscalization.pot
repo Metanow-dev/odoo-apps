@@ -51,6 +51,30 @@ msgstr ""
 
 #. module: metanow_fiscalization
 #. odoo-python
+#: code:addons/metanow_fiscalization/models/account_move_receipt.py:0
+msgid "%(move)s: efis cannot print this Kosovo document yet. Try again later."
+msgstr ""
+
+#. module: metanow_fiscalization
+#. odoo-python
+#: code:addons/metanow_fiscalization/models/account_move_receipt.py:0
+msgid "%(move)s: efis did not return the receipt's PDF."
+msgstr ""
+
+#. module: metanow_fiscalization
+#. odoo-python
+#: code:addons/metanow_fiscalization/models/account_move_receipt.py:0
+msgid "%(move)s: the authority refused this receipt; it is not a fiscal document and is not printed."
+msgstr ""
+
+#. module: metanow_fiscalization
+#. odoo-python
+#: code:addons/metanow_fiscalization/models/account_move_receipt.py:0
+msgid "%(move)s: the receipt is waiting for the authority's answer; print it once efis has it."
+msgstr ""
+
+#. module: metanow_fiscalization
+#. odoo-python
 #: code:addons/metanow_fiscalization/efis/kosovo.py:0
 msgid "A Kosovo receipt is written in %(currencies)s, not in %(currency)s."
 msgstr ""
@@ -127,7 +151,7 @@ msgstr ""
 #. module: metanow_fiscalization
 #: model:ir.model.fields,help:metanow_fiscalization.field_res_company__metanow_fiscal_xk_sef_identifier
 #: model:ir.model.fields,help:metanow_fiscalization.field_res_config_settings__metanow_fiscal_xk_sef_identifier
-msgid "Enter it exactly as efis shows it."
+msgid "Filled in from efis. Typed only where efis names none, exactly as efis shows it."
 msgstr ""
 
 #. module: metanow_fiscalization
@@ -312,7 +336,7 @@ msgstr ""
 
 #. module: metanow_fiscalization
 #: model_terms:ir.ui.view,arch_db:metanow_fiscalization.res_config_settings_view_form_metanow_fiscal
-msgid "Printed on every Kosovo fiscal receipt. Enter it exactly as efis shows it; without it a sale is refused before it is issued."
+msgid "Printed on every Kosovo fiscal receipt. Filled in from efis; typed only where efis names none, exactly as efis shows it. Without it a sale is refused before it is issued."
 msgstr ""
 
 #. module: metanow_fiscalization
@@ -365,6 +389,18 @@ msgstr ""
 #: model:ir.model.fields,field_description:metanow_fiscalization.field_res_config_settings__metanow_fiscal_xk_sef_identifier
 #: model_terms:ir.ui.view,arch_db:metanow_fiscalization.res_config_settings_view_form_metanow_fiscal
 msgid "SEF identifier"
+msgstr ""
+
+#. module: metanow_fiscalization
+#: model:ir.model.fields,field_description:metanow_fiscalization.field_res_company__metanow_fiscal_xk_sef_from_efis
+#: model:ir.model.fields,field_description:metanow_fiscalization.field_res_config_settings__metanow_fiscal_xk_sef_from_efis
+msgid "SEF identifier from efis"
+msgstr ""
+
+#. module: metanow_fiscalization
+#: model:ir.model.fields,help:metanow_fiscalization.field_res_company__metanow_fiscal_xk_sef_from_efis
+#: model:ir.model.fields,help:metanow_fiscalization.field_res_config_settings__metanow_fiscal_xk_sef_from_efis
+msgid "efis named the SEF identifier the last time its business profile was read."
 msgstr ""
 
 #. module: metanow_fiscalization

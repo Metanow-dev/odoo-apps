@@ -408,23 +408,29 @@ class AccountMove(models.Model):
 
     # Decided 3 Dec 2026: the printed fiscal document is efis's own PDF (GET /v1/documents/{id}/pdf),
     # not Odoo's layout. Once efis has numbered an invoice, printing or sending it gives efis's
-    # PDF (ir_actions_report.py), and the attachment Odoo keeps is that PDF. A receipt (Kosovo)
-    # keeps printing its fiscal block in Odoo's layout until efis serves the receipt's own layout
-    # from that route.
+    # PDF (ir_actions_report.py), and the attachment Odoo keeps is that PDF. Since efis MR !76 the
+    # same route answers a receipt (Kosovo) in the Kosovo receipt layout, so an invoice issued as
+    # a receipt prints as efis's PDF too, once efis says it may be printed
+    # (_metanow_fiscal_receipt_printable and _receipt_print_refusal, account_move_receipt.py).
 
     def _metanow_fiscal_prints_with_efis(self):
         """True when this invoice's printed document is efis's PDF: efis numbered it, and the
-        authority has not refused it."""
+        authority has not refused it (for a receipt: efis's print decision says it may be printed)."""
         self.ensure_one()
-        return (self._metanow_fiscal_applies() and not self._metanow_fiscal_receipts_first()
-                and bool(self.metanow_fiscal_document_id) and self.metanow_fiscal_state != outcome.REJECTED)
+        if not self._metanow_fiscal_applies() or not self.metanow_fiscal_document_id:
+            return False
+        if self._metanow_fiscal_receipts_first():
+            return self._metanow_fiscal_receipt_printable()
+        return self.metanow_fiscal_state != outcome.REJECTED
 
     def _metanow_fiscal_print_refusal(self):
         """Why this invoice cannot be printed now, or None. Odoo's own layout is never printed in
         the place of a fiscal invoice efis has not numbered yet, or one the authority refused."""
         self.ensure_one()
-        if not self._metanow_fiscal_applies() or self._metanow_fiscal_receipts_first() or self.state != "posted":
+        if not self._metanow_fiscal_applies() or self.state != "posted":
             return None
+        if self._metanow_fiscal_receipts_first():
+            return self._metanow_fiscal_receipt_print_refusal()
         if self.metanow_fiscal_state == outcome.REJECTED:
             return (f"{self.name}: autoriteti e refuzoi këtë faturë, prandaj ajo nuk printohet si faturë. "
                     "/ The authority refused this invoice, so it is not printed as an invoice.")
@@ -441,6 +447,9 @@ class AccountMove(models.Model):
         except efis_client.EfisUnavailable as error:
             raise UserError(f"efis nuk u përgjigj; provoni përsëri. / efis did not answer; try again. ({error})") from error
         if response.status != 200 or not isinstance(response.body, bytes) or not response.body.startswith(b"%PDF"):
+            if self._metanow_fiscal_receipts_first():
+                # A receipt efis cannot print now (409): said plainly, never Odoo's layout instead.
+                raise UserError(self._metanow_fiscal_receipt_pdf_refusal(response))
             raise UserError(
                 f"{self.name}: efis nuk e dha PDF-në e faturës. / efis did not return the invoice's PDF.\n"
                 + outcome.error_text(response))

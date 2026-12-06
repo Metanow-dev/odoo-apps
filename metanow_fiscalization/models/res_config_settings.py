@@ -33,6 +33,8 @@ class ResConfigSettings(models.TransientModel):
     metanow_fiscal_receipts_first = fields.Boolean(related="company_id.metanow_fiscal_receipts_first")
     metanow_fiscal_xk_sef_identifier = fields.Char(
         related="company_id.metanow_fiscal_xk_sef_identifier", readonly=False)
+    # True when efis named the SEF identifier (efis MR !76): Settings shows it read-only.
+    metanow_fiscal_xk_sef_from_efis = fields.Boolean(related="company_id.metanow_fiscal_xk_sef_from_efis")
     metanow_fiscal_xk_location = fields.Char(related="company_id.metanow_fiscal_xk_location", readonly=False)
     metanow_fiscal_xk_business_unit_address = fields.Char(
         related="company_id.metanow_fiscal_xk_business_unit_address", readonly=False)
@@ -199,5 +201,6 @@ class ResConfigSettings(models.TransientModel):
         if not self.company_id.metanow_fiscal_tenant:
             return True
         self.company_id._metanow_fiscal_refresh_registry()
+        self.company_id._metanow_fiscal_refresh_sef_identifier()
         # The pick lists are built when the page loads, so it reloads to offer the codes just read.
         return {"type": "ir.actions.client", "tag": "reload"}

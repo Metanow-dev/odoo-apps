@@ -343,5 +343,56 @@ class PostingTests(unittest.TestCase):
         self.assertEqual(self.send(record, env).requests[0]["body"]["operatorCode"], "typed")
 
 
+
+class SefIdentifierTests(unittest.TestCase):
+    """efis MR !76: the Kosovo SEF identifier is read from GET /v1/business/profile with the
+    company's own credential, filled in, and shown read-only; typed only where efis names none."""
+
+    SEF = "SEFEFIS-810000000-1"
+
+    def _kosovo(self, *answers, **overrides):
+        import test_kosovo_invoice
+        env = test_kosovo_invoice.environment()
+        opener = support.FakeOpener(*answers)
+        return test_kosovo_invoice.company(env, opener=opener, **overrides), opener
+
+    def test_the_identifier_efis_names_is_filled_in_and_marked_as_efis(self):
+        record, opener = self._kosovo((200, {"tenantId": "shembull", "sefIdentifier": self.SEF}))
+        self.assertEqual(record._metanow_fiscal_refresh_sef_identifier(), self.SEF)
+        self.assertEqual(record.metanow_fiscal_xk_sef_identifier, self.SEF)
+        self.assertTrue(record.metanow_fiscal_xk_sef_from_efis)
+        request = opener.requests[0]
+        self.assertEqual((request["method"], request["url"]), ("GET", "https://efis.example.invalid/v1/business/profile"))
+        self.assertEqual((request["headers"]["x-credential"], request["headers"]["x-tenant-id"]), ("c-1", "shembull"))
+        self.assertNotIn("x-session", request["headers"])
+
+    def test_none_named_keeps_the_typed_one_and_leaves_it_editable(self):
+        for body in ({"tenantId": "shembull", "sefIdentifier": None}, {"tenantId": "shembull"}):
+            with self.subTest(body=body):
+                record, _ = self._kosovo((200, body), metanow_fiscal_xk_sef_from_efis=True)
+                self.assertIsNone(record._metanow_fiscal_refresh_sef_identifier())
+                self.assertEqual(record.metanow_fiscal_xk_sef_identifier, "SEFTEST-900000000-0")
+                self.assertFalse(record.metanow_fiscal_xk_sef_from_efis)
+
+    def test_a_failed_read_changes_nothing(self):
+        for answer in ((404, {"code": "not_found", "retryable": False, "authorityCode": None}),
+                       (200, ["not", "a", "profile"]), OSError("refused")):
+            with self.subTest(answer=answer):
+                record, _ = self._kosovo(answer)
+                self.assertIsNone(record._metanow_fiscal_refresh_sef_identifier())
+                self.assertEqual(record.writes, [])
+
+    def test_an_albanian_company_does_not_ask(self):
+        env = environment()
+        opener = support.FakeOpener()
+        record = company(env, opener=opener)
+        self.assertIsNone(record._metanow_fiscal_refresh_sef_identifier())
+        self.assertEqual(opener.requests, [])
+
+    def test_settings_show_efis_identifier_read_only(self):
+        view = (support.MODULE_DIR / "views" / "res_config_settings_views.xml").read_text(encoding="utf-8")
+        self.assertIn('<field name="metanow_fiscal_xk_sef_identifier" readonly="metanow_fiscal_xk_sef_from_efis"/>', view)
+
+
 if __name__ == "__main__":
     unittest.main()

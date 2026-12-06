@@ -25,12 +25,15 @@ year. The two meet only at efis's public API (`contract/README.md`).
 
 ## Known limits
 
-- A Kosovo invoice (a receipt) prints its fiscal block in Odoo's layout: efis's
-  `GET /v1/documents/{id}/pdf` prints Albania's invoice layout, and serves no receipt layout yet.
+- A Kosovo invoice (a receipt) prints as efis's PDF in the Kosovo receipt layout (efis MR !76),
+  once efis's print decision allows it. efis still stores its audit copy of a Kosovo document in
+  Albania's invoice layout, so that copy's checksum does not match the receipt PDF Odoo prints.
+  The module checks no checksum of the PDF; this is efis's to close.
 - A Kosovo credit note restored after a reinstall gets its number, NUIKF, transaction number and
-  QR back, but not whether it was a return or a cancellation (efis's answers do not say), so its
-  printed block shows no caption.
-- The Kosovo SEF identifier is typed in Settings: no efis route returns it to a client yet.
+  QR back, but not whether it was a return or a cancellation (efis's answers do not say). It prints
+  as efis's PDF, which states it; only the kind on Odoo's form stays empty.
+- The Kosovo SEF identifier is read from efis's business profile (efis MR !76) and shown
+  read-only. Where efis names none, it is typed in Settings as before.
 - A transport invoice has no efis PDF route yet; a transfer note has (A4 and slip).
 
 ## Branches and releases

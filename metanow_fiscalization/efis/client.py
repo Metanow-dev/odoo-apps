@@ -19,6 +19,9 @@ GET_DOCUMENT = ("GET", "/v1/documents/{id}")
 GET_PROFILE = ("GET", "/v1/profiles/{country}")
 GET_DOCUMENT_EINVOICE = ("GET", "/v1/documents/{documentId}/einvoice")
 GET_REGISTRY = ("GET", "/v1/registry")
+# The business's profile, read with the company's own credential (efis MR !76): where the country
+# prints a SEF identifier on every receipt (Kosovo), it carries efis's (sefIdentifier).
+GET_BUSINESS_PROFILE = ("GET", "/v1/business/profile")
 LIST_PAYMENTS_RECEIVED = ("GET", "/v1/receivables/{documentId}/payments")
 RECORD_PAYMENT_RECEIVED = ("POST", "/v1/receivables/{documentId}/payments")
 WITHDRAW_PAYMENT_RECEIVED = ("POST", "/v1/receivables/payments/{paymentId}/withdraw")
@@ -52,6 +55,7 @@ COPY_DOCUMENT = ("POST", "/v1/documents/{id}/copies")
 
 ROUTES = (
     PAIR, SUBMIT_DOCUMENT, LIST_DOCUMENTS, GET_DOCUMENT, GET_PROFILE, GET_DOCUMENT_EINVOICE, GET_REGISTRY,
+    GET_BUSINESS_PROFILE,
     LIST_PAYMENTS_RECEIVED, RECORD_PAYMENT_RECEIVED, WITHDRAW_PAYMENT_RECEIVED,
     LIST_PAYMENT_RECORDS, CREATE_PAYMENT_RECORD,
     LIST_INBOUND, GET_INBOUND, GET_INBOUND_PDF, DECIDE_INBOUND,
@@ -240,6 +244,9 @@ class EfisClient:
 
     def get_registry(self):
         return self._call(GET_REGISTRY, {})
+
+    def get_business_profile(self):
+        return self._call(GET_BUSINESS_PROFILE, {})
 
     def get_profile(self, country):
         return self._call(GET_PROFILE, {"country": country}, authenticated=False)
