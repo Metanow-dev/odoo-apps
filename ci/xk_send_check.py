@@ -31,6 +31,11 @@ profile = company._metanow_fiscal_profile()
 assert profile is not None and profile.has_flag("sendBeforePrint"), (
     f"efis's profile for the company does not send receipts first: {company.metanow_fiscal_profile}")
 print("XK-PAIRED", company.metanow_fiscal_tenant)
+# efis MR !76: pairing read the SEF identifier from efis's business profile (the deployment's,
+# EFIS_KOSOVO_SEF_IDENTIFIER in ci/odoo-install.sh), so it is not typed here.
+assert company.metanow_fiscal_xk_sef_identifier == "SEFTEST-900000000-0" and company.metanow_fiscal_xk_sef_from_efis, (
+    f"pairing did not read the SEF identifier from efis: {company.metanow_fiscal_xk_sef_identifier!r}")
+print("XK-SEF", company.metanow_fiscal_xk_sef_identifier)
 
 company.write({
     "metanow_fiscal_enabled": True,
@@ -39,7 +44,6 @@ company.write({
     "metanow_fiscal_device_code": os.environ["EFIS_XK_DEVICE_CODE"],
     "metanow_fiscal_operator_code": os.environ["EFIS_XK_OPERATOR_CODE"],
     "metanow_fiscal_software_code": os.environ["EFIS_XK_SOFTWARE_CODE"],
-    "metanow_fiscal_xk_sef_identifier": "SEFTEST-900000000-0",
     "metanow_fiscal_xk_location": "Prishtine",
     "metanow_fiscal_xk_business_unit_address": "Rruga B 2, Prishtine",
 })

@@ -21,8 +21,12 @@ whole code base and serve both countries; the install job uses Albania's. The un
 the module's requests against the OpenAPI copy, and the `install` job runs the module against
 that image.
 
-Current version: efis commit `45ba22a764c4d3f5ac61fefbd062508a9a316f06` (develop, 2026-12-05,
-the merge of efis MR !73, `merge/one-codebase`).
+Current version: efis commit `ffdbe148420277711d8b164a2f3e6368e35ed7a8` (develop, 2026-12-06,
+the merge of efis MR !77, a CI-only fix on top of MR !76, `feat/profile-currency-sef-ks-pdf`,
+whose develop pipeline built no image). Of the copies, only the OpenAPI
+document changed from !73: `nationalCurrency` in the country profile, `sefIdentifier` on
+`GET /v1/business/profile` (readable with the business's own credential), and the Kosovo receipt
+layout on `GET /v1/documents/{id}/pdf`.
 
 To move to a newer efis: copy every file above from the efis commit or tag, set `EFIS_IMAGE` to
 that commit's image, update the line above, and merge it like any other change. Never edit the

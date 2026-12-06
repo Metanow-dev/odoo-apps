@@ -77,6 +77,13 @@ class Profile:
             (str(value.get("code")), value.get("description") or None)
             for value in (enumeration or {}).get("values", []))
 
+    def national_currency(self):
+        """The country's national currency (ISO 4217), as the profile names it (efis MR !76,
+        nationalCurrency: ALL in Albania, EUR in Kosovo), or None for a profile fetched from an efis
+        that does not name it yet. An amount efis states without a currency is in this one."""
+        code = self.document.get("nationalCurrency")
+        return code.strip() if isinstance(code, str) and code.strip() else None
+
     def has_flag(self, name):
         flags = self.document.get("flags")
         return bool(isinstance(flags, dict) and flags.get(name))

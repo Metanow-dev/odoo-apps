@@ -143,15 +143,20 @@ class ResCompany(models.Model):
         string="Receipts registered before printing", compute="_compute_metanow_fiscal_receipts_first",
         help="The country profile of the efis this company is paired with sends a receipt to the authority before it is printed.")
     # The certified SEF identifier, <SEF code>-<developer NUI>-<version>, which AI MF 01/2026
-    # Art. 39 requires on every printed receipt. It is efis's own, assigned by its certification
-    # record, and a client never states it on the wire: this module only prints it, and it is
-    # configuration here because no efis route returns it to a client. Until it is filled in,
-    # exactly as efis shows it, a Kosovo sale or invoice is refused before it is issued rather
+    # Art. 39 requires on every printed receipt. It is efis's own, assigned with its certification,
+    # and a client never states it on the wire: this module only prints it. Since efis MR !76 the
+    # business profile carries it (GET /v1/business/profile, sefIdentifier), and reading the
+    # registry (pairing, Check the configuration) and the health job fill it in from there;
+    # Settings then shows it read-only. Only where efis names none is it typed, exactly as efis
+    # shows it. Until it is set, a Kosovo sale or invoice is refused before it is issued rather
     # than printed on a receipt that would fail certification.
     metanow_fiscal_xk_sef_identifier = fields.Char(
         string="SEF identifier",
-        help="Enter it exactly as efis shows it.",
+        help="Filled in from efis. Typed only where efis names none, exactly as efis shows it.",
     )
+    metanow_fiscal_xk_sef_from_efis = fields.Boolean(
+        string="SEF identifier from efis", copy=False, readonly=True,
+        help="efis named the SEF identifier the last time its business profile was read.")
     # Where an invoice is issued as a receipt (efis/kosovo.py): the sale location and the business
     # unit's address every receipt states. A till states its own (pos.config); an invoice, issued
     # from no till, states the company's.
@@ -241,6 +246,8 @@ class ResCompany(models.Model):
             self._metanow_fiscal_refresh_registry()
         except UserError as error:
             _logger.warning("efis registry not read after pairing company %s: %s", self.id, error)
+        # Kosovo: efis's SEF identifier, from the business profile. A failed read changes nothing.
+        self._metanow_fiscal_refresh_sef_identifier()
         # DEV-2451: whether this platform builds e-invoices, before the first invoice is sent. A
         # failed read leaves the field empty, which is read as on, and the health job reads it again.
         self._metanow_fiscal_refresh_einvoice_platform()
@@ -363,6 +370,9 @@ class ResCompany(models.Model):
                 self.sudo().write({"metanow_fiscal_profile_stale": False})
             except UserError as error:
                 _logger.info("efis profile not read for company %s: %s", self.id, error)
+        # Kosovo: efis's SEF identifier, so a module upgraded beside an efis that names it fills it
+        # in without anyone pressing Check the configuration. A failed read changes nothing.
+        self._metanow_fiscal_refresh_sef_identifier()
         try:
             response = self._metanow_fiscal_client().get_health()
         except (efis_client.EfisUnavailable, UserError) as error:
@@ -473,6 +483,43 @@ class ResCompany(models.Model):
             values["metanow_fiscal_software_code"] = software
         self.write(values)
         return registry
+
+    def _metanow_fiscal_refresh_sef_identifier(self):
+        """Where receipts are registered before printing (Kosovo), read efis's SEF identifier from
+        the business profile and keep it on the company (efis MR !76). Returns the identifier
+        efis named, or None.
+
+        efis's is the company's whenever efis names one. Where efis names none (null, or no
+        sefIdentifier at all from an efis older than !76), a typed one is left as it is and stays
+        editable. A failed or unreadable read changes nothing.
+        """
+        self.ensure_one()
+        profile = self._metanow_fiscal_profile()
+        if profile is None or not profile.has_flag(SEND_BEFORE_PRINT) or not self.sudo().metanow_fiscal_tenant:
+            return None
+        try:
+            response = self._metanow_fiscal_client().get_business_profile()
+        except (efis_client.EfisUnavailable, UserError) as error:
+            _logger.info("efis business profile not read for company %s: %s", self.id, error)
+            return None
+        body = response.body
+        if response.status != 200 or not isinstance(body, dict):
+            _logger.info("efis business profile not read for company %s (%s)", self.id, response.status)
+            return None
+        # Absent (an efis older than !76, or one leaving nulls out) reads as null: none named.
+        named = body.get("sefIdentifier")
+        named = named.strip() if isinstance(named, str) and named.strip() else None
+        values = {}
+        if named:
+            if self.metanow_fiscal_xk_sef_identifier != named:
+                values["metanow_fiscal_xk_sef_identifier"] = named
+            if not self.metanow_fiscal_xk_sef_from_efis:
+                values["metanow_fiscal_xk_sef_from_efis"] = True
+        elif self.metanow_fiscal_xk_sef_from_efis:
+            values["metanow_fiscal_xk_sef_from_efis"] = False
+        if values:
+            self.sudo().write(values)
+        return named
 
     def _metanow_fiscal_registry(self):
         self.ensure_one()
