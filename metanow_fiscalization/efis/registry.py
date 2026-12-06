@@ -43,6 +43,11 @@ class Registry:
     def confirms(self, kind, code):
         return bool(code) and code in self.codes[kind]
 
+    def only(self, kind):
+        """The one code efis confirms of this kind, or None when it confirms none or several."""
+        codes = self.codes[kind]
+        return codes[0] if len(codes) == 1 else None
+
     def choices(self, kind):
         return [(code, code) for code in self.codes[kind]]
 

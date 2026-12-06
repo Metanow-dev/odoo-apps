@@ -96,6 +96,40 @@ def provision(admin, label, codes=1):
     return tax_id, pairing
 
 
+# The Kosovo business's registry codes: ATK identifies the branch, the point of sale and the
+# software by a positive whole number (the Kosovo profile's registry code shape). Test data.
+XK_CODES = {
+    "business-unit": "1",
+    "device": "2",
+    "operator": "3",
+    "software": "4",
+}
+
+
+def provision_kosovo(admin):
+    """A Kosovo business, as its owner sets it up before its first receipt: the registry codes,
+    and what it states it did with ATK (its fiscalisation number, the day it notified ATK). Its
+    point of sale holds no ATK certificate -- this job reaches no authority -- so efis refuses a
+    receipt from it with point_of_sale_not_onboarded, after reading the receipt in full."""
+    slug = "odoo-ci-xk-" + uuid.uuid4().hex[:6]
+    tax_id = "8" + str(uuid.uuid4().int)[:8]
+    owner = (f"owner-{slug}@example.invalid", "owner-password-" + uuid.uuid4().hex)
+    tenant = call("POST", "/v1/tenants",
+                  {"slug": slug, "taxId": tax_id, "country": "XK", "numberingModel": "per_business"},
+                  {"X-Provisioning-Key": os.environ["EFIS_PROVISIONING_KEY"]}, expect=(201,))
+    tenant_id = tenant.get("id") or tenant.get("tenantId")
+    call("POST", f"/v1/admin/businesses/{tenant_id}/people",
+         {"email": owner[0], "name": "Owner", "password": owner[1], "role": "owner"}, {"X-Session": admin})
+    headers = {"X-Session": session(*owner), "X-Tenant-Id": slug}
+    for kind, code in XK_CODES.items():
+        call("POST", "/v1/registry", {"kind": kind, "code": code}, headers)
+    call("PUT", "/v1/onboarding/authority-registration",
+         {"fiscalisationNumber": "CI-" + tax_id, "notifiedOn": datetime.date.today().isoformat(),
+          "reference": "odoo-install CI"}, headers)
+    code = call("POST", "/v1/pairing-codes", {"channel": "odoo"}, headers)["code"]
+    return tax_id, code
+
+
 def main():
     admin = session(os.environ["EFIS_ADMIN_EMAIL"], os.environ["EFIS_ADMIN_PASSWORD"])
     # DEV-2443: a second code for the business, to pair again after the module is reinstalled.
@@ -103,6 +137,8 @@ def main():
     # DEV-2348: a second business, the supplier, so a purchase e-invoice can reach the first one
     # the way a real one does -- issued by someone else, to this business's tax number.
     supplier_tax_id, (supplier_code,) = provision(admin, "sup")
+    # One efis serves both countries (efis MR !73): a Kosovo business beside the Albanian ones.
+    xk_tax_id, xk_code = provision_kosovo(admin)
     print(json.dumps({
         "code": code,
         "reinstallCode": reinstall,
@@ -114,6 +150,12 @@ def main():
         "deviceCode": CODES["device"],
         "supplierCode": supplier_code,
         "supplierTaxId": supplier_tax_id,
+        "xkCode": xk_code,
+        "xkTaxId": xk_tax_id,
+        "xkBusinessUnitCode": XK_CODES["business-unit"],
+        "xkDeviceCode": XK_CODES["device"],
+        "xkOperatorCode": XK_CODES["operator"],
+        "xkSoftwareCode": XK_CODES["software"],
     }))
 
 

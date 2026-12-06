@@ -26,7 +26,11 @@ variables:
   ODOO_SERIES: "20.0"
   # The efis version the module is tested against. Move it together with the two copies listed
   # in contract/README.md, never on its own.
-  EFIS_IMAGE: "cloud3.cloud-blueberry.com/efis/efis:fe095180feb4401f04f6c531fe687637a79e8b08"
+  # Since efis MR !73 efis publishes one image per country ($CI_REGISTRY_IMAGE/al and /xk, at the
+  # commit); both carry the whole code base and serve both countries, and the tenant's country
+  # decides which rules a document follows. The install job runs Albania's and provisions a
+  # Kosovo business beside the Albanian ones.
+  EFIS_IMAGE: "cloud3.cloud-blueberry.com/efis/efis/al:45ba22a764c4d3f5ac61fefbd062508a9a316f06"
   EFIS_ODOO_IMAGE: "odoo:20.0"
 
 test:
@@ -69,7 +73,9 @@ package:
 # DEV-1731: the zip installed into a disposable Odoo beside the pinned efis image, posting one
 # invoice through efis to the mock authority. ci/odoo-install.sh refuses any other endpoint, and
 # nothing here reaches the authority. Pulling EFIS_IMAGE needs this project on efis/efis's job
-# token allowlist (README.md, "Setting up").
+# token allowlist (README.md, "Setting up"). DEV-2586: the Point of Sale add-on is installed a
+# second time into a Kosovo database of its own and checked in Albanian and Serbian (Latin);
+# nothing is sent from it.
 install:
   stage: install
   resource_group: odoo-install

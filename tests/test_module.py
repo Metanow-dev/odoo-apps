@@ -73,6 +73,14 @@ FROZEN_XML_IDS = {
     "view_base_module_uninstall_metanow_fiscal",
     # DEV-1704: the job that reads the certificate's state from efis.
     "ir_cron_metanow_fiscal_health",
+    # The Kosovo mappings an invoice needs, moved from the Point of Sale add-on with their IDs'
+    # names (decided 5 Dec 2026, before any release of either), and the receipt block an invoice
+    # issued as a receipt prints. A human merges this.
+    "product_uom_form_view_metanow_fiscal_xk",
+    "product_category_form_view_metanow_fiscal_xk",
+    "product_template_form_view_metanow_fiscal_xk",
+    "view_tax_form_metanow_fiscal_xk",
+    "report_invoice_document_metanow_fiscal_xk",
 }
 
 
@@ -89,13 +97,19 @@ FROZEN_STOCK_XML_IDS = {
 }
 
 
-# DEV-2437: the Point of Sale add-on's.
-FROZEN_POS_XML_IDS = {
+# DEV-2437: the Point of Sale add-on's cash register.
+FROZEN_CASH_REGISTER_XML_IDS = {
     "ir_cron_metanow_fiscal_pos_send",
     "ir_cron_metanow_fiscal_pos_poll",
     "pos_config_view_form_metanow_fiscal",
     "view_pos_session_form_metanow_fiscal",
 }
+
+
+def _kosovo_till_xml_ids():
+    # The Kosovo till folded into the Point of Sale add-on with its IDs (test_kosovo_module).
+    from test_kosovo_module import FROZEN_XML_IDS as KOSOVO_TILL_XML_IDS
+    return KOSOVO_TILL_XML_IDS
 
 
 def manifest(module=MODULE):
@@ -393,7 +407,22 @@ class PosInvariantTests(InvariantTests):
 
 class PosManifestTests(ManifestTests):
     MODULE = POS
-    FROZEN = FROZEN_POS_XML_IDS
+    FROZEN = FROZEN_CASH_REGISTER_XML_IDS
+
+    def test_xml_ids_are_frozen(self):
+        self.FROZEN = FROZEN_CASH_REGISTER_XML_IDS | _kosovo_till_xml_ids()
+        super().test_xml_ids_are_frozen()
+
+    def test_no_access_file_is_needed(self):
+        # The cash register adds fields to existing models only. The Kosovo till brings the
+        # special block's two transient models, whose access rules are its one access file, in
+        # Odoo 20's ir.access format (test_kosovo_module, the access rule check); no other model
+        # of its own and no other access file.
+        from test_kosovo_module import OWN_MODELS
+        self.assertEqual([name for name in manifest(self.MODULE)["data"] if name.endswith(".csv")],
+                         ["security/ir.access.csv"])
+        source = "\n".join(path.read_text(encoding="utf-8") for path in module_files(self.MODULE, ".py"))
+        self.assertEqual(set(re.findall(r'^\s*_name\s*=\s*"([^"]+)"', source, re.MULTILINE)), OWN_MODELS)
 
     def test_it_is_an_add_on_to_the_main_module_and_point_of_sale(self):
         self.assertEqual(manifest(POS)["depends"], ["metanow_fiscalization", "point_of_sale"])

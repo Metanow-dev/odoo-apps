@@ -14,6 +14,9 @@ TEN_PLACES = Decimal("1E-10")
 # digit. Anything further away than this is not a cent amount and is refused, never rounded.
 _FLOAT_NOISE = Decimal("0.000001")
 
+# The same tolerance, for a country layer that reads an amount at its own scale.
+FLOAT_NOISE = _FLOAT_NOISE
+
 
 class NotExact(ValueError):
     """The value cannot be sent without changing it."""

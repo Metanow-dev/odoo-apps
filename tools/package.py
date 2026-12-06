@@ -10,8 +10,10 @@ checksum a customer can compare with the one the efis web app shows.
 Usage: package.py [--module NAME] [--out DIR] [--manifest]   (prints the zip path and its SHA-256)
 
 --module picks the module (DEV-2429): metanow_fiscalization by default, the stock add-on
-metanow_fiscalization_stock, or the Point of Sale add-on metanow_fiscalization_pos (DEV-2437). Each module is its own zip, with its own manifest.json; give each
-its own --out so the two manifests do not overwrite each other.
+metanow_fiscalization_stock, or the Point of Sale add-on metanow_fiscalization_pos (DEV-2437),
+which holds the Albanian cash register and the Kosovo till alike. Each module is its own zip, with
+its own manifest.json; give each its own --out so the manifests do not overwrite each other. The default
+is the base module, so the command and the bytes it produces are unchanged for it.
 
 With --manifest it also writes manifest.json beside the zip: the file name, the module's
 version, the size and the SHA-256, for the efis web app's Plugins page to read. The image build
@@ -92,7 +94,8 @@ def write_manifest(out_dir, target, version, digest, module=MODULE):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--module", default=MODULE, choices=MODULES)
+    parser.add_argument("--module", default=MODULE, choices=MODULES,
+                        help="which add-on to build (default: the base module)")
     parser.add_argument("--out", default=str(ODOO_DIR.parent / "dist" / "odoo"))
     parser.add_argument("--manifest", action="store_true",
                         help=f"also write {MANIFEST_NAME} (file name, version, size, SHA-256) beside the zip")

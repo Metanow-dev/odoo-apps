@@ -16,7 +16,7 @@ from ..efis import qr
 from ..efis import receivables
 from ..efis import relink
 from ..efis import restore
-from ..efis.profile import PAYMENT_METHODS
+from ..efis.profile import PAYMENT_METHODS, SEND_BEFORE_PRINT
 
 _logger = logging.getLogger(__name__)
 
@@ -195,6 +195,26 @@ class AccountMove(models.Model):
                              f"afati / due {record['dueBy']}  {state}")
             move.metanow_fiscal_payment_records_summary = "\n".join(lines) or False
 
+    # Whether this company's documents reach the authority before they are printed: its efis
+    # profile's sendBeforePrint (Kosovo). Such an invoice goes to efis as a receipt without a
+    # buyer (account_move_receipt.py).
+    metanow_fiscal_receipts_first = fields.Boolean(
+        string="Regjistrohet para printimit / Registered before printing",
+        compute="_compute_metanow_fiscal_receipts_first")
+
+    @api.depends("company_id")
+    def _compute_metanow_fiscal_receipts_first(self):
+        for move in self:
+            move.metanow_fiscal_receipts_first = move._metanow_fiscal_receipts_first()
+
+    def _metanow_fiscal_receipts_first(self):
+        self.ensure_one()
+        company = self.company_id
+        if not company or not company.metanow_fiscal_enabled:
+            return False
+        profile = company._metanow_fiscal_profile()
+        return bool(profile is not None and profile.has_flag(SEND_BEFORE_PRINT))
+
     @api.depends("metanow_fiscal_verification_url")
     def _compute_metanow_fiscal_qr_src(self):
         for move in self:
@@ -213,7 +233,10 @@ class AccountMove(models.Model):
                     "Faturat e arkës nuk fiskalizohen ende nga ky modul. "
                     "/ Receipts are not fiscalised by this module yet.")
             if move._metanow_fiscal_applies() and move.move_type == CREDIT_NOTE:
-                move._metanow_fiscal_check_credit_note()
+                if move._metanow_fiscal_receipts_first():
+                    move._metanow_fiscal_receipt_check_credit_note()
+                else:
+                    move._metanow_fiscal_check_credit_note()
         posted = super()._post(soft)
         queued = False
         for move in posted:
@@ -356,6 +379,8 @@ class AccountMove(models.Model):
 
     def _metanow_fiscal_payload(self, operator=None):
         self.ensure_one()
+        if self._metanow_fiscal_receipts_first():
+            return self._metanow_fiscal_receipt_payload(operator)
         company = self.company_id
         refusal = f"{self.name}: efis nuk do ta pranonte këtë faturë. / efis would not accept this invoice.\n"
         try:
@@ -370,6 +395,55 @@ class AccountMove(models.Model):
         if problems:
             raise UserError(refusal + "\n".join(problems))
         return body
+
+    # ------------------------------------------------------------------ receipts first (Kosovo)
+
+    # Where the company's profile sends documents before they are printed (Kosovo), an invoice is
+    # issued as that country's receipt, without a buyer, by the receipt builder the till uses
+    # (efis/kosovo.py): _metanow_fiscal_receipt_payload, _receipt_check_credit_note and
+    # _receipt_poll are in account_move_receipt.py.
+
+    # ------------------------------------------------------------------ the printed invoice
+
+    # Decided 3 Dec 2026: the printed fiscal document is efis's own PDF (GET /v1/documents/{id}/pdf),
+    # not Odoo's layout. Once efis has numbered an invoice, printing or sending it gives efis's
+    # PDF (ir_actions_report.py), and the attachment Odoo keeps is that PDF. A receipt (Kosovo)
+    # keeps printing its fiscal block in Odoo's layout until efis serves the receipt's own layout
+    # from that route.
+
+    def _metanow_fiscal_prints_with_efis(self):
+        """True when this invoice's printed document is efis's PDF: efis numbered it, and the
+        authority has not refused it."""
+        self.ensure_one()
+        return (self._metanow_fiscal_applies() and not self._metanow_fiscal_receipts_first()
+                and bool(self.metanow_fiscal_document_id) and self.metanow_fiscal_state != outcome.REJECTED)
+
+    def _metanow_fiscal_print_refusal(self):
+        """Why this invoice cannot be printed now, or None. Odoo's own layout is never printed in
+        the place of a fiscal invoice efis has not numbered yet, or one the authority refused."""
+        self.ensure_one()
+        if not self._metanow_fiscal_applies() or self._metanow_fiscal_receipts_first() or self.state != "posted":
+            return None
+        if self.metanow_fiscal_state == outcome.REJECTED:
+            return (f"{self.name}: autoriteti e refuzoi këtë faturë, prandaj ajo nuk printohet si faturë. "
+                    "/ The authority refused this invoice, so it is not printed as an invoice.")
+        if self.metanow_fiscal_state and self.metanow_fiscal_state != outcome.REFUSED and not self.metanow_fiscal_document_id:
+            return (f"{self.name}: efis nuk e ka numëruar ende këtë faturë; printojeni kur ta ketë numëruar. "
+                    "/ efis has not numbered this invoice yet; print it once it has.")
+        return None
+
+    def _metanow_fiscal_efis_pdf(self):
+        """efis's PDF of this invoice, as bytes, or a UserError saying why there is none."""
+        self.ensure_one()
+        try:
+            response = self.company_id._metanow_fiscal_client().get_document_pdf(self.metanow_fiscal_document_id)
+        except efis_client.EfisUnavailable as error:
+            raise UserError(f"efis nuk u përgjigj; provoni përsëri. / efis did not answer; try again. ({error})") from error
+        if response.status != 200 or not isinstance(response.body, bytes) or not response.body.startswith(b"%PDF"):
+            raise UserError(
+                f"{self.name}: efis nuk e dha PDF-në e faturës. / efis did not return the invoice's PDF.\n"
+                + outcome.error_text(response))
+        return response.body
 
     # ------------------------------------------------------------------ write-back
 
@@ -451,6 +525,8 @@ class AccountMove(models.Model):
             return False
         try:
             client = self.company_id._metanow_fiscal_client()
+            if self._metanow_fiscal_receipts_first():
+                return self._metanow_fiscal_receipt_poll(client)
             response = client.get_document(self.metanow_fiscal_document_id)
         except (efis_client.EfisUnavailable, UserError) as error:
             _logger.info("efis read of %s failed: %s", self.metanow_fiscal_document_id, error)
@@ -551,13 +627,16 @@ class AccountMove(models.Model):
         """The invoice as plain values for restore.match."""
         self.ensure_one()
         partner = self.commercial_partner_id
+        # A receipt (Kosovo) names no buyer, and a return is a positive receipt of its own kind.
+        receipt = self._metanow_fiscal_receipts_first()
         return {
             "key": self.id,
             "reference": self.name,
             "amount_total": self.amount_total,
-            "credit_note": self.move_type == CREDIT_NOTE,
+            "credit_note": self.move_type == CREDIT_NOTE and not receipt,
             "currency": self.currency_id.name,
-            "buyer_identifier": partner.vat if partner else None,
+            "national_currency": self.company_id.currency_id.name,
+            "buyer_identifier": partner.vat if partner and not receipt else None,
         }
 
     @api.model
@@ -629,6 +708,25 @@ class AccountMove(models.Model):
         self.ensure_one()
         if not self._metanow_fiscal_lock() or self.metanow_fiscal_state or self.metanow_fiscal_document_id:
             return None  # Another worker has it, or it was queued since the list was read.
+        if self._metanow_fiscal_receipts_first():
+            # A receipt (Kosovo) has no e-invoice. Its QR, verdict and printed figures are read
+            # from the print decision, which efis answers again for the asking.
+            current = self._metanow_fiscal_current()
+            try:
+                values = self._metanow_fiscal_receipt_restore_values(client, document, current)
+            except outcome.SecurityCodeConflict as error:
+                _logger.error("efis document conflicts with invoice %s on restore: %s", self.id, error)
+                self._metanow_fiscal_store({outcome.STATE: outcome.PARKED, outcome.ERROR: f"conflict: {error}"})
+                return restore.CONFLICT
+            if values is None:
+                return restore.DECISION_UNREAD
+            values.update({"metanow_fiscal_restored": True, "metanow_fiscal_restore_note": False,
+                           "metanow_fiscal_noted": True})
+            self._metanow_fiscal_store(values)
+            self._metanow_fiscal_post_note(RESTORED_NOTE)
+            if values.get(outcome.STATE) in outcome.POLLED:
+                self._metanow_fiscal_trigger("metanow_fiscalization.ir_cron_metanow_fiscal_poll")
+            return None
         try:
             einvoice = client.get_document_einvoice(document["id"])
         except efis_client.EfisUnavailable:
@@ -758,8 +856,10 @@ class AccountMove(models.Model):
     def _metanow_fiscal_payments_apply(self):
         """Whether efis tracks this invoice's payments: an invoice efis has numbered, not refused."""
         self.ensure_one()
+        # A receipt (Kosovo) has no due date, and efis tracks no payment on one.
         return (self.move_type == "out_invoice" and bool(self.company_id.metanow_fiscal_enabled)
-                and self.metanow_fiscal_state not in (outcome.REJECTED, outcome.REFUSED))
+                and self.metanow_fiscal_state not in (outcome.REJECTED, outcome.REFUSED)
+                and not self._metanow_fiscal_receipts_first())
 
     def _metanow_fiscal_mark_payments(self):
         """Odoo's payments on these invoices changed: send them to efis on the next pass."""
@@ -1236,6 +1336,7 @@ class AccountMove(models.Model):
             "amount_total": self.amount_total,
             "has_lines": any(line.display_type == "product" for line in self.invoice_line_ids),
             "currency": self.currency_id.name,
+            "national_currency": self.company_id.currency_id.name,
         }
 
     @api.model

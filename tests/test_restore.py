@@ -39,12 +39,22 @@ def item(**overrides):
 
 def wanted(**overrides):
     values = {"key": 42, "reference": "INV/2026/00001", "amount_total": 240.0, "credit_note": False,
-              "currency": "ALL", "buyer_identifier": "L98765432K"}
+              "currency": "ALL", "national_currency": "ALL", "buyer_identifier": "L98765432K"}
     values.update(overrides)
     return values
 
 
 class MatchTests(unittest.TestCase):
+    def test_a_document_without_a_currency_is_in_the_company_currency(self):
+        # efis leaves out the country's own currency; which one that is comes from the company,
+        # never from a currency written in the module (a Kosovo company keeps its books in EUR).
+        document = item(currency=None, total="23.60")
+        euro = wanted(amount_total=23.6, currency="EUR", national_currency="EUR")
+        self.assertEqual(restore.match([euro], [document])[0], [(42, document)])
+        lek = wanted(amount_total=23.6)
+        self.assertEqual(restore.match([lek], [document])[0], [(42, document)])
+        self.assertEqual(restore.match([euro], [item(currency="ALL", total="23.60")])[0], [])
+
     def test_the_one_document_that_agrees_on_everything_is_matched(self):
         matches, skipped = restore.match([wanted()], [item()])
         self.assertEqual(matches, [(42, item())])

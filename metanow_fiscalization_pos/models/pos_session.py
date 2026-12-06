@@ -14,14 +14,14 @@ class PosSession(models.Model):
     # DEV-2437: the day's opening float (INITIAL), declared when the session is opened.
     metanow_fiscal_initial_state = fields.Selection(
         deposit.STATES, string="Gjendja fillestare në efis / Opening float in efis", copy=False, readonly=True, index=True)
-    metanow_fiscal_initial_document_id = fields.Char(copy=False, readonly=True)
+    metanow_fiscal_initial_document_id = fields.Char(string="Metanow Fiscal Initial Document", copy=False, readonly=True)
     metanow_fiscal_initial_registration_code = fields.Char(
         string="Kodi i regjistrimit / Registration code", copy=False, readonly=True)
-    metanow_fiscal_initial_key = fields.Char(copy=False, readonly=True)
-    metanow_fiscal_initial_request = fields.Text(copy=False, readonly=True)
+    metanow_fiscal_initial_key = fields.Char(string="Metanow Fiscal Initial Key", copy=False, readonly=True)
+    metanow_fiscal_initial_request = fields.Text(string="Metanow Fiscal Initial Request", copy=False, readonly=True)
     metanow_fiscal_initial_error = fields.Text(string="Shënim nga efis / Note from efis", copy=False, readonly=True)
     # The Tirana day the float is for: efis takes one INITIAL per device and day.
-    metanow_fiscal_initial_day = fields.Date(copy=False, readonly=True, index=True)
+    metanow_fiscal_initial_day = fields.Date(string="Metanow Fiscal Initial Day", copy=False, readonly=True, index=True)
     metanow_fiscal_cash_summary = fields.Text(
         string="Futjet dhe tërheqjet në efis / Cash in and out in efis", compute="_compute_metanow_fiscal_cash_summary")
 

@@ -7,8 +7,14 @@ exercised by the odoo-install CI job (DEV-1731), not here.
 
 import contextlib
 import datetime
+import functools
+import importlib
+import pkgutil
 import sys
 import types
+from pathlib import Path
+
+import po
 
 
 class Field:
@@ -17,6 +23,9 @@ class Field:
     def __init__(self, *args, **kwargs):
         self.args = args
         self.kwargs = kwargs
+        # A declared default is what the field reads before anything is written, as in Odoo.
+        if "default" in kwargs and not callable(kwargs["default"]):
+            self.default_value = kwargs["default"]
 
 
 class Integer(Field):
@@ -84,8 +93,34 @@ class Parameters:
         return self.values.get(name, default)
 
 
+def _calling_module(frame):
+    """The add-on a frame's code belongs to, as Odoo's get_translated_module reads it."""
+    name = frame.f_globals.get("__name__", "")
+    if name.startswith("odoo.addons."):
+        name = name[len("odoo.addons."):]
+    return name.split(".", 1)[0]
+
+
+@functools.lru_cache(maxsize=None)
+def code_translations(module, lang):
+    """What Odoo's CodeTranslations loads for a module and a language: the Python terms of
+    i18n/<base language>.po and then i18n/<lang>.po (get_po_paths), translated ones only."""
+    package = sys.modules.get(module)
+    if package is None or not getattr(package, "__file__", None):
+        return {}
+    folder = Path(package.__file__).resolve().parent / "i18n"
+    base = lang.split("_", 1)[0]
+    found = {}
+    for name in dict.fromkeys((base, lang)):
+        path = folder / f"{name}.po"
+        if path.is_file():
+            found.update({entry.msgid: entry.msgstr for entry in po.read(path).entries
+                          if entry.is_python and entry.msgstr})
+    return found
+
+
 class Env:
-    def __init__(self):
+    def __init__(self, lang=None):
         self.cr = Cursor()
         self.refs = {}
         self.models = {"ir.config_parameter": Parameters({"database.uuid": "db-0001"})}
@@ -95,14 +130,73 @@ class Env:
         self.user = None
         self.company = None
         self.companies = []
+        # The user's language, as Odoo's env.lang. None reads as en_US: the source text.
+        self.lang = lang
 
     def __getitem__(self, name):
         return self.models[name]
+
+    def _(self, source, *args, **kwargs):
+        """Odoo's env._: the source in the caller's module's catalogue for env.lang, formatted.
+
+        The module is the calling code's, as Odoo finds it from the caller's frame, so a text is
+        looked up in the catalogue of the add-on that says it.
+        """
+        assert not (args and kwargs), "Use args or kwargs, not both"
+        translation = source
+        if self.lang and self.lang != "en_US":
+            module = _calling_module(sys._getframe(1))
+            translation = code_translations(module, self.lang).get(source, source)
+        values = args or kwargs
+        return translation % values if values else translation
 
     def ref(self, xml_id, raise_if_not_found=True):
         if xml_id not in self.refs and raise_if_not_found:
             raise ValueError(xml_id)
         return self.refs.get(xml_id)
+
+
+def _is_commands(value):
+    return isinstance(value, list) and bool(value) and all(isinstance(one, tuple) for one in value)
+
+
+def _path(record, path):
+    """Odoo's dotted field path across related records."""
+    value = record
+    for name in path.split("."):
+        if not value:
+            return value
+        value = getattr(value, name)
+    return value
+
+
+class Records(list):
+    """A stand-in for a recordset of related records: a one2many or many2many field.
+
+    Only the four things the module asks of one -- filtered, mapped, indexing, and reading a
+    field off a single record -- so the module's own code is exercised and Odoo's is not
+    reimplemented here. The real recordset is exercised by the odoo-install CI job.
+    """
+
+    def filtered(self, predicate):
+        if isinstance(predicate, str):
+            return Records(record for record in self if _path(record, predicate))
+        return Records(record for record in self if predicate(record))
+
+    def mapped(self, path):
+        found = Records()
+        for record in self:
+            value = _path(record, path)
+            values = list(value) if isinstance(value, (list, tuple)) else [value]
+            for one in values:
+                if one and one not in found:
+                    found.append(one)
+        return found
+
+    def __getattr__(self, name):
+        if len(self) == 1:
+            return getattr(self[0], name)
+        raise AttributeError(f"{name} of {len(self)} records")
 
 
 class Model:
@@ -149,11 +243,32 @@ class Model:
     def invalidate_recordset(self, fnames=None):
         self.base_calls.append("invalidate_recordset")
 
+    def exists(self):
+        return self
+
+    def browse(self, ids):
+        return self
+
     def write(self, vals):
         self.writes.append(dict(vals))
         for name, value in vals.items():
+            if _is_commands(value):
+                self._apply_commands(name, value)
+                continue
             setattr(self, name, value)
         return True
+
+    def _apply_commands(self, name, commands):
+        """Odoo's one2many write commands, as far as the module uses them: (1, id, values)."""
+        existing = {record.id: record for record in getattr(self, name, None) or []}
+        for command in commands:
+            if command[0] != 1:
+                raise ValueError(f"only an update command is mocked, not {command[0]}")
+            record = existing.get(command[1])
+            if record is None:
+                raise ValueError(f"{name} has no record {command[1]}")
+            for field, value in command[2].items():
+                setattr(record, field, value)
 
     def search(self, domain, order=None, limit=None):
         self.env.last_domain = domain
@@ -188,6 +303,17 @@ class Model:
     def search_count(self, domain):
         self.env.counted = getattr(self.env, "counted", []) + [domain]
         return self.env.counts.pop(0) if getattr(self.env, "counts", None) else 0
+    def _process_order(self, order, existing_order):
+        self.base_calls.append("_process_order")
+        return self.id
+
+    def _load_pos_data_fields(self, *args, **kwargs):
+        self.base_calls.append("_load_pos_data_fields")
+        return ["name"]
+
+    def _get_xml_ids_to_load(self):
+        self.base_calls.append("_get_xml_ids_to_load")
+        return ["point_of_sale.pos_order_receipt"]
 
 
 class TransientModel(Model):
@@ -271,8 +397,15 @@ def install():
         return sys.modules["odoo"]
     odoo = types.ModuleType("odoo")
     odoo.__fake__ = True
+    # odoo.addons is how one addon imports another inside Odoo, and so how this repository's
+    # country layer imports the base module. It carries no path of its own: a module reaches it
+    # only through add_addon below, which registers the one module object under both names, so
+    # an exception raised under either name is the same class and is caught under the other.
+    addons = types.ModuleType("odoo.addons")
+    addons.__path__ = []
+    odoo.addons = addons
     fields = types.ModuleType("odoo.fields")
-    for name in ("Char", "Text", "Selection", "Boolean", "Many2one", "Datetime", "Float", "Monetary"):
+    for name in ("Char", "Text", "Selection", "Boolean", "Many2one", "One2many", "Datetime", "Float", "Monetary", "Json"):
         setattr(fields, name, type(name, (Field,), {}))
     fields.Integer = Integer
     fields.Date = Date
@@ -303,6 +436,7 @@ def install():
     odoo.exceptions = exceptions
     sys.modules.update({
         "odoo": odoo,
+        "odoo.addons": addons,
         "odoo.fields": fields,
         "odoo.models": models,
         "odoo.api": api,
@@ -312,3 +446,19 @@ def install():
     })
     _install_pytz()
     return odoo
+
+
+def add_addon(name):
+    """Make an installed module importable as odoo.addons.<name>, aliased and not re-executed.
+
+    Every submodule is imported and registered too, because an addon imported a second time
+    under a second name would be a second set of classes: one UserError that another layer's
+    except clause does not catch.
+    """
+    addons = sys.modules["odoo.addons"]
+    module = importlib.import_module(name)
+    sys.modules[f"odoo.addons.{name}"] = module
+    setattr(addons, name, module)
+    for found in pkgutil.walk_packages(module.__path__, name + "."):
+        sys.modules[f"odoo.addons.{found.name}"] = importlib.import_module(found.name)
+    return module

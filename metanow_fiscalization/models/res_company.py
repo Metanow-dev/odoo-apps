@@ -5,10 +5,12 @@ from odoo import api, fields, models
 from odoo.exceptions import UserError, ValidationError
 
 from ..efis import client as efis_client
+from ..efis import kosovo as efis_kosovo
 from ..efis import registry as efis_registry
 from ..efis import webhooks as efis_webhooks
-from ..efis.profile import Profile
+from ..efis.profile import SEND_BEFORE_PRINT, Profile
 from ..efis.restore import CONFLICT, REASONS
+from . import mapping
 
 _logger = logging.getLogger(__name__)
 
@@ -33,6 +35,14 @@ COMPANY_CODES = (
     ("metanow_fiscal_operator_code", efis_registry.OPERATOR),
     ("metanow_fiscal_software_code", efis_registry.SOFTWARE),
     ("metanow_fiscal_device_code", efis_registry.DEVICE),
+)
+
+# The codes the authority identifies by a positive whole number where documents reach it before
+# they are printed (efis/kosovo.py, whole_number). The operator is not one of them.
+WHOLE_NUMBER_CODES = (
+    "metanow_fiscal_business_unit_code",
+    "metanow_fiscal_software_code",
+    "metanow_fiscal_device_code",
 )
 
 
@@ -126,11 +136,55 @@ class ResCompany(models.Model):
         string="Certifikata skadon më / The certificate expires on", copy=False, readonly=True)
     metanow_fiscal_profile_stale = fields.Boolean(copy=False, readonly=True)
 
+    # ---- Where documents reach the authority before they are printed (Kosovo) ----
+    # Whether the Kosovo settings apply: the paired efis's country profile says so
+    # (sendBeforePrint), never a country set here. The forms show them only then.
+    metanow_fiscal_receipts_first = fields.Boolean(
+        string="Receipts registered before printing", compute="_compute_metanow_fiscal_receipts_first",
+        help="The country profile of the efis this company is paired with sends a receipt to the authority before it is printed.")
+    # The certified SEF identifier, <SEF code>-<developer NUI>-<version>, which AI MF 01/2026
+    # Art. 39 requires on every printed receipt. It is efis's own, assigned by its certification
+    # record, and a client never states it on the wire: this module only prints it, and it is
+    # configuration here because no efis route returns it to a client. Until it is filled in,
+    # exactly as efis shows it, a Kosovo sale or invoice is refused before it is issued rather
+    # than printed on a receipt that would fail certification.
+    metanow_fiscal_xk_sef_identifier = fields.Char(
+        string="SEF identifier",
+        help="Enter it exactly as efis shows it.",
+    )
+    # Where an invoice is issued as a receipt (efis/kosovo.py): the sale location and the business
+    # unit's address every receipt states. A till states its own (pos.config); an invoice, issued
+    # from no till, states the company's.
+    metanow_fiscal_xk_location = fields.Char(
+        string="Invoice sale location",
+        help="The location an invoice issued as a receipt states, which efis requires.")
+    metanow_fiscal_xk_business_unit_address = fields.Char(
+        string="Invoice business unit address",
+        help="The business unit address printed on an invoice issued as a receipt.")
+
+    def _compute_metanow_fiscal_receipts_first(self):
+        mapping.set_receipts_first(self)
+
     @api.constrains(*(name for name, _ in COMPANY_CODES))
     def _check_metanow_fiscal_codes(self):
         # Only a code efis has confirmed may be chosen. Before the company has read its registry
         # from efis there is nothing to check against; posting checks again (account_move).
         for company in self:
+            # Where documents reach the authority before they are printed (the profile's
+            # sendBeforePrint), the authority identifies the branch, the point of sale and the
+            # software by a positive whole number, and efis would spend a number before refusing
+            # anything else. The receipt builder refuses it too; this says so when it is typed.
+            profile = company._metanow_fiscal_profile()
+            if profile is not None and profile.has_flag(SEND_BEFORE_PRINT):
+                wrong = [
+                    f"{efis_registry.LABELS[kind]}: {company[name]}"
+                    for name, kind in COMPANY_CODES
+                    if name in WHOLE_NUMBER_CODES and company[name] and not efis_kosovo.whole_number(company[name])
+                ]
+                if wrong:
+                    raise ValidationError(
+                        "Këto kode duhet të jenë numra të plotë pozitivë. / These codes must be positive whole numbers.\n"
+                        + "\n".join(wrong))
             registry = company._metanow_fiscal_registry()
             if registry is None:
                 continue
@@ -410,7 +464,14 @@ class ResCompany(models.Model):
             registry = efis_registry.Registry(response.body)
         except ValueError as error:
             raise UserError("efis ktheu kode të palexueshme. / efis returned unreadable codes.") from error
-        self.write({"metanow_fiscal_registry": registry.to_json()})
+        values = {"metanow_fiscal_registry": registry.to_json()}
+        # The software is certified with efis, and its code (Albania's software code, Kosovo's
+        # ApplicationId) is efis's to say: where efis confirms exactly one, it is the company's and
+        # Settings shows it read-only. Several leave the choice to a person, as before.
+        software = registry.only(efis_registry.SOFTWARE)
+        if software and self.metanow_fiscal_software_code != software:
+            values["metanow_fiscal_software_code"] = software
+        self.write(values)
         return registry
 
     def _metanow_fiscal_registry(self):
