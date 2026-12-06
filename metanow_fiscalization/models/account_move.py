@@ -446,6 +446,9 @@ class AccountMove(models.Model):
         except efis_client.EfisUnavailable as error:
             raise UserError(f"efis nuk u përgjigj; provoni përsëri. / efis did not answer; try again. ({error})") from error
         if response.status != 200 or not isinstance(response.body, bytes) or not response.body.startswith(b"%PDF"):
+            if self._metanow_fiscal_receipts_first():
+                # A receipt efis cannot print now (409): said plainly, never Odoo's layout instead.
+                raise UserError(self._metanow_fiscal_receipt_pdf_refusal(response))
             raise UserError(
                 f"{self.name}: efis nuk e dha PDF-në e faturës. / efis did not return the invoice's PDF.\n"
                 + outcome.error_text(response))
