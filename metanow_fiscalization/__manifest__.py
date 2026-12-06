@@ -1,18 +1,23 @@
 {
     "name": "Fiskalizimi me efis",
-    "summary": "Albania: fiscalise Odoo customer invoices with the Albanian tax authority (CIS) through efis.",
+    "summary": "Albania and Kosovo: fiscalise Odoo customer invoices with the tax authority (CIS in Albania, ATK in Kosovo) through efis.",
     "description": """
-Albanian fiscalisation (Fiskalizimi) of Odoo customer invoices, through efis, an external service
-by Metanow (https://metanow.com).
+Fiscalisation (Fiskalizimi) of Odoo customer invoices in Albania and Kosovo, through efis, an
+external service by Metanow (https://metanow.com). The same module serves both countries; the
+country profile of the efis the company is paired with decides which rules a document follows.
 
 The module sends each posted customer invoice to efis and stores what efis returns: the fiscal
-number, the issuer security code, the registration code and the verification URL.
+number, the issuer security code, the registration code and the verification URL. In Albania efis
+registers the invoice with the tax authority's central invoice system (CIS). In Kosovo efis issues
+it to the Tax Administration of Kosovo (ATK) as a fiscal receipt (e-kupon) without a buyer, in
+euros, and a credit note as a return or a cancellation of it; the invoice prints as efis's receipt
+with its NUIKF and QR code.
 It does not sign, number or compute a security code, it holds no certificate or key, and it never
 talks to the tax authority. It needs an efis account and pairs with efis using a single-use code
 from the efis web app. Nothing is sent until an administrator turns fiscalisation on and pairs the
 company.
 """,
-    "version": "20.0.1.3.0",
+    "version": "20.0.1.3.1",
     "category": "Accounting/Localizations",
     "author": "Metanow",
     "website": "https://metanow.com",
