@@ -2,11 +2,12 @@
     <div class="row">
         <div class="col-md-12 text-center">
             <h2 style="color: #c4454d; font-weight: 700;">Fiskalizimi me efis</h2>
-            <h4 style="color: #141414;">Albanian fiscalisation for Odoo 20 customer invoices</h4>
+            <h4 style="color: #141414;">Fiscalisation for Albania and Kosovo, for Odoo 20 customer invoices</h4>
             <p class="lead" style="margin-top: 16px;">
-                Every customer invoice you post in Odoo is fiscalised with the Albanian tax authority
-                through efis, and comes back with its fiscal number, its NIVF and NSLF codes and the QR
-                code your customer can verify. Your accountants keep working in Odoo as before.
+                Every customer invoice you post in Odoo is fiscalised through efis, with the Albanian
+                tax authority (CIS) or the Tax Administration of Kosovo (ATK), and comes back with its
+                fiscal number, its codes and the QR code your customer can verify. One module serves
+                both countries. Your accountants keep working in Odoo as before.
             </p>
         </div>
     </div>
@@ -20,13 +21,20 @@
 <section class="container" style="padding-top: 24px; padding-bottom: 24px;">
     <div class="row">
         <div class="col-md-12">
-            <h3 style="color: #c4454d;">Built for the Albanian fiscalisation law</h3>
+            <h3 style="color: #c4454d;">Built for the fiscalisation laws of Albania and Kosovo</h3>
             <p>
                 Since 2021, every invoice an Albanian business issues has to be registered with the tax
-                authority (Fiskalizimi, Law 87/2019) before it reaches the customer. efis is a
-                fiscalisation platform by Metanow that does this work: it signs, numbers and registers
-                each invoice and follows it until it is settled. This module connects Odoo to efis, so
-                fiscalisation happens on posting, without a second program.
+                authority (Fiskalizimi, Law 87/2019) before it reaches the customer. In Kosovo, a sale
+                is registered with the Tax Administration of Kosovo (ATK) as a fiscal receipt
+                (e-kupon) before it is printed. efis is a fiscalisation platform by Metanow that does
+                this work: it signs, numbers and registers each document and follows it until it is
+                settled. This module connects Odoo to efis, so fiscalisation happens on posting,
+                without a second program.
+            </p>
+            <p>
+                Which rules a document follows is decided by the country profile of the efis your
+                company is paired with, not by a setting in Odoo. An Albanian and a Kosovo business
+                install the same module.
             </p>
         </div>
     </div>
@@ -38,9 +46,25 @@
                     something is wrong, posting stops and you see the list of problems.</li>
                 <li>The invoice is sent to efis right after posting. efis registers it with the tax
                     authority.</li>
-                <li>The fiscal number, the NIVF, the NSLF and the verification URL are written back on
-                    the invoice, and the PDF prints them with the QR code.</li>
+                <li>The fiscal number, the codes and the verification URL are written back on the
+                    invoice, and the invoice prints as efis's own PDF with the QR code.</li>
             </ol>
+            <h4>In Albania</h4>
+            <ul>
+                <li>The invoice is registered with the central invoice system (CIS) and carries its
+                    NIVF and NSLF.</li>
+                <li>A credit note is registered as a correction of the invoice it reverses.</li>
+            </ul>
+            <h4>In Kosovo</h4>
+            <ul>
+                <li>The invoice is issued to ATK as a fiscal receipt (e-kupon) without a buyer, in
+                    euros (EUR), and prints in the Kosovo receipt layout with its NUIKF and QR code.</li>
+                <li>A credit note is issued as a return or a cancellation of that receipt.</li>
+                <li>Units, product categories and VAT rates are mapped to the codes ATK uses; the SEF
+                    identifier is read from efis.</li>
+                <li>For the till, the Point of Sale add-on prints Kosovo fiscal receipts, including
+                    offline receipts and paper receipts written during an outage.</li>
+            </ul>
         </div>
         <div class="col-md-6">
             <h4>Built to keep you compliant</h4>
@@ -92,7 +116,8 @@
                 pairs the company with efis. From then on, each posted customer invoice is sent to efis:
                 the seller's tax number, address and registration codes, the buyer's name, identifier,
                 address, town and country, and the invoice's lines, taxes, totals and payment method.
-                efis registers it with the Albanian tax authority and returns the result.
+                efis registers it with the tax authority of your country (CIS in Albania, ATK in Kosovo)
+                and returns the result.
             </p>
         </div>
         <div class="col-md-6">
@@ -109,8 +134,9 @@
             <ul>
                 <li>Odoo 20, Community or Enterprise, on Odoo.sh or self-hosted. Odoo Online cannot load
                     this module.</li>
-                <li>Credit notes and receipts are refused while fiscalisation is on; corrections are
-                    issued from efis.</li>
+                <li>A credit note efis could not register as a correction is refused before it is
+                    posted.</li>
+                <li>Texts are in English, with Albanian and Serbian (Latin) translations.</li>
             </ul>
             <h4>Support</h4>
             <p>
