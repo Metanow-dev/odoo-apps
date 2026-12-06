@@ -26,8 +26,11 @@ company.write({
     "metanow_fiscal_api_url": os.environ["EFIS_BASE_URL"],
 })
 company._metanow_fiscal_pair(os.environ["EFIS_XK_PAIRING_CODE"])
-assert company.metanow_fiscal_receipts_first, "efis's profile for the company does not send receipts first"
-print("XK-PAIRED", company.metanow_fiscal_tenant, company._metanow_fiscal_profile().country)
+# The profile efis returned at pairing decides the flow, never the country code.
+profile = company._metanow_fiscal_profile()
+assert profile is not None and profile.has_flag("sendBeforePrint"), (
+    f"efis's profile for the company does not send receipts first: {company.metanow_fiscal_profile}")
+print("XK-PAIRED", company.metanow_fiscal_tenant)
 
 company.write({
     "metanow_fiscal_enabled": True,
@@ -40,6 +43,8 @@ company.write({
     "metanow_fiscal_xk_location": "Prishtine",
     "metanow_fiscal_xk_business_unit_address": "Rruga B 2, Prishtine",
 })
+company.invalidate_recordset()
+assert company.metanow_fiscal_receipts_first, "the enabled Kosovo company does not send receipts first"
 env.ref("uom.product_uom_unit").metanow_fiscal_xk_unit = "CP"
 category = env["product.category"].create({"name": "Mobilje CI", "metanow_fiscal_xk_category": "TT"})
 tax = env["account.tax"].create({"name": "TVSH 18% (CI XK)", "amount": 18.0, "type_tax_use": "sale",
