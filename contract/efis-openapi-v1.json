@@ -1125,6 +1125,12 @@
           "numberingModel": {
             "type": "string"
           },
+          "sefIdentifier": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
           "sellerAddress": {
             "type": [
               "null",
@@ -2960,6 +2966,9 @@
             },
             "type": "object"
           },
+          "nationalCurrency": {
+            "type": "string"
+          },
           "profiles": {
             "items": {
               "$ref": "#/components/schemas/ConformanceProfile"
@@ -2978,6 +2987,7 @@
         },
         "required": [
           "country",
+          "nationalCurrency",
           "version",
           "contract",
           "limits",
@@ -20217,6 +20227,7 @@
     },
     "/v1/business/profile": {
       "get": {
+        "description": "The business's profile: what it uses, its numbering act, its address, VAT status and bank accounts, and sefIdentifier, the SEF identifier its receipts print where its country has one (this deployment's, assigned with certification; null otherwise). Read with a person's session (X-Session) or with the business's own system credential (X-Credential), for the business X-Tenant-Id names. Changing it is PUT, a person's session only.",
         "operationId": "ReadBusinessProfile",
         "parameters": [
           {
@@ -20229,6 +20240,13 @@
           {
             "in": "header",
             "name": "X-Tenant-Id",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Credential",
             "schema": {
               "type": "string"
             }
@@ -25071,7 +25089,7 @@
     },
     "/v1/documents/{id}/pdf": {
       "get": {
-        "description": "The invoice as printed for the customer, in the order and wording Instruction 16/2020 Art. 9 sets. Once the authority has accepted the document and its printout is stored, these are the stored bytes, the same every time, and never a fresh render; before then it is rendered on request.",
+        "description": "The invoice as printed for the customer, in the order and wording Instruction 16/2020 Art. 9 sets. Once the authority has accepted the document and its printout is stored, these are the stored bytes, the same every time, and never a fresh render; before then it is rendered on request. For a taxpayer whose country transmits a document before it is printed and whose receipts efis renders, the printout is the receipt in that country's own receipt layout instead, as its paper prints it: efis's composition of the coupon sealed at issue, with its security code and QR code, marked OFFLINE where the paper is. Then 409 receipt_not_printed while the receipt waits for the authority's answer, 409 receipt_refused when the authority refused it, and 409 receipt_render_unavailable when efis cannot compose it as the paper prints it.",
         "operationId": "PrintDocument",
         "parameters": [
           {
