@@ -52,6 +52,18 @@ msgstr ""
 #. module: metanow_fiscalization
 #. odoo-python
 #: code:addons/metanow_fiscalization/models/account_move_receipt.py:0
+msgid "%(move)s: efis cannot print this Kosovo document yet. Try again later."
+msgstr ""
+
+#. module: metanow_fiscalization
+#. odoo-python
+#: code:addons/metanow_fiscalization/models/account_move_receipt.py:0
+msgid "%(move)s: efis did not return the receipt's PDF."
+msgstr ""
+
+#. module: metanow_fiscalization
+#. odoo-python
+#: code:addons/metanow_fiscalization/models/account_move_receipt.py:0
 msgid "%(move)s: the authority refused this receipt; it is not a fiscal document and is not printed."
 msgstr ""
 

@@ -174,6 +174,38 @@ class InvoicePdfTests(unittest.TestCase):
             report(env, {42: receipt})._render_qweb_pdf_prepare_streams("account.account_invoices", {}, [42])
         self.assertEqual(seen, [])
 
+    def test_efis_unable_to_print_a_kosovo_receipt_yet_is_said_plainly_and_nothing_else_prints(self):
+        # efis answers 409 receipt_render_unavailable for a Kosovo document until the official ATK
+        # logo arrives with the certification documents (deliberate). Print and Send say so in a
+        # sentence, with efis's code, and never fall back to Odoo's layout.
+        unavailable = (409, {"code": "receipt_render_unavailable", "retryable": False, "authorityCode": None,
+                             "detail": "the ATK logo is not installed."})
+        env = environment()
+        owner = test_kosovo_invoice.company(env, opener=support.FakeOpener(unavailable))
+        receipt = test_kosovo_invoice.fiscalised(env, owner, metanow_fiscal_xk_verdict=kosovo.FISCALISED)
+        printer = report(env, {42: receipt})
+        with self.assertRaises(fake_odoo.UserError) as raised:
+            printer._render_qweb_pdf_prepare_streams("account.account_invoices", {}, [42])
+        message = str(raised.exception)
+        self.assertIn("efis cannot print this Kosovo document yet", message)
+        self.assertIn("receipt_render_unavailable", message)
+        self.assertFalse(hasattr(printer, "rendered"), "Odoo's layout was rendered in its place")
+
+    def test_other_refusals_of_a_kosovo_pdf_are_said_in_a_sentence(self):
+        for code, words in (("receipt_not_printed", "waiting for the authority's answer"),
+                            ("receipt_refused", "the authority refused this receipt"),
+                            ("internal_error", "efis did not return the receipt's PDF")):
+            with self.subTest(code=code):
+                env = environment()
+                answer = (409 if code != "internal_error" else 500,
+                          {"code": code, "retryable": False, "authorityCode": None})
+                owner = test_kosovo_invoice.company(env, opener=support.FakeOpener(answer))
+                receipt = test_kosovo_invoice.fiscalised(env, owner, metanow_fiscal_xk_verdict=kosovo.OFFLINE)
+                with self.assertRaises(fake_odoo.UserError) as raised:
+                    receipt._metanow_fiscal_efis_pdf()
+                self.assertIn(words, str(raised.exception))
+                self.assertIn(code, str(raised.exception))
+
     def test_a_kosovo_invoice_efis_refused_before_numbering_prints_in_odoos_layout(self):
         # As in Albania: no fiscal document exists, the invoice goes back to draft.
         env, receipt, seen = self._kosovo(metanow_fiscal_state=outcome.REFUSED, metanow_fiscal_document_id=False,

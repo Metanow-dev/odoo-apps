@@ -60,6 +60,18 @@ msgstr "%(move)s: faktura %(original)s nije fiskalizovana preko efis, pa se još
 #. module: metanow_fiscalization
 #. odoo-python
 #: code:addons/metanow_fiscalization/models/account_move_receipt.py:0
+msgid "%(move)s: efis cannot print this Kosovo document yet. Try again later."
+msgstr "%(move)s: efis još ne može da odštampa ovaj kosovski dokument. Pokušajte ponovo kasnije."
+
+#. module: metanow_fiscalization
+#. odoo-python
+#: code:addons/metanow_fiscalization/models/account_move_receipt.py:0
+msgid "%(move)s: efis did not return the receipt's PDF."
+msgstr "%(move)s: efis nije vratio PDF kupona."
+
+#. module: metanow_fiscalization
+#. odoo-python
+#: code:addons/metanow_fiscalization/models/account_move_receipt.py:0
 msgid "%(move)s: the authority refused this receipt; it is not a fiscal document and is not printed."
 msgstr "%(move)s: organ je odbio ovaj kupon; on nije fiskalni dokument i ne štampa se."
 
