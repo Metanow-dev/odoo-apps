@@ -66,6 +66,8 @@ PROJECT="efis-odoo-ci-${CI_JOB_ID:-local-$$}"
 compose() { docker compose -p "$PROJECT" --project-directory . -f ci/efis-compose.yml -f ci/compose.odoo.yml "$@"; }
 trap 'compose --profile odoo logs --no-color migrate api worker mock-cis > odoo-install-efis.log 2>&1 || true; compose --profile odoo down -v --remove-orphans > /dev/null 2>&1 || true' EXIT
 
+# db-roles runs efis's role script from an image of this repository (ci/Dockerfile.dbroles).
+compose build db-roles
 compose up -d api worker mock-cis
 healthy() { [ "$(docker inspect -f '{{.State.Health.Status}}' "$(compose ps -q "$1")" 2>/dev/null)" = healthy ]; }
 tries=0
