@@ -33,7 +33,7 @@ variables:
   # commit); both carry the whole code base and serve both countries, and the tenant's country
   # decides which rules a document follows. The install job runs Albania's and provisions a
   # Kosovo business beside the Albanian ones.
-  EFIS_IMAGE: "cloud3.cloud-blueberry.com/efis/efis/al:b5d5dde36a3624cb78763f1ca9b6259ca83eecca"
+  EFIS_IMAGE: "cloud3.cloud-blueberry.com/efis/efis/al:ffdbe148420277711d8b164a2f3e6368e35ed7a8"
   # Odoo 19.0. The platform (metanow/odoo-platform) runs this series by digest
   # sha256:c30b26d599d06c2fe9ce5c215725f034ad7636326b4f9ce2469eabb5e59ea1a3, which is what
   # odoo:19.0 was when this branch was made.
