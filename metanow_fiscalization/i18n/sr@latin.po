@@ -59,6 +59,18 @@ msgstr "%(move)s: faktura %(original)s nije fiskalizovana preko efis, pa se još
 
 #. module: metanow_fiscalization
 #. odoo-python
+#: code:addons/metanow_fiscalization/models/account_move_receipt.py:0
+msgid "%(move)s: the authority refused this receipt; it is not a fiscal document and is not printed."
+msgstr "%(move)s: organ je odbio ovaj kupon; on nije fiskalni dokument i ne štampa se."
+
+#. module: metanow_fiscalization
+#. odoo-python
+#: code:addons/metanow_fiscalization/models/account_move_receipt.py:0
+msgid "%(move)s: the receipt is waiting for the authority's answer; print it once efis has it."
+msgstr "%(move)s: kupon čeka odgovor organa; odštampajte ga kada ga efis dobije."
+
+#. module: metanow_fiscalization
+#. odoo-python
 #: code:addons/metanow_fiscalization/efis/kosovo.py:0
 msgid "A Kosovo receipt is written in %(currencies)s, not in %(currency)s."
 msgstr "Kosovski kupon se izdaje u %(currencies)s, a ne u %(currency)s."
@@ -135,8 +147,8 @@ msgstr "Prazno znači kod kategorije proizvoda."
 #. module: metanow_fiscalization
 #: model:ir.model.fields,help:metanow_fiscalization.field_res_company__metanow_fiscal_xk_sef_identifier
 #: model:ir.model.fields,help:metanow_fiscalization.field_res_config_settings__metanow_fiscal_xk_sef_identifier
-msgid "Enter it exactly as efis shows it."
-msgstr "Unesite ga tačno onako kako ga efis prikazuje."
+msgid "Filled in from efis. Typed only where efis names none, exactly as efis shows it."
+msgstr "Popunjava se iz efis. Unosi se samo kada ga efis ne navodi, tačno onako kako ga efis prikazuje."
 
 #. module: metanow_fiscalization
 #: model:ir.model.fields.selection,name:metanow_fiscalization.selection__account_move__metanow_fiscal_xk_verdict__fiscalised
@@ -320,8 +332,8 @@ msgstr "Odluka o štampanju"
 
 #. module: metanow_fiscalization
 #: model_terms:ir.ui.view,arch_db:metanow_fiscalization.res_config_settings_view_form_metanow_fiscal
-msgid "Printed on every Kosovo fiscal receipt. Enter it exactly as efis shows it; without it a sale is refused before it is issued."
-msgstr "Štampa se na svakom kosovskom fiskalnom kuponu. Unesite ga tačno onako kako ga efis prikazuje; bez njega se prodaja odbija pre izdavanja."
+msgid "Printed on every Kosovo fiscal receipt. Filled in from efis; typed only where efis names none, exactly as efis shows it. Without it a sale is refused before it is issued."
+msgstr "Štampa se na svakom kosovskom fiskalnom kuponu. Popunjava se iz efis; unosi se samo kada ga efis ne navodi, tačno onako kako ga efis prikazuje. Bez njega se prodaja odbija pre izdavanja."
 
 #. module: metanow_fiscalization
 #: model_terms:ir.ui.view,arch_db:metanow_fiscalization.view_move_form_metanow_fiscal
@@ -374,6 +386,18 @@ msgstr "Odbijeno"
 #: model_terms:ir.ui.view,arch_db:metanow_fiscalization.res_config_settings_view_form_metanow_fiscal
 msgid "SEF identifier"
 msgstr "SEF identifikator"
+
+#. module: metanow_fiscalization
+#: model:ir.model.fields,field_description:metanow_fiscalization.field_res_company__metanow_fiscal_xk_sef_from_efis
+#: model:ir.model.fields,field_description:metanow_fiscalization.field_res_config_settings__metanow_fiscal_xk_sef_from_efis
+msgid "SEF identifier from efis"
+msgstr "SEF identifikator iz efis"
+
+#. module: metanow_fiscalization
+#: model:ir.model.fields,help:metanow_fiscalization.field_res_company__metanow_fiscal_xk_sef_from_efis
+#: model:ir.model.fields,help:metanow_fiscalization.field_res_config_settings__metanow_fiscal_xk_sef_from_efis
+msgid "efis named the SEF identifier the last time its business profile was read."
+msgstr "efis je naveo SEF identifikator kada je poslednji put pročitan profil poslovanja."
 
 #. module: metanow_fiscalization
 #: model:ir.model.fields,help:metanow_fiscalization.field_account_move__metanow_fiscal_xk_qr

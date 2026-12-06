@@ -6,7 +6,7 @@ from types import SimpleNamespace
 
 import fake_odoo
 import support
-from metanow_fiscalization.efis import outcome
+from metanow_fiscalization.efis import kosovo, outcome
 from metanow_fiscalization.efis.client import EfisClient
 from metanow_fiscalization.models.account_move_receipt import AccountMoveReceipt
 from metanow_fiscalization.models.ir_actions_report import IrActionsReport
@@ -129,14 +129,59 @@ class InvoicePdfTests(unittest.TestCase):
         self.assertEqual(printer._render_qweb_pdf_prepare_streams("r", {}, [42])[42]["stream"].getvalue(), b"odoo")
         self.assertEqual(seen, [])
 
-    def test_a_kosovo_receipt_keeps_its_block_in_odoos_layout(self):
-        # Until efis serves the receipt's own layout from /v1/documents/{id}/pdf.
-        env = environment()
-        owner = test_kosovo_invoice.company(env)
-        receipt = test_kosovo_invoice.fiscalised(env, owner, state="posted")
-        self.assertFalse(receipt._metanow_fiscal_prints_with_efis())
-        self.assertIsNone(receipt._metanow_fiscal_print_refusal())
+    # efis MR !76: /v1/documents/{id}/pdf answers a Kosovo document in the Kosovo receipt layout,
+    # so an invoice issued as a receipt prints as efis's PDF once efis says it may be printed.
 
+    def _kosovo(self, answers=(), **overrides):
+        env = environment()
+        seen = []
+        queue = list(answers)
+
+        def opener(request, data=None, timeout=None):
+            seen.append(request.full_url)
+            return queue.pop(0)
+
+        owner = test_kosovo_invoice.company(env, opener=opener)
+        receipt = test_kosovo_invoice.fiscalised(env, owner, **overrides)
+        return env, receipt, seen
+
+    def test_a_fiscalised_kosovo_receipt_prints_as_efis_pdf(self):
+        for verdict in (kosovo.FISCALISED, kosovo.OFFLINE):
+            with self.subTest(verdict=verdict):
+                env, receipt, seen = self._kosovo([_PdfAnswer(PDF)], metanow_fiscal_xk_verdict=verdict)
+                self.assertTrue(receipt._metanow_fiscal_prints_with_efis())
+                self.assertIsNone(receipt._metanow_fiscal_print_refusal())
+                streams = report(env, {42: receipt})._render_qweb_pdf_prepare_streams("account.account_invoices", {}, [42])
+                self.assertEqual(streams[42]["stream"].getvalue(), PDF)
+                self.assertEqual(seen, ["https://efis.example.invalid/v1/documents/d-17/pdf"])
+
+    def test_a_kosovo_receipt_waiting_for_the_answer_is_not_printed(self):
+        for overrides in (dict(metanow_fiscal_xk_verdict=kosovo.WAIT), dict(metanow_fiscal_xk_verdict=False),
+                          dict(metanow_fiscal_state=outcome.TO_SEND, metanow_fiscal_document_id=False)):
+            with self.subTest(**overrides):
+                env, receipt, seen = self._kosovo(**overrides)
+                self.assertFalse(receipt._metanow_fiscal_prints_with_efis())
+                self.assertIsNotNone(receipt._metanow_fiscal_print_refusal())
+                with self.assertRaises(fake_odoo.UserError):
+                    report(env, {42: receipt})._render_qweb_pdf_prepare_streams("account.account_invoices", {}, [42])
+                self.assertEqual(seen, [])
+
+    def test_a_kosovo_receipt_the_authority_refused_is_not_printed(self):
+        env, receipt, seen = self._kosovo(metanow_fiscal_xk_verdict=kosovo.REFUSED, metanow_fiscal_state=outcome.REJECTED)
+        self.assertFalse(receipt._metanow_fiscal_prints_with_efis())
+        self.assertIn("refused", receipt._metanow_fiscal_print_refusal())
+        with self.assertRaises(fake_odoo.UserError):
+            report(env, {42: receipt})._render_qweb_pdf_prepare_streams("account.account_invoices", {}, [42])
+        self.assertEqual(seen, [])
+
+    def test_a_kosovo_invoice_efis_refused_before_numbering_prints_in_odoos_layout(self):
+        # As in Albania: no fiscal document exists, the invoice goes back to draft.
+        env, receipt, seen = self._kosovo(metanow_fiscal_state=outcome.REFUSED, metanow_fiscal_document_id=False,
+                                          metanow_fiscal_number=False, metanow_fiscal_security_code=False)
+        self.assertIsNone(receipt._metanow_fiscal_print_refusal())
+        streams = report(env, {42: receipt})._render_qweb_pdf_prepare_streams("account.account_invoices", {}, [42])
+        self.assertEqual(streams[42]["stream"].getvalue(), b"odoo")
+        self.assertEqual(seen, [])
 
 if __name__ == "__main__":
     unittest.main()
