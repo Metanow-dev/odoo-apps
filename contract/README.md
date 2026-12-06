@@ -21,8 +21,9 @@ whole code base and serve both countries; the install job uses Albania's. The un
 the module's requests against the OpenAPI copy, and the `install` job runs the module against
 that image.
 
-Current version: efis commit `b5d5dde36a3624cb78763f1ca9b6259ca83eecca` (develop, 2026-12-06,
-the merge of efis MR !76, `feat/profile-currency-sef-ks-pdf`). Of the copies, only the OpenAPI
+Current version: efis commit `ffdbe148420277711d8b164a2f3e6368e35ed7a8` (develop, 2026-12-06,
+the merge of efis MR !77, a CI-only fix on top of MR !76, `feat/profile-currency-sef-ks-pdf`,
+whose develop pipeline built no image). Of the copies, only the OpenAPI
 document changed from !73: `nationalCurrency` in the country profile, `sefIdentifier` on
 `GET /v1/business/profile` (readable with the business's own credential), and the Kosovo receipt
 layout on `GET /v1/documents/{id}/pdf`.
