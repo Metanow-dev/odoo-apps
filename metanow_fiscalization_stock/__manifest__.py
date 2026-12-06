@@ -1,6 +1,6 @@
 {
     "name": "Faturë shoqëruese me efis",
-    "summary": "Issue Albania's warehouse transfer notes and transport invoices for Odoo stock transfers through efis.",
+    "summary": "Albania: issue warehouse transfer notes and transport invoices for Odoo stock transfers through efis. Installs safely for Kosovo, where it issues nothing.",
     "description": """
 The warehouse transfer note (faturë shoqëruese) for Odoo stock transfers in Albania, through efis,
 an external service by Metanow (https://metanow.com). An add-on to "Fiskalizimi me efis".
