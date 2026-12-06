@@ -141,8 +141,10 @@
                     <!-- Where documents reach the authority before they are printed (Kosovo). -->
                     <field name="metanow_fiscal_receipts_first" invisible="1"/>
                     <setting invisible="not metanow_fiscal_receipts_first" string="SEF identifier"
-                             help="Printed on every Kosovo fiscal receipt. Enter it exactly as efis shows it; without it a sale is refused before it is issued.">
-                        <field name="metanow_fiscal_xk_sef_identifier"/>
+                             help="Printed on every Kosovo fiscal receipt. Filled in from efis; typed only where efis names none, exactly as efis shows it. Without it a sale is refused before it is issued.">
+                        <field name="metanow_fiscal_xk_sef_from_efis" invisible="1"/>
+                        <!-- Filled in from efis, read-only, where efis names it (efis MR !76). -->
+                        <field name="metanow_fiscal_xk_sef_identifier" readonly="metanow_fiscal_xk_sef_from_efis"/>
                     </setting>
                     <setting invisible="not metanow_fiscal_receipts_first" string="Invoices as receipts"
                              help="An invoice is issued as a receipt without a buyer. Its sale location and business unit address, which every receipt states.">
