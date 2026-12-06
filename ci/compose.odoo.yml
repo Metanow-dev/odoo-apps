@@ -9,10 +9,14 @@
 services:
   # efis's db-roles service applies its deploy/postgres/app-role.sql, which its compose file mounts
   # from efis's own tree. This repository carries those two files as copies (ci/efis-postgres,
-  # contract/README.md), mounted at the same place.
+  # contract/README.md), baked into the image (ci/Dockerfile.dbroles) because the job's Docker
+  # daemon sees no bind-mounted file; efis's mount is left empty and unused.
   db-roles:
-    volumes:
-      - ./ci/efis-postgres:/opt/efis/postgres:ro
+    image: efis-odoo-ci-db-roles:local
+    build:
+      context: .
+      dockerfile: ci/Dockerfile.dbroles
+    entrypoint: ["sh", "/opt/efis-ci/postgres/apply-app-role.sh"]
 
   odoo-db:
     image: postgres:17
