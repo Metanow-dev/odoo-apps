@@ -299,6 +299,33 @@ class AccountMoveReceipt(models.Model):
             values[kosovo.KIND] = kosovo.SALE
         return values
 
+    # ------------------------------------------------------------------ the printed receipt
+
+    # Since efis MR !76, GET /v1/documents/{id}/pdf answers a Kosovo document in the Kosovo receipt
+    # layout: efis's composition of the coupon sealed at issue, marked OFFLINE where the paper is.
+    # It prints only what efis's print decision allows (409 receipt_not_printed while the answer is
+    # awaited, 409 receipt_refused once refused), so the invoice prints the same way.
+
+    def _metanow_fiscal_receipt_printable(self):
+        """True when efis numbered the receipt and its print decision says it may be printed."""
+        self.ensure_one()
+        return (bool(self.metanow_fiscal_document_id)
+                and self[kosovo.INVOICE_VERDICT] in (kosovo.FISCALISED, kosovo.OFFLINE))
+
+    def _metanow_fiscal_receipt_print_refusal(self):
+        """Why this invoice issued as a receipt cannot be printed now, or None. As for any fiscal
+        invoice, Odoo's layout is never printed in the place of the receipt."""
+        self.ensure_one()
+        if self[kosovo.INVOICE_VERDICT] == kosovo.REFUSED or self.metanow_fiscal_state == outcome.REJECTED:
+            return self.env._(
+                "%(move)s: the authority refused this receipt; it is not a fiscal document and is not printed.",
+                move=self.name)
+        if self.metanow_fiscal_state and self.metanow_fiscal_state != outcome.REFUSED                 and not self._metanow_fiscal_receipt_printable():
+            return self.env._(
+                "%(move)s: the receipt is waiting for the authority's answer; print it once efis has it.",
+                move=self.name)
+        return None
+
     def _metanow_fiscal_xk_say(self, problem):
         """One of the receipt builder's refusals, in the reader's language (as the till says it)."""
         if isinstance(problem, kosovo.Problem):
