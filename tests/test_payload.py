@@ -244,6 +244,22 @@ class PayloadTests(unittest.TestCase):
         with self.assertRaises(PayloadInvalid):
             build(support.invoice(currency="EUR", company_currency="EUR"), support.config(), support.profile())
 
+    def test_the_national_currency_is_the_one_the_profile_names(self):
+        # efis MR !76: the profile names it (nationalCurrency); the builder no longer states ALL.
+        profile = support.profile()
+        profile.document["nationalCurrency"] = "EUR"
+        payload = build(support.invoice(currency="EUR", company_currency="EUR"), support.config(), profile)
+        self.assertNotIn("currency", payload["payments"][0])
+        with self.assertRaises(PayloadInvalid):
+            build(support.invoice(), support.config(), profile)
+
+    def test_a_profile_naming_no_national_currency_is_refused_not_guessed(self):
+        profile = support.profile()
+        del profile.document["nationalCurrency"]
+        with self.assertRaises(PayloadInvalid) as raised:
+            build(support.invoice(), support.config(), profile)
+        self.assertTrue(any("national currency" in problem for problem in raised.exception.problems))
+
     def test_rate_not_in_the_profile_is_refused(self):
         taxed = support.line(price_total=230.0, taxes=[{"amount_type": "percent", "amount": 15.0, "exemption": False}])
         with self.assertRaises(PayloadInvalid):

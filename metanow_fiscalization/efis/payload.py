@@ -37,12 +37,11 @@ CORRECTION_KINDS = (CORRECTIVE, CREDIT)
 
 # This builder is the one for a country whose documents are printed first and registered
 # afterwards (the profile does not set sendBeforePrint), which efis serves for Albania. Its
-# national currency is left implicit by efis and by the authority's request, and efis's profile
-# publishes only the foreign currencies (payments.currency), so this builder states the one it
-# accepts here. A country whose documents go to the authority before they are printed has its
-# own builder (kosovo.build), which reads its currency from the profile; restore and relink take
-# the company's currency, and neither reads this.
-NATIONAL_CURRENCY = "ALL"
+# national currency is the one the country profile names (nationalCurrency, efis MR !76); the
+# authority's request leaves it implicit, and the profile's foreign-currency list
+# (payments.currency) does not contain it. A country whose documents go to the authority before
+# they are printed has its own builder (kosovo.build); restore and relink take the company's
+# currency, and neither reads this.
 
 # The payment methods efis reads as a credit transfer (UNCL 4461 code 30), the only means an
 # account to pay into belongs to (efis UblInvoice.PaymentMeansCode; EN 16931 BG-17). efis refuses
@@ -105,10 +104,17 @@ def build(invoice, config, profile):
     sign = -1 if invoice.get("corrects") is not None else 1
 
     # The profile's currency list is the authority's foreign-currency codes and does not contain
-    # the lek: a lek invoice carries no Currency element, and efis reads an absent payment
-    # currency as the national one (DocumentContracts.PaymentInput, CanonicalDraft.NationalCurrency).
+    # the national one: an invoice in it carries no Currency element, and efis reads an absent
+    # payment currency as the national one (DocumentContracts.PaymentInput,
+    # CanonicalDraft.NationalCurrency). Which currency that is, the profile says; a profile read
+    # before efis named it is refused rather than guessed, and the configuration check reads it again.
+    national = profile.national_currency()
     currency = _text(invoice.get("currency"))
-    if currency != _text(invoice.get("company_currency")) or currency != NATIONAL_CURRENCY:
+    if national is None:
+        problems.append(
+            "Profili i vendit nga efis nuk e emërton monedhën kombëtare; kontrolloni konfigurimin. "
+            "/ efis's country profile names no national currency; run the configuration check.")
+    elif currency != _text(invoice.get("company_currency")) or currency != national:
         problems.append(
             "Faturat në monedhë të huaj nuk fiskalizohen ende nga ky modul. "
             "/ Invoices in a foreign currency are not fiscalised by this module yet.")

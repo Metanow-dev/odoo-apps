@@ -105,6 +105,7 @@ def kosovo_layout():
 # look like the archived contract's; the module reads whatever efis serves.
 PROFILE_DOCUMENT = {
     "country": "AL",
+    "nationalCurrency": "ALL",
     "version": "test",
     "contract": "test",
     "limits": {},
