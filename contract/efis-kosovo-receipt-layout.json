@@ -1,0 +1,158 @@
+{
+  "country": "XK",
+  "version": "2026-12-03.1",
+  "status": "draft",
+  "note": "The printed Kosovo receipt as data (DEV-2583). Order, wording and sizes live here, not in code: Annex F fixes them, and when it is read the change is an edit of this file. Every value cites its source; a value marked pending is a working assumption and must be confirmed against Annex F before certification. See README.md.",
+  "pending": "Annex F itself (Spec 01-06-1967, receipt samples) is not in this repository and was not on the machine this was written on. Every pending note below marks an element the renderer places because Spec Art. 28, AI MF 01/2026 Art. 39 or DEV-2583 requires it, in an order no read of Annex F confirms.",
+
+  "charset": {
+    "name": "cp1252",
+    "escPosCodePage": 16,
+    "source": "Epson ESC/POS ESC t n: n=16 selects WPC1252. CP1252 carries e-diaeresis, c-cedilla and their capitals as single bytes, and is the same set the PDF writer's WinAnsiEncoding draws, so the preview, the PDF and the printer can show no character the other two cannot (DEV-2583: e-diaeresis and c-cedilla print correctly on common printers).",
+    "note": "The euro sign is deliberately unused: it is absent from Latin-1, which the PDF writer emits as bytes. Amounts carry the currency code from spec/profiles/kosovo.json instead."
+  },
+
+  "printer": {
+    "dpi": 203,
+    "charWidthDots": 12,
+    "source": "The resolution and Font A character cell of a 203 dpi ESC/POS thermal printer, the common class. The column counts below are the printable width in dots divided by this cell; the logo's size range in millimetres is checked against its pixel size at this resolution.",
+    "pending": "DEV-2583: confirm against the printer used for certification. A 180 dpi or 300 dpi printer changes both the columns and the logo's pixel size, and both are values here, not in code."
+  },
+
+  "widths": [
+    {
+      "mm": 58,
+      "columns": 32,
+      "source": "58 mm thermal paper, Font A at 203 dpi: the conventional 48 mm of print at 12 dots per character."
+    },
+    {
+      "mm": 80,
+      "columns": 48,
+      "source": "80 mm thermal paper, Font A at 203 dpi: the conventional 72 mm of print at 12 dots per character. The width the transfer-note slip already prints on (DEV-2508 N3)."
+    },
+    {
+      "mm": 100,
+      "columns": 64,
+      "pending": "DEV-2583: 100 mm is the top of the range Spec Art. 28 allows, but no printable width is published for it. 64 columns is 96 mm of print at 12 dots per character; confirm against the printer used for certification."
+    }
+  ],
+  "widthsSource": "Spec Art. 28 (printing), DEV-2583: paper from 58 mm to 100 mm. A width not listed here is refused, never approximated to its nearest neighbour.",
+
+  "logo": {
+    "asset": "rks-mf-logo.pbm",
+    "minWidthMm": 15,
+    "minHeightMm": 8,
+    "maxWidthMm": 20,
+    "maxHeightMm": 10,
+    "source": "DEV-2583: the RKS / Ministry of Finance logo, printed at 15x8 mm to 20x10 mm (Spec Art. 28, Annex F).",
+    "pending": "The official logo file comes from ATK and is not in this repository. The renderer refuses to print a receipt whose layout declares a logo until the asset is installed; it never draws a stand-in, because a receipt carrying an unofficial emblem would fail certification and misstate a state mark."
+  },
+
+  "labels": {
+    "coupon": "e-kupon",
+    "nui": "NUI",
+    "branch": "Njesia",
+    "unitAddress": "Adresa e njësisë",
+    "pos": "POS",
+    "operator": "Operatori",
+    "application": "Aplikacioni",
+    "location": "Vendi",
+    "couponId": "Nr. i kuponit",
+    "verificationNo": "NUIKF",
+    "transactionNo": "Nr. i transaksionit",
+    "referenceNo": "Kuponi origjinal",
+    "cancellationReason": "Arsyeja e anulimit",
+    "time": "Data dhe ora",
+    "discount": "Zbritje",
+    "taxGroups": "Grupet e TVSH",
+    "payments": "Pagesa",
+    "totalNoTax": "Totali pa TVSH",
+    "totalTax": "TVSH",
+    "total": "TOTALI"
+  },
+  "labelsSource": "DEV-2583: the coupon label is the text e-kupon, which Spec Art. 28 and Annex F require on the receipt; a receipt without it fails certification.",
+  "labelsApplicationNote": "DEV-2601: labels.application labels the SEF identifier, the <SEF code>-<developer NUI>-<version> AI MF 01/2026 Art. 39 requires on every receipt (spec/profiles/kosovo.json receipt.sefIdentifier). It is not PosCoupon.ApplicationId, ATK's numeric software id, which Art. 39's element list does not name among the receipt's contents.",
+  "labelsPending": "DEV-2583: the rest are ordinary Albanian terms, the ones this repository's Albanian printout already uses, placed so the layout can be built and read end to end. Annex F fixes the exact wording and diacritics. Replace them here, not in code.",
+  "labelsUnitAddressSource": "DEV-2583: the business unit's address is an element AI MF 01/2026 Art. 39 puts on every receipt (spec/profiles/kosovo.json receipt.mandatoryContent, 'business unit address', from context.businessUnitAddress). ATK's coupon has no field for it, so it is printed only. It is the unit's, not the taxpayer's: seller.address stays the taxpayer's own.",
+  "labelsUnitAddressPending": "DEV-2583: the wording 'Adresa e njësisë' is no source's. It is built from this repository's own Albanian (docs/research/kosovo_atk_letter.md: 'adresa', 'numri i njësisë'), so the row can be read; Annex F's samples fix the label, and whether the address is labelled at all (DEV-2561 question 34, docs/research/kosovo_atk_open_questions.md).",
+  "labelsCancellationReasonSource": "DEV-2578: a cancellation receipt states its reason (Spec 01-06-1967 Art. 25, spec/profiles/kosovo.json receipt.cancellationReasons). The reason printed is the one the cancellation stated, which the coupon builder has already held against that list; this layout neither lists nor checks reasons.",
+  "labelsCancellationReasonPending": "DEV-2578: the wording 'Arsyeja e anulimit' is no source's. It is built from this repository's own Albanian (docs/research/kosovo_atk_letter.md: 'lista e arsyeve të anulimit'). Annex F fixes the label (DEV-2561 question 34, docs/research/kosovo_atk_open_questions.md), and the list itself is still to be transcribed (DEV-2561 question 35): if it turns out to hold codes and Annex F prints their text, the printed form is decided then, as data.",
+
+  "receiptKinds": {
+    "sale": { "caption": "KUPON FISKAL", "couponType": "Sale", "namesOriginal": false },
+    "return": { "caption": "KUPON I KTHIMIT", "couponType": "Return", "namesOriginal": true },
+    "cancel": { "caption": "KUPON I ANULIMIT", "couponType": "Cancel", "namesOriginal": true, "statesReason": true }
+  },
+  "receiptKindsSource": "The coupon types are ATK's own (models.proto CouponType, spec/profiles/kosovo.json): Sale, Cancel, Return, and Cancel and Return name the original coupon.",
+  "receiptKindsReasonSource": "DEV-2578: statesReason marks the kind that prints a cancellation reason. Spec 01-06-1967 Art. 25 requires it of a cancellation (spec/profiles/kosovo.json receipt.cancellationReasons), and the coupon builder refuses a reason on any other kind, so the renderer refuses one too.",
+  "receiptKindsPending": "DEV-2583: Annex F gives a sample per receipt kind and fixes each caption.",
+
+  "formats": {
+    "time": "dd.MM.yyyy HH:mm:ss"
+  },
+  "formatsSource": "The issue time as the receipt states it, in the offset it was stated in. Seconds are printed because the coupon's Time is a second-resolution timestamp (models.proto PosCoupon.Time) and two receipts of the same minute are told apart by it.",
+  "formatsPending": "DEV-2583: Annex F fixes the printed format. The Albanian printout in this repository uses dd.MM.yyyy HH:mm without seconds.",
+
+  "notices": {
+    "offline": "OFFLINE",
+    "copy": "KOPJE E KUPONIT",
+    "notRegisteredYet": "-"
+  },
+  "noticesSource": "docs/design/09-second-jurisdiction.md phase 4 and PrintGate: a receipt the authority has not accepted is printed marked OFFLINE and delivered later by the queue (Spec Art. 26.13, 28.5; AI MF 01/2026 Art. 44). A reprint is marked a copy and is never a second fiscal original.",
+  "copySource": "Technical requirements (doc 03), the fiscal software section: a copy of the original receipt may be printed at any time and must be marked clearly \"KOPJE E KUPONIT\"; the fiscal printing section says the same. The plain \"KOPJE\" in double width is the cash-register rule, not the software one. Decided by Gleni, 2026-11-23 (DEV-2579).",
+  "noticesPending": "DEV-2583: whether Annex F prints OFFLINE alone or inside a sentence, and in which language, is unread.",
+
+  "items": {
+    "groupIdentical": true,
+    "groupBy": ["name", "unitPrice", "unit", "taxRate", "category", "discount"],
+    "lineStyle": "twoLine"
+  },
+  "itemsSource": "DEV-2583: identical items are grouped (Spec Art. 28, AI MF 01/2026 Art. 39). A name, its quantity, price and value do not fit 32 columns on one line, so each item prints its name, then quantity, unit price and line value on the next line, at every width.",
+  "itemsPending": "DEV-2583: the spec's own test for identical is unread. This groupBy list is the conservative reading: two lines group only when every attribute the receipt prints is equal, so grouping can never merge two lines a reader could tell apart. Grouping is print-only; the coupon sent to ATK carries the document's lines unchanged.",
+
+  "blocks": [
+    { "kind": "logo" },
+    { "kind": "text", "value": "labels.coupon", "align": "center", "emphasis": "bold" },
+    { "kind": "text", "value": "caption", "align": "center", "emphasis": "bold" },
+    { "kind": "notice", "notice": "copy", "align": "center", "emphasis": "bold", "when": "copy" },
+    { "kind": "blank" },
+    { "kind": "text", "value": "seller.name", "align": "center", "emphasis": "bold" },
+    { "kind": "text", "value": "seller.address", "align": "center" },
+    { "kind": "pair", "label": "labels.nui", "value": "businessId" },
+    { "kind": "pair", "label": "labels.unitAddress", "value": "businessUnitAddress", "wrap": true },
+    { "kind": "pair", "label": "labels.branch", "value": "branchId" },
+    { "kind": "pair", "label": "labels.pos", "value": "posId" },
+    { "kind": "pair", "label": "labels.application", "value": "sefIdentifier" },
+    { "kind": "pair", "label": "labels.operator", "value": "operatorId" },
+    { "kind": "pair", "label": "labels.location", "value": "location" },
+    { "kind": "rule" },
+    { "kind": "pair", "label": "labels.couponId", "value": "couponId" },
+    { "kind": "pair", "label": "labels.time", "value": "time" },
+    { "kind": "pair", "label": "labels.referenceNo", "value": "referenceNo", "when": "namesOriginal" },
+    { "kind": "pair", "label": "labels.cancellationReason", "value": "cancellationReason", "when": "statesReason", "wrap": true },
+    { "kind": "rule" },
+    { "kind": "items" },
+    { "kind": "rule" },
+    { "kind": "pair", "label": "labels.discount", "value": "totalDiscount", "when": "discounted" },
+    { "kind": "pair", "label": "labels.totalNoTax", "value": "totalNoTax" },
+    { "kind": "taxGroups" },
+    { "kind": "pair", "label": "labels.totalTax", "value": "totalTax" },
+    { "kind": "pair", "label": "labels.total", "value": "total", "emphasis": "bold", "scale": "double" },
+    { "kind": "rule" },
+    { "kind": "payments" },
+    { "kind": "rule" },
+    { "kind": "pair", "label": "labels.verificationNo", "value": "verificationNo" },
+    { "kind": "pair", "label": "labels.transactionNo", "value": "transactionNo" },
+    { "kind": "notice", "notice": "offline", "align": "center", "emphasis": "bold", "when": "offline" },
+    { "kind": "blank" },
+    { "kind": "qr" },
+    { "kind": "blank" }
+  ],
+  "blocksPending": "DEV-2583: this is the order Spec Art. 28's element list and the Albanian printout's order together suggest. Annex F's samples fix it, and reordering is an edit of this list.",
+  "blocksSefSource": "DEV-2601: the SEF identifier stands after the point of sale and before the receipt number, the order AI MF 01/2026 Art. 39's element list gives (spec/profiles/kosovo.json receipt.mandatoryContent: PosId, SEF identifier, receipt number).",
+  "blocksWrapSource": "DEV-2583: wrap is for a value of free length, an address or a stated reason. A pair that fits prints on one row; one that does not prints its label on a row and the value beneath, broken on spaces, so nothing runs off the paper and no word of it is dropped. A pair without wrap keeps its value whole on one row, as a code or an amount must be.",
+  "blocksUnitAddressSource": "DEV-2583: the business unit's address stands after the NUI and before the business unit number, the order AI MF 01/2026 Art. 39's element list gives (spec/profiles/kosovo.json receipt.mandatoryContent: NUI, business unit address, business unit number). Printed on every receipt, so it has no condition.",
+  "blocksUnitAddressPending": "DEV-2583: Art. 39 gives the element's place among the others, not where on the paper Annex F prints it; whether it joins the taxpayer's name and address at the head of the receipt or stays a labelled row is unread (DEV-2561 question 34, docs/research/kosovo_atk_open_questions.md). Moving it is an edit of blocks.",
+  "blocksCancellationReasonPending": "DEV-2578: no source places the reason on the paper. It stands beside the original receipt's number, the other fact only a correcting receipt prints, until Annex F's cancellation sample is read (DEV-2561 question 34, docs/research/kosovo_atk_open_questions.md). Moving it is an edit of blocks.",
+  "blocksSefPending": "DEV-2601: Art. 39 lists the element and its place among the others, not where on the paper Annex F prints it (DEV-2561 question 33, docs/research/kosovo_atk_open_questions.md), and DEV-2561 question 32 still asks ATK for the character set of the identifier's parts. Moving the row is an edit of blocks, not of code."
+}

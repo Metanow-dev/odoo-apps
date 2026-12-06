@@ -1,5 +1,5 @@
 {
-    "name": "AL - Fiskalizimi me efis",
+    "name": "Fiskalizimi me efis",
     "summary": "Albania: fiscalise Odoo customer invoices with the Albanian tax authority (CIS) through efis.",
     "description": """
 Albanian fiscalisation (Fiskalizimi) of Odoo customer invoices, through efis, an external service
@@ -12,7 +12,7 @@ talks to the tax authority. It needs an efis account and pairs with efis using a
 from the efis web app. Nothing is sent until an administrator turns fiscalisation on and pairs the
 company.
 """,
-    "version": "20.0.1.0.3",
+    "version": "20.0.1.3.0",
     "category": "Accounting/Localizations",
     "author": "Metanow",
     "website": "https://metanow.com",
@@ -22,11 +22,15 @@ company.
     "data": [
         "data/ir_cron.xml",
         "views/account_move_views.xml",
+        "views/account_move_reversal_views.xml",
         "views/res_config_settings_views.xml",
         "views/account_journal_views.xml",
         "views/account_tax_views.xml",
+        "views/kosovo_views.xml",
         "views/res_partner_views.xml",
         "views/res_country_views.xml",
+        "views/res_users_views.xml",
+        "views/base_module_uninstall_views.xml",
         "report/report_invoice.xml",
     ],
     "images": [

@@ -6,29 +6,8 @@ from metanow_fiscalization.efis import money
 from metanow_fiscalization.efis.payload import PayloadInvalid, build
 
 
-def _schema_properties(document, name, seen=None):
-    """Every property name reachable from a schema, keyed by schema name."""
-    schemas = document["components"]["schemas"]
-    seen = {} if seen is None else seen
-    if name in seen:
-        return seen
-    schema = schemas[name]
-    seen[name] = set(schema.get("properties", {}))
-    for prop in schema.get("properties", {}).values():
-        for ref in _refs(prop):
-            _schema_properties(document, ref, seen)
-    return seen
-
-
-def _refs(node):
-    if isinstance(node, dict):
-        if "$ref" in node:
-            yield node["$ref"].rsplit("/", 1)[-1]
-        for value in node.values():
-            yield from _refs(value)
-    elif isinstance(node, list):
-        for value in node:
-            yield from _refs(value)
+# The OpenAPI reader lives in support.py: two test modules check their bodies against it.
+_schema_properties = support.schema_properties
 
 
 class MoneyTests(unittest.TestCase):
@@ -59,6 +38,137 @@ class MoneyTests(unittest.TestCase):
         self.assertEqual(money.format_plain(Decimal("100")), "100")
         self.assertEqual(money.format_plain(Decimal("1E+2")), "100")
         self.assertEqual(money.format_plain(Decimal("0.50")), "0.5")
+
+
+class ElectronicTests(unittest.TestCase):
+    def build(self, invoice=None, **config):
+        values = {"einvoice": True}
+        values.update(config)
+        return build(invoice or support.invoice(), support.config(**values), support.profile())
+
+    def with_buyer(self, **overrides):
+        buyer = dict(support.invoice()["buyer"])
+        buyer.update(overrides)
+        return support.invoice(buyer=buyer)
+
+    def test_a_non_cash_invoice_to_a_taxpayer_is_an_e_invoice(self):
+        self.assertIs(self.build()["electronic"], True)
+
+    def test_the_company_can_turn_e_invoices_off(self):
+        self.assertNotIn("electronic", self.build(einvoice=False))
+
+    def test_a_cash_invoice_is_never_an_e_invoice(self):
+        body = self.build(support.invoice(payment_method="BANKNOTE"), device_code="dd123dd123")
+        self.assertNotIn("electronic", body)
+
+    def test_a_buyer_without_a_tax_number_gets_a_fiscal_invoice(self):
+        self.assertNotIn("electronic", self.build(self.with_buyer(identifier=None)))
+        self.assertNotIn("electronic", self.build(support.invoice(buyer=None)))
+
+    def test_a_buyer_named_by_another_identifier_gets_a_fiscal_invoice(self):
+        self.assertNotIn("electronic", self.build(self.with_buyer(identifier="AB123456", identifier_type="passport")))
+
+    def test_the_flag_is_in_efis_request_schema(self):
+        properties = support.openapi()["components"]["schemas"]["SubmitDocumentRequest"]["properties"]
+        self.assertIn("electronic", properties)
+
+
+class EinvoiceFieldsTests(unittest.TestCase):
+    """DEV-2358: what an e-invoice carries beyond the fiscal record (efis DEV-2354)."""
+
+    IBAN = "AL35202111090000000001234567"
+
+    def invoice(self, **overrides):
+        values = {
+            "due_date": "2026-12-10",
+            "customer_reference": "PO-778",
+            "delivery_date": "2026-11-09",
+            "bank": {"iban": "al35 2021 1109 0000 0000 0123 4567", "bic": "sgsbalta", "holder": "Shembull sh.p.k."},
+        }
+        values.update(overrides)
+        return support.invoice(**values)
+
+    def build(self, invoice, **config):
+        values = {"einvoice": True}
+        values.update(config)
+        return build(invoice, support.config(**values), support.profile())
+
+    def test_an_e_invoice_carries_the_due_date_the_account_the_reference_and_the_delivery_date(self):
+        body = self.build(self.invoice())
+        self.assertEqual(body["paymentDueDate"], "2026-12-10")
+        self.assertEqual(body["einvoice"], {
+            "payment": {"accountId": self.IBAN, "serviceProvider": "SGSBALTA", "accountName": "Shembull sh.p.k."},
+            "buyerReference": "PO-778",
+            "delivery": {"date": "2026-11-09"},
+        })
+
+    def test_a_plain_fiscal_invoice_carries_only_the_due_date(self):
+        # DEV-2432: efis tracks payments only on an invoice with a due date.
+        body = self.build(self.invoice(), einvoice=False)
+        self.assertEqual(body["paymentDueDate"], "2026-12-10")
+        self.assertNotIn("einvoice", body)
+
+    def test_a_cash_invoice_carries_no_due_date(self):
+        body = self.build(self.invoice(payment_method="BANKNOTE"), einvoice=False, device_code="dd123dd123")
+        self.assertNotIn("paymentDueDate", body)
+
+    def test_a_plain_credit_note_carries_no_due_date(self):
+        corrects = {"security_code": support.SECURITY_CODE, "issued_at": "2026-10-20T10:15:00+02:00",
+                    "kind": "credit", "electronic": False}
+        body = self.build(self.invoice(corrects=corrects), einvoice=False)
+        self.assertNotIn("paymentDueDate", body)
+
+    def test_a_due_date_that_is_not_a_date_is_refused(self):
+        with self.assertRaises(PayloadInvalid):
+            self.build(self.invoice(due_date="10/12/2026"), einvoice=False)
+
+    def test_what_odoo_does_not_have_is_left_out(self):
+        body = self.build(self.invoice(due_date=None, customer_reference=None, delivery_date=None, bank=None))
+        self.assertIs(body["electronic"], True)
+        self.assertNotIn("paymentDueDate", body)
+        self.assertNotIn("einvoice", body)
+
+    def test_an_account_belongs_only_to_a_credit_transfer(self):
+        from metanow_fiscalization.efis.payload import _einvoice_fields
+        _, part, problems = _einvoice_fields(self.invoice(customer_reference=None, delivery_date=None), "COMPENSATION")
+        self.assertEqual(problems, [])
+        self.assertIsNone(part)
+
+    def test_an_account_efis_would_refuse_is_refused_before_posting(self):
+        with self.assertRaises(PayloadInvalid) as bad_iban:
+            self.build(self.invoice(bank={"iban": "AL35202111090000000001234568"}))
+        self.assertIn("IBAN", str(bad_iban.exception))
+        with self.assertRaises(PayloadInvalid) as bad_bic:
+            self.build(self.invoice(bank={"iban": self.IBAN, "bic": "SGS"}))
+        self.assertIn("BIC", str(bad_bic.exception))
+
+    def test_every_e_invoice_key_sent_is_a_property_efis_publishes(self):
+        document = support.openapi()
+        properties = _schema_properties(document, "SubmitDocumentRequest")
+        body = self.build(self.invoice())
+        self.assertLessEqual(set(body), properties["SubmitDocumentRequest"])
+        self.assertLessEqual(set(body["einvoice"]), properties["EinvoicePart"])
+        self.assertLessEqual(set(body["einvoice"]["payment"]), properties["EinvoicePaymentPart"])
+        self.assertLessEqual(set(body["einvoice"]["delivery"]), properties["EinvoiceDeliveryPart"])
+
+
+class BuyerKindTests(unittest.TestCase):
+    def buyer(self, **overrides):
+        buyer = dict(support.invoice()["buyer"])
+        buyer.update(overrides)
+        return support.invoice(buyer=buyer)
+
+    def test_a_company_is_sent_as_a_business(self):
+        body = build(self.buyer(kind="business", identifier=None), support.config(), support.profile())
+        self.assertEqual(body["buyer"]["kind"], "business")
+
+    def test_a_person_is_left_to_efis_default(self):
+        body = build(self.buyer(kind=None), support.config(), support.profile())
+        self.assertNotIn("kind", body["buyer"])
+
+    def test_an_unknown_kind_is_refused(self):
+        with self.assertRaises(PayloadInvalid):
+            build(self.buyer(kind="individual"), support.config(), support.profile())
 
 
 class PayloadTests(unittest.TestCase):
@@ -133,6 +243,22 @@ class PayloadTests(unittest.TestCase):
     def test_a_company_keeping_books_in_another_currency_is_refused(self):
         with self.assertRaises(PayloadInvalid):
             build(support.invoice(currency="EUR", company_currency="EUR"), support.config(), support.profile())
+
+    def test_the_national_currency_is_the_one_the_profile_names(self):
+        # efis MR !76: the profile names it (nationalCurrency); the builder no longer states ALL.
+        profile = support.profile()
+        profile.document["nationalCurrency"] = "EUR"
+        payload = build(support.invoice(currency="EUR", company_currency="EUR"), support.config(), profile)
+        self.assertNotIn("currency", payload["payments"][0])
+        with self.assertRaises(PayloadInvalid):
+            build(support.invoice(), support.config(), profile)
+
+    def test_a_profile_naming_no_national_currency_is_refused_not_guessed(self):
+        profile = support.profile()
+        del profile.document["nationalCurrency"]
+        with self.assertRaises(PayloadInvalid) as raised:
+            build(support.invoice(), support.config(), profile)
+        self.assertTrue(any("national currency" in problem for problem in raised.exception.problems))
 
     def test_rate_not_in_the_profile_is_refused(self):
         taxed = support.line(price_total=230.0, taxes=[{"amount_type": "percent", "amount": 15.0, "exemption": False}])

@@ -2,7 +2,8 @@
 
 The module talks to efis and to nothing else. It never holds a certificate or a key: pairing
 gives it a credential for one tenant, and every call carries that credential and the tenant's
-id. ROUTES lists every route this client calls; a test checks each against the OpenAPI document.
+id. ROUTES and KOSOVO_ROUTES list every route this client calls; a test checks each against the
+OpenAPI document of the efis it is for (contract/README.md).
 """
 
 import ipaddress
@@ -13,10 +14,59 @@ import urllib.request
 
 PAIR = ("POST", "/v1/pair")
 SUBMIT_DOCUMENT = ("POST", "/v1/documents")
+LIST_DOCUMENTS = ("GET", "/v1/documents")
 GET_DOCUMENT = ("GET", "/v1/documents/{id}")
 GET_PROFILE = ("GET", "/v1/profiles/{country}")
+GET_DOCUMENT_EINVOICE = ("GET", "/v1/documents/{documentId}/einvoice")
+GET_REGISTRY = ("GET", "/v1/registry")
+# The business's profile, read with the company's own credential (efis MR !76): where the country
+# prints a SEF identifier on every receipt (Kosovo), it carries efis's (sefIdentifier).
+GET_BUSINESS_PROFILE = ("GET", "/v1/business/profile")
+LIST_PAYMENTS_RECEIVED = ("GET", "/v1/receivables/{documentId}/payments")
+RECORD_PAYMENT_RECEIVED = ("POST", "/v1/receivables/{documentId}/payments")
+WITHDRAW_PAYMENT_RECEIVED = ("POST", "/v1/receivables/payments/{paymentId}/withdraw")
+LIST_PAYMENT_RECORDS = ("GET", "/v1/einvoices/payment-records")
+CREATE_PAYMENT_RECORD = ("POST", "/v1/einvoices/payment-records")
+LIST_INBOUND = ("GET", "/v1/einvoices/inbound")
+GET_INBOUND = ("GET", "/v1/einvoices/inbound/{id}")
+GET_INBOUND_PDF = ("GET", "/v1/einvoices/inbound/{id}/pdf")
+DECIDE_INBOUND = ("POST", "/v1/einvoices/inbound/{id}/decision")
+SUBMIT_TRANSPORT_DOCUMENT = ("POST", "/v1/transport-documents")
+LIST_TRANSPORT_DOCUMENTS = ("GET", "/v1/transport-documents")
+SUBMIT_TRANSPORT_INVOICE = ("POST", "/v1/transport-invoices")
+LIST_TRANSPORT_INVOICES = ("GET", "/v1/transport-invoices")
+SUBMIT_CASH_DEPOSIT = ("POST", "/v1/cash-deposits")
+LIST_CASH_DEPOSITS = ("GET", "/v1/cash-deposits")
+LIST_WEBHOOKS = ("GET", "/v1/webhooks")
+CREATE_WEBHOOK = ("POST", "/v1/webhooks")
+DISABLE_WEBHOOK = ("POST", "/v1/webhooks/{id}/disable")
+GET_TENANT_HEALTH = ("GET", "/v1/tenants/{id}/health")
+# The printed fiscal document is efis's own PDF (decided 3 Dec 2026): the invoice as Instruction
+# 16/2020 Art. 9 prints it, and the warehouse transfer note (A4, or the 80 mm slip).
+GET_DOCUMENT_PDF = ("GET", "/v1/documents/{id}/pdf")
+GET_TRANSPORT_DOCUMENT_PDF = ("GET", "/v1/transport-documents/{id}/pdf")
 
-ROUTES = (PAIR, SUBMIT_DOCUMENT, GET_DOCUMENT, GET_PROFILE)
+# Where the country sends a document to the authority before it may be printed (the profile's
+# sendBeforePrint flag): what the till may print now, and a copy of a receipt already printed.
+# Neither sends, numbers nor seals anything, so asking again is free. Only the Kosovo till
+# calls them, and the Kosovo efis publishes them (KOSOVO_ROUTES, contract/README.md).
+GET_PRINT_DECISION = ("GET", "/v1/documents/{id}/print-decision")
+COPY_DOCUMENT = ("POST", "/v1/documents/{id}/copies")
+
+ROUTES = (
+    PAIR, SUBMIT_DOCUMENT, LIST_DOCUMENTS, GET_DOCUMENT, GET_PROFILE, GET_DOCUMENT_EINVOICE, GET_REGISTRY,
+    GET_BUSINESS_PROFILE,
+    LIST_PAYMENTS_RECEIVED, RECORD_PAYMENT_RECEIVED, WITHDRAW_PAYMENT_RECEIVED,
+    LIST_PAYMENT_RECORDS, CREATE_PAYMENT_RECORD,
+    LIST_INBOUND, GET_INBOUND, GET_INBOUND_PDF, DECIDE_INBOUND,
+    SUBMIT_TRANSPORT_DOCUMENT, LIST_TRANSPORT_DOCUMENTS, SUBMIT_TRANSPORT_INVOICE, LIST_TRANSPORT_INVOICES,
+    SUBMIT_CASH_DEPOSIT, LIST_CASH_DEPOSITS,
+    LIST_WEBHOOKS, CREATE_WEBHOOK, DISABLE_WEBHOOK, GET_TENANT_HEALTH,
+    GET_DOCUMENT_PDF, GET_TRANSPORT_DOCUMENT_PDF,
+)
+
+# The routes the Kosovo till (metanow_fiscalization_pos) calls: the shared ones and the two above.
+KOSOVO_ROUTES = (PAIR, SUBMIT_DOCUMENT, GET_DOCUMENT, GET_PROFILE, GET_PRINT_DECISION, COPY_DOCUMENT)
 
 USER_AGENT = "metanow_fiscalization"
 
@@ -34,10 +84,18 @@ class EfisUnavailable(Exception):
 
 
 class Response:
-    def __init__(self, status, body, headers=None):
+    """One answer from efis: its status, its body read as JSON, and the bytes it came as.
+
+    `raw` is kept beside the parsed body because a JSON number read through Python's float is
+    no longer the amount efis sealed: 4.50 comes back as 4.5. An amount that is printed as it
+    was sealed is read again from these bytes as a Decimal (kosovo.printed_figures).
+    """
+
+    def __init__(self, status, body, headers=None, raw=None):
         self.status = status
         self.body = body
         self.headers = dict(headers or {})
+        self.raw = raw
 
     def __repr__(self):
         return f"Response({self.status}, {self.body!r})"
@@ -91,17 +149,123 @@ class EfisClient:
             raise ValueError("A document is never sent without an idempotency key.")
         return self._call(SUBMIT_DOCUMENT, {}, body=document, headers={"Idempotency-Key": idempotency_key})
 
+    def list_documents(self, after=None, limit=500):
+        """One page of every document of the business, in the order efis wrote them (DEV-2443)."""
+        return self._call(LIST_DOCUMENTS, {}, query={"limit": limit, "after": after})
+
     def get_document(self, document_id):
         return self._call(GET_DOCUMENT, {"id": document_id})
+
+    def get_document_einvoice(self, document_id):
+        return self._call(GET_DOCUMENT_EINVOICE, {"documentId": document_id})
+
+    # DEV-2432. No X-Acting-* headers: they are a partner key's, and this is the module's credential.
+    def list_payments_received(self, document_id):
+        return self._call(LIST_PAYMENTS_RECEIVED, {"documentId": document_id})
+
+    def record_payment_received(self, document_id, payment):
+        return self._call(RECORD_PAYMENT_RECEIVED, {"documentId": document_id}, body=payment)
+
+    def withdraw_payment_received(self, payment_id):
+        return self._call(WITHDRAW_PAYMENT_RECEIVED, {"paymentId": payment_id})
+
+    # DEV-2434: Instruction 24 payment records. efis filters the list by the day each is due.
+    def list_payment_records(self, due_from, due_to):
+        return self._call(LIST_PAYMENT_RECORDS, {}, query={"dueFrom": due_from, "dueTo": due_to})
+
+    def create_payment_record(self, record):
+        return self._call(CREATE_PAYMENT_RECORD, {}, body=record)
+
+    # DEV-2433: e-invoices suppliers sent to the business, and the buyer's answer to one.
+    def list_inbound(self):
+        return self._call(LIST_INBOUND, {})
+
+    def get_inbound(self, inbound_id):
+        return self._call(GET_INBOUND, {"id": inbound_id})
+
+    def get_document_pdf(self, document_id):
+        """The invoice as efis prints it: the PDF's bytes (Response.body is bytes, not JSON)."""
+        return self._call(GET_DOCUMENT_PDF, {"id": document_id}, raw=True)
+
+    def get_transport_document_pdf(self, document_id, paper="a4"):
+        """The transfer note as efis prints it, on A4 or as the 80 mm slip (paper=slip)."""
+        if paper not in ("a4", "slip"):
+            raise ValueError("paper is a4 or slip")
+        return self._call(GET_TRANSPORT_DOCUMENT_PDF, {"id": document_id}, query={"paper": paper}, raw=True)
+
+    def get_inbound_pdf(self, inbound_id):
+        """The PDF's bytes, as efis serves them (Response.body is bytes, not JSON)."""
+        return self._call(GET_INBOUND_PDF, {"id": inbound_id}, raw=True)
+
+    def decide_inbound(self, inbound_id, decision):
+        if decision not in ("accept", "refuse"):
+            raise ValueError("A decision is accept or refuse.")
+        return self._call(DECIDE_INBOUND, {"id": inbound_id}, body={"decision": decision})
+
+    # DEV-2429: the warehouse transfer note, for the stock add-on (metanow_fiscalization_stock).
+    def submit_transport_document(self, note, idempotency_key):
+        if not idempotency_key:
+            raise ValueError("A transfer note is never sent without an idempotency key.")
+        return self._call(SUBMIT_TRANSPORT_DOCUMENT, {}, body=note, headers={"Idempotency-Key": idempotency_key})
+
+    def list_transport_documents(self):
+        return self._call(LIST_TRANSPORT_DOCUMENTS, {})
+
+    # DEV-2430: the transport invoice, for the same add-on.
+    def submit_transport_invoice(self, invoice, idempotency_key):
+        if not idempotency_key:
+            raise ValueError("A transport invoice is never sent without an idempotency key.")
+        return self._call(SUBMIT_TRANSPORT_INVOICE, {}, body=invoice, headers={"Idempotency-Key": idempotency_key})
+
+    def list_transport_invoices(self):
+        return self._call(LIST_TRANSPORT_INVOICES, {})
+
+    # DEV-2437: Point of Sale cash, for the POS add-on (metanow_fiscalization_pos).
+    def submit_cash_deposit(self, deposit, idempotency_key):
+        if not idempotency_key:
+            raise ValueError("A cash deposit is never sent without an idempotency key.")
+        return self._call(SUBMIT_CASH_DEPOSIT, {}, body=deposit, headers={"Idempotency-Key": idempotency_key})
+
+    def list_cash_deposits(self):
+        return self._call(LIST_CASH_DEPOSITS, {})
+
+    # DEV-1704: the endpoint efis posts events to, and the business's health (its certificate).
+    def list_webhooks(self):
+        return self._call(LIST_WEBHOOKS, {})
+
+    def create_webhook(self, url, events):
+        return self._call(CREATE_WEBHOOK, {}, body={"url": url, "events": list(events)})
+
+    def disable_webhook(self, endpoint_id):
+        return self._call(DISABLE_WEBHOOK, {"id": endpoint_id})
+
+    def get_health(self):
+        return self._call(GET_TENANT_HEALTH, {"id": self.tenant})
+
+    def get_registry(self):
+        return self._call(GET_REGISTRY, {})
+
+    def get_business_profile(self):
+        return self._call(GET_BUSINESS_PROFILE, {})
 
     def get_profile(self, country):
         return self._call(GET_PROFILE, {"country": country}, authenticated=False)
 
-    def _call(self, route, parameters, body=None, headers=None, authenticated=True):
+    def get_print_decision(self, document_id):
+        return self._call(GET_PRINT_DECISION, {"id": document_id})
+
+    def copy_document(self, document_id, operator_code=None):
+        """Ask for a copy of a printed receipt. The operator is who pressed reprint, recorded
+        by efis and never used to decide anything; a till's own credential cannot say otherwise."""
+        return self._call(COPY_DOCUMENT, {"id": document_id}, body={"operatorCode": operator_code})
+
+    def _call(self, route, parameters, body=None, headers=None, authenticated=True, query=None, raw=False):
         method, template = route
         path = template.format(**{key: urllib.parse.quote(str(value), safe="") for key, value in parameters.items()})
+        if query:
+            path += "?" + urllib.parse.urlencode({key: str(value) for key, value in query.items() if value is not None})
         request = urllib.request.Request(self.base_url + path, method=method)
-        request.add_header("Accept", "application/json")
+        request.add_header("Accept", "application/pdf" if raw else "application/json")
         request.add_header("User-Agent", self.user_agent)
         data = None
         if body is not None:
@@ -116,13 +280,14 @@ class EfisClient:
             request.add_header(name, value)
         try:
             with self._open(request, data=data, timeout=self.timeout) as answer:
-                return Response(answer.status, _json(answer.read()), answer.headers.items())
+                content = answer.read()
+                return Response(answer.status, content if raw else _json(content), answer.headers.items(), raw=content)
         except urllib.error.HTTPError as error:
             try:
                 raw = error.read()
             finally:
                 error.close()
-            return Response(error.code, _json(raw), error.headers.items() if error.headers else ())
+            return Response(error.code, _json(raw), error.headers.items() if error.headers else (), raw=raw)
         except (urllib.error.URLError, OSError, ValueError) as error:
             raise EfisUnavailable(str(error)) from error
 

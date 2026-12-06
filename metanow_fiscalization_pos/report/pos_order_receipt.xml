@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- XML IDs in this module are frozen for its life (BUILD_SPEC 10.1). Never rename one.
+
+What AI MF 01/2026 Art. 39 prints on a Kosovo fiscal receipt that only efis can supply: the
+receipt number, the issuer security code, the transaction number, the totals per VAT letter and
+the receipt's totals, the QR code, the OFFLINE notice when the authority was not reached, and the
+copy marker on a reprint. Every value is exactly what efis answered; nothing here numbers or
+seals anything, and a receipt efis refused prints no fiscal block at all, because it is not a
+fiscal document.
+
+The tax block and the totals add nothing up. They are the figures efis read from the coupon it
+sealed at issue and published on the print decision (DEV-2832), stored on the order in the one
+write of that answer: each group's letter and amounts in the order they were sealed, each amount
+printed as the text efis sent, with its sign and its scale, so a return prints positive as it was
+sealed and 4.50 prints 4.50. Where efis published none (a refused receipt, or an efis older than
+DEV-2832), the block is not printed at all; it is never worked out here instead.
+
+The labels, the captions and the OFFLINE notice are the printed Kosovo layout's own
+(spec/kosovo/receipt-layout/receipt.json). A test reads that file and fails if a word here is
+not the word it holds, so the wording is changed there and not here. The copy marker is not one
+of them: efis returns the words a copy prints, and they are printed as they came.
+
+They are fixed legal text and are never translated (DEV-2585): t-translation="off" keeps every
+word of this block out of the module's catalogue, so the receipt prints byte for byte the same
+whatever language the cashier's Odoo speaks. A test fails if the attribute goes, or if any of
+these words turns up as a term in i18n/.
+
+The block is written once, over plain values (`fiscal`: a dict, never a record), and reached two
+ways. pos_receipt_fiscal_block_metanow_fiscal_xk takes the order as a record and is called with
+t-call, as it always was. pos_order_receipt_metanow_fiscal_xk puts it on the point-of-sale
+receipt itself: Odoo 20 prints the till's receipt from the server template
+point_of_sale.pos_order_receipt, which it renders both in Python (a receipt mailed or printed from
+the back office) and in the till's browser (registerPythonTemplate, which converts a small Python
+subset to JavaScript by rewriting the text). So the block is inserted before that template's
+name="before-footer" anchor, reads the order and the company as the dicts that template is handed,
+and is written in that subset only: .get('key') with one argument, == and or, len() of a list,
+dict and list literals; no `in`, no method call, no .get with a default, nothing that reads
+differently in JavaScript. The till is handed the fields it needs as it is handed every other
+order field (POS_FIELDS, and the company's SEF identifier), the tax groups and the totals already
+parsed (DEV-2832 follow-up), and the template the block lives in is loaded with Odoo's own
+(ir.ui.view._get_xml_ids_to_load).
+
+Each value is written with t-out, which escapes it. Odoo 20's QWeb no longer knows t-esc: it
+warns "Unknown directives" and renders the span empty, so a receipt printed with t-esc carried no
+number, no NUIKF and no copy marker. A test refuses t-esc anywhere in this module. -->
+<odoo>
+    <!-- The block itself, over plain values. `fiscal` holds: verdict, kind, copy_marker, sef,
+         number, security_code, registration_code, qr_src (each a string, or false), tax_groups
+         (a list of {letter, taxable, tax}, empty when efis published none) and totals
+         ({untaxed, tax, total}, or a false value when efis published none). -->
+    <template id="pos_receipt_fiscal_values_metanow_fiscal_xk">
+        <div class="metanow-fiscal-xk" t-if="fiscal['verdict'] == 'fiscalised' or fiscal['verdict'] == 'offline'"
+             t-translation="off">
+            <div class="metanow-fiscal-xk-coupon">e-kupon</div>
+            <div class="metanow-fiscal-xk-caption">
+                <t t-if="fiscal['kind'] == 'sale'">KUPON FISKAL</t>
+                <t t-elif="fiscal['kind'] == 'return'">KUPON I KTHIMIT</t>
+                <t t-elif="fiscal['kind'] == 'cancel'">KUPON I ANULIMIT</t>
+            </div>
+            <div t-if="fiscal['copy_marker']" class="metanow-fiscal-xk-copy">
+                <span t-out="fiscal['copy_marker']"/>
+            </div>
+            <div t-if="fiscal['totals']" class="metanow-fiscal-xk-total-untaxed">
+                Totali pa TVSH: <span t-out="fiscal['totals']['untaxed']"/>
+            </div>
+            <div t-if="len(fiscal['tax_groups'])" class="metanow-fiscal-xk-tax-groups">
+                <div>Grupet e TVSH</div>
+                <div t-foreach="fiscal['tax_groups']" t-as="tax_group">
+                    <span t-out="tax_group['letter']"/>
+                    <span t-out="tax_group['taxable']"/>
+                    <span t-out="tax_group['tax']"/>
+                </div>
+            </div>
+            <div t-if="fiscal['totals']" class="metanow-fiscal-xk-total-tax">
+                TVSH: <span t-out="fiscal['totals']['tax']"/>
+            </div>
+            <div t-if="fiscal['totals']" class="metanow-fiscal-xk-total">
+                TOTALI: <span t-out="fiscal['totals']['total']"/>
+            </div>
+            <div>Aplikacioni: <span t-out="fiscal['sef']"/></div>
+            <div>Nr. i kuponit: <span t-out="fiscal['number']"/></div>
+            <div>NUIKF: <span t-out="fiscal['security_code']"/></div>
+            <div t-if="fiscal['registration_code']">
+                Nr. i transaksionit: <span t-out="fiscal['registration_code']"/>
+            </div>
+            <div t-if="fiscal['verdict'] == 'offline'" class="metanow-fiscal-xk-offline">
+                OFFLINE
+            </div>
+            <div t-if="fiscal['qr_src']" class="metanow-fiscal-xk-qr">
+                <img t-att-src="fiscal['qr_src']" alt="QR"
+                     style="width: 30mm; height: 30mm;"/>
+            </div>
+        </div>
+    </template>
+
+    <!-- The block for an order record, called with t-call. -->
+    <template id="pos_receipt_fiscal_block_metanow_fiscal_xk">
+        <t t-set="fiscal" t-value="{
+            'verdict': order.metanow_fiscal_xk_verdict,
+            'kind': order.metanow_fiscal_xk_kind,
+            'copy_marker': order.metanow_fiscal_xk_copy_marker,
+            'sef': order.company_id.metanow_fiscal_xk_sef_identifier,
+            'number': order.metanow_fiscal_xk_number,
+            'security_code': order.metanow_fiscal_xk_security_code,
+            'registration_code': order.metanow_fiscal_xk_registration_code,
+            'qr_src': order.metanow_fiscal_xk_qr_src,
+            'tax_groups': order._metanow_fiscal_xk_tax_groups(),
+            'totals': order._metanow_fiscal_xk_totals(),
+        }"/>
+        <t t-call="metanow_fiscalization_pos.pos_receipt_fiscal_values_metanow_fiscal_xk"/>
+    </template>
+
+    <!-- The block on the point-of-sale receipt, in the till and in the back office alike. The
+         order and the company are the dicts point_of_sale.pos_order_receipt is handed. -->
+    <template id="pos_order_receipt_metanow_fiscal_xk" inherit_id="point_of_sale.pos_order_receipt">
+        <xpath expr="//div[@name='before-footer']" position="before">
+            <t t-set="fiscal" t-value="{
+                'verdict': order.get('metanow_fiscal_xk_verdict'),
+                'kind': order.get('metanow_fiscal_xk_kind'),
+                'copy_marker': order.get('metanow_fiscal_xk_copy_marker'),
+                'sef': company.get('metanow_fiscal_xk_sef_identifier'),
+                'number': order.get('metanow_fiscal_xk_number'),
+                'security_code': order.get('metanow_fiscal_xk_security_code'),
+                'registration_code': order.get('metanow_fiscal_xk_registration_code'),
+                'qr_src': order.get('metanow_fiscal_xk_qr_src'),
+                'tax_groups': order.get('metanow_fiscal_xk_printed_tax_groups') or [],
+                'totals': order.get('metanow_fiscal_xk_printed_totals') or None,
+            }"/>
+            <t t-call="metanow_fiscalization_pos.pos_receipt_fiscal_values_metanow_fiscal_xk"/>
+        </xpath>
+    </template>
+</odoo>

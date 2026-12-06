@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- XML IDs in this module are frozen for its life (BUILD_SPEC 10.1). Never rename one.
+
+The mapping only a till needs: which of the authority's payment types a point-of-sale payment
+method is. The unit, category and VAT mappings an invoice needs too are the base module's
+(metanow_fiscalization, views/kosovo_views.xml). The code is checked against the list efis
+publishes when it is saved; it is not a value this module carries. -->
+<odoo>
+    <record id="pos_payment_method_view_form_metanow_fiscal_xk" model="ir.ui.view">
+        <field name="name">pos.payment.method.form.metanow_fiscal_xk</field>
+        <field name="model">pos.payment.method</field>
+        <field name="inherit_id" ref="point_of_sale.pos_payment_method_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='name']" position="after">
+                <field name="metanow_fiscal_receipts_first" invisible="1"/>
+                <field name="metanow_fiscal_xk_payment_type" invisible="not metanow_fiscal_receipts_first"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

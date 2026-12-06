@@ -1,0 +1,620 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* metanow_fiscalization
+#
+# The base module's Kosovo texts (5 Dec 2026). The rest of the module writes its texts in Albanian
+# and English side by side; its Kosovo parts -- the unit, category and VAT mappings, the invoice
+# issued as a receipt (models/account_move_receipt.py) and the receipt builder's refusals (the
+# literal templates of kosovo.Problem(...) in efis/kosovo.py, as odoo-python terms) -- are English,
+# Odoo's source language, and read in Albanian or Serbian (Latin) from here. They moved from the
+# Point of Sale add-on's catalogue with the mappings, with their texts. The words a receipt prints
+# are fixed legal text and are never a term here (report/report_invoice.xml is
+# t-translation="off"). tests/test_base_i18n.py fails when a Kosovo text of the module is missing
+# here, or a term here has no Albanian or Serbian text.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 20.0-20261112\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-03 12:35+0000\n"
+"PO-Revision-Date: 2026-12-03 12:35+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: metanow_fiscalization
+#. odoo-python
+#: code:addons/metanow_fiscalization/models/mapping.py:0
+msgid "%(label)s: %(code)s is not a code efis publishes."
+msgstr ""
+
+#. module: metanow_fiscalization
+#. odoo-python
+#: code:addons/metanow_fiscalization/models/account_move_receipt.py:0
+msgid "%(move)s: efis would not accept this invoice as a receipt."
+msgstr ""
+
+#. module: metanow_fiscalization
+#. odoo-python
+#: code:addons/metanow_fiscalization/models/account_move_receipt.py:0
+msgid "%(move)s: the credit note refers to no invoice; create it from the invoice with \"Credit note\"."
+msgstr ""
+
+#. module: metanow_fiscalization
+#. odoo-python
+#: code:addons/metanow_fiscalization/models/account_move_receipt.py:0
+msgid "%(move)s: the invoice %(original)s was not fiscalised by efis, so it cannot be taken back yet."
+msgstr ""
+
+#. module: metanow_fiscalization
+#. odoo-python
+#: code:addons/metanow_fiscalization/models/account_move_receipt.py:0
+msgid "%(move)s: efis cannot print this Kosovo document yet. Try again later."
+msgstr ""
+
+#. module: metanow_fiscalization
+#. odoo-python
+#: code:addons/metanow_fiscalization/models/account_move_receipt.py:0
+msgid "%(move)s: efis did not return the receipt's PDF."
+msgstr ""
+
+#. module: metanow_fiscalization
+#. odoo-python
+#: code:addons/metanow_fiscalization/models/account_move_receipt.py:0
+msgid "%(move)s: the authority refused this receipt; it is not a fiscal document and is not printed."
+msgstr ""
+
+#. module: metanow_fiscalization
+#. odoo-python
+#: code:addons/metanow_fiscalization/models/account_move_receipt.py:0
+msgid "%(move)s: the receipt is waiting for the authority's answer; print it once efis has it."
+msgstr ""
+
+#. module: metanow_fiscalization
+#. odoo-python
+#: code:addons/metanow_fiscalization/efis/kosovo.py:0
+msgid "A Kosovo receipt is written in %(currencies)s, not in %(currency)s."
+msgstr ""
+
+#. module: metanow_fiscalization
+#. odoo-python
+#: code:addons/metanow_fiscalization/efis/kosovo.py:0
+msgid "A cancellation receipt states its reason."
+msgstr ""
+
+#. module: metanow_fiscalization
+#. odoo-python
+#: code:addons/metanow_fiscalization/efis/kosovo.py:0
+msgid "A discount is not a surcharge."
+msgstr ""
+
+#. module: metanow_fiscalization
+#. odoo-python
+#: code:addons/metanow_fiscalization/efis/kosovo.py:0
+msgid "A receipt states at least one payment method."
+msgstr ""
+
+#. module: metanow_fiscalization
+#. odoo-python
+#: code:addons/metanow_fiscalization/efis/kosovo.py:0
+msgid "A receipt's total is positive; a return is its own kind of receipt."
+msgstr ""
+
+#. module: metanow_fiscalization
+#. odoo-python
+#: code:addons/metanow_fiscalization/efis/kosovo.py:0
+msgid "A return or a cancellation names the original receipt's NUIKF."
+msgstr ""
+
+#. module: metanow_fiscalization
+#. odoo-python
+#: code:addons/metanow_fiscalization/efis/kosovo.py:0
+msgid "A return or a cancellation names the original receipt's number."
+msgstr ""
+
+#. module: metanow_fiscalization
+#. odoo-python
+#: code:addons/metanow_fiscalization/efis/kosovo.py:0
+msgid "A sale names no original receipt."
+msgstr ""
+
+#. module: metanow_fiscalization
+#: model:ir.model.fields,field_description:metanow_fiscalization.field_product_category__metanow_fiscal_xk_category
+#: model:ir.model.fields,field_description:metanow_fiscalization.field_product_template__metanow_fiscal_xk_category
+msgid "ATK category"
+msgstr ""
+
+#. module: metanow_fiscalization
+#: model:ir.model.fields,field_description:metanow_fiscalization.field_uom_uom__metanow_fiscal_xk_unit
+msgid "ATK unit"
+msgstr ""
+
+#. module: metanow_fiscalization
+#: model_terms:ir.ui.view,arch_db:metanow_fiscalization.res_config_settings_view_form_metanow_fiscal
+msgid "An invoice is issued as a receipt without a buyer. Its sale location and business unit address, which every receipt states."
+msgstr ""
+
+#. module: metanow_fiscalization
+#. odoo-python
+#: code:addons/metanow_fiscalization/efis/kosovo.py:0
+msgid "Choose whether the company is registered for VAT."
+msgstr ""
+
+#. module: metanow_fiscalization
+#: model:ir.model.fields,help:metanow_fiscalization.field_product_template__metanow_fiscal_xk_category
+msgid "Empty means the product category's code."
+msgstr ""
+
+#. module: metanow_fiscalization
+#: model:ir.model.fields,help:metanow_fiscalization.field_res_company__metanow_fiscal_xk_sef_identifier
+#: model:ir.model.fields,help:metanow_fiscalization.field_res_config_settings__metanow_fiscal_xk_sef_identifier
+msgid "Filled in from efis. Typed only where efis names none, exactly as efis shows it."
+msgstr ""
+
+#. module: metanow_fiscalization
+#: model:ir.model.fields.selection,name:metanow_fiscalization.selection__account_move__metanow_fiscal_xk_verdict__fiscalised
+msgid "Fiscalised"
+msgstr ""
+
+#. module: metanow_fiscalization
+#: model:ir.model.fields,field_description:metanow_fiscalization.field_res_company__metanow_fiscal_xk_business_unit_address
+#: model:ir.model.fields,field_description:metanow_fiscalization.field_res_config_settings__metanow_fiscal_xk_business_unit_address
+msgid "Invoice business unit address"
+msgstr ""
+
+#. module: metanow_fiscalization
+#: model:ir.model.fields,field_description:metanow_fiscalization.field_res_company__metanow_fiscal_xk_location
+#: model:ir.model.fields,field_description:metanow_fiscalization.field_res_config_settings__metanow_fiscal_xk_location
+msgid "Invoice sale location"
+msgstr ""
+
+#. module: metanow_fiscalization
+#: model_terms:ir.ui.view,arch_db:metanow_fiscalization.res_config_settings_view_form_metanow_fiscal
+msgid "Invoices as receipts"
+msgstr ""
+
+#. module: metanow_fiscalization
+#: model:ir.model.fields,field_description:metanow_fiscalization.field_account_tax__metanow_fiscal_xk_rate
+msgid "Kosovo VAT rate"
+msgstr ""
+
+#. module: metanow_fiscalization
+#. odoo-python
+#: code:addons/metanow_fiscalization/efis/kosovo.py:0
+msgid "Line %(line)s: a line exempt from VAT carries no %(rate)s rate."
+msgstr ""
+
+#. module: metanow_fiscalization
+#. odoo-python
+#: code:addons/metanow_fiscalization/efis/kosovo.py:0
+msgid "Line %(line)s: a sale takes back no line of an earlier receipt."
+msgstr ""
+
+#. module: metanow_fiscalization
+#. odoo-python
+#: code:addons/metanow_fiscalization/efis/kosovo.py:0
+msgid "Line %(line)s: carries VAT, but the company is not registered for VAT."
+msgstr ""
+
+#. module: metanow_fiscalization
+#. odoo-python
+#: code:addons/metanow_fiscalization/models/account_move_receipt.py:0
+msgid "Line %(line)s: carries more than one tax; a Kosovo line carries one rate."
+msgstr ""
+
+#. module: metanow_fiscalization
+#. odoo-python
+#: code:addons/metanow_fiscalization/efis/kosovo.py:0
+msgid "Line %(line)s: efis does not know the VAT rate %(rate)s."
+msgstr ""
+
+#. module: metanow_fiscalization
+#. odoo-python
+#: code:addons/metanow_fiscalization/efis/kosovo.py:0
+msgid "Line %(line)s: efis does not know the category %(category)s."
+msgstr ""
+
+#. module: metanow_fiscalization
+#. odoo-python
+#: code:addons/metanow_fiscalization/efis/kosovo.py:0
+msgid "Line %(line)s: efis does not know the unit %(unit)s."
+msgstr ""
+
+#. module: metanow_fiscalization
+#. odoo-python
+#: code:addons/metanow_fiscalization/efis/kosovo.py:0
+msgid "Line %(line)s: line %(index)s of the original is named twice; merge them into one line."
+msgstr ""
+
+#. module: metanow_fiscalization
+#. odoo-python
+#: code:addons/metanow_fiscalization/models/account_move_receipt.py:0
+msgid "Line %(line)s: takes back no line of the original invoice; a credit note takes back what was sold."
+msgstr ""
+
+#. module: metanow_fiscalization
+#. odoo-python
+#: code:addons/metanow_fiscalization/efis/kosovo.py:0
+msgid "Line %(line)s: the Odoo tax is not mapped to a Kosovo VAT rate."
+msgstr ""
+
+#. module: metanow_fiscalization
+#. odoo-python
+#: code:addons/metanow_fiscalization/efis/kosovo.py:0
+msgid "Line %(line)s: the Odoo unit of measure is not mapped to an ATK unit."
+msgstr ""
+
+#. module: metanow_fiscalization
+#. odoo-python
+#: code:addons/metanow_fiscalization/efis/kosovo.py:0
+msgid "Line %(line)s: the description is missing."
+msgstr ""
+
+#. module: metanow_fiscalization
+#. odoo-python
+#: code:addons/metanow_fiscalization/efis/kosovo.py:0
+msgid "Line %(line)s: the line of the original receipt this line takes back is missing."
+msgstr ""
+
+#. module: metanow_fiscalization
+#. odoo-python
+#: code:addons/metanow_fiscalization/efis/kosovo.py:0
+msgid "Line %(line)s: the product is not mapped to an ATK category."
+msgstr ""
+
+#. module: metanow_fiscalization
+#. odoo-python
+#: code:addons/metanow_fiscalization/efis/kosovo.py:0
+msgid "Line %(line)s: the quantity must be positive; a return is its own kind of receipt."
+msgstr ""
+
+#. module: metanow_fiscalization
+#. odoo-python
+#: code:addons/metanow_fiscalization/efis/kosovo.py:0
+msgid "Line %(line)s: the quantity or the amount cannot be sent exactly."
+msgstr ""
+
+#. module: metanow_fiscalization
+#. odoo-python
+#: code:addons/metanow_fiscalization/efis/kosovo.py:0
+msgid "Line %(line)s: the unit price cannot be expressed exactly with %(places)s decimals."
+msgstr ""
+
+#. module: metanow_fiscalization
+#. odoo-python
+#: code:addons/metanow_fiscalization/efis/kosovo.py:0
+msgid "Line %(line)s: untaxed plus VAT is not the line total."
+msgstr ""
+
+#. module: metanow_fiscalization
+#: model_terms:ir.ui.view,arch_db:metanow_fiscalization.view_move_form_metanow_fiscal
+msgid "NUIKF"
+msgstr ""
+
+#. module: metanow_fiscalization
+#: model:ir.model.fields.selection,name:metanow_fiscalization.selection__account_move__metanow_fiscal_xk_verdict__offline
+msgid "Offline"
+msgstr ""
+
+#. module: metanow_fiscalization
+#. odoo-python
+#: code:addons/metanow_fiscalization/efis/kosovo.py:0
+msgid "Only a cancellation receipt states a reason."
+msgstr ""
+
+#. module: metanow_fiscalization
+#. odoo-python
+#: code:addons/metanow_fiscalization/efis/kosovo.py:0
+msgid "Payment %(method)s is negative once the change is taken off."
+msgstr ""
+
+#. module: metanow_fiscalization
+#. odoo-python
+#: code:addons/metanow_fiscalization/efis/kosovo.py:0
+msgid "Payment %(payment)s: efis does not know the payment method %(method)s."
+msgstr ""
+
+#. module: metanow_fiscalization
+#. odoo-python
+#: code:addons/metanow_fiscalization/efis/kosovo.py:0
+msgid "Payment %(payment)s: the Odoo payment method is not mapped to a Kosovo payment type."
+msgstr ""
+
+#. module: metanow_fiscalization
+#. odoo-python
+#: code:addons/metanow_fiscalization/efis/kosovo.py:0
+msgid "Payment %(payment)s: the amount cannot be expressed with %(places)s decimals."
+msgstr ""
+
+#. module: metanow_fiscalization
+#: model:ir.model.fields,field_description:metanow_fiscalization.field_account_move__metanow_fiscal_xk_verdict
+msgid "Print decision"
+msgstr ""
+
+#. module: metanow_fiscalization
+#: model_terms:ir.ui.view,arch_db:metanow_fiscalization.res_config_settings_view_form_metanow_fiscal
+msgid "Printed on every Kosovo fiscal receipt. Filled in from efis; typed only where efis names none, exactly as efis shows it. Without it a sale is refused before it is issued."
+msgstr ""
+
+#. module: metanow_fiscalization
+#: model_terms:ir.ui.view,arch_db:metanow_fiscalization.view_move_form_metanow_fiscal
+msgid "Receipt"
+msgstr ""
+
+#. module: metanow_fiscalization
+#: model:ir.model.fields,field_description:metanow_fiscalization.field_account_move__metanow_fiscal_xk_qr
+msgid "Receipt QR"
+msgstr ""
+
+#. module: metanow_fiscalization
+#: model:ir.model.fields,field_description:metanow_fiscalization.field_account_move__metanow_fiscal_xk_qr_src
+msgid "Receipt QR image"
+msgstr ""
+
+#. module: metanow_fiscalization
+#: model:ir.model.fields,field_description:metanow_fiscalization.field_account_move__metanow_fiscal_xk_kind
+msgid "Receipt kind"
+msgstr ""
+
+#. module: metanow_fiscalization
+#: model_terms:ir.ui.view,arch_db:metanow_fiscalization.view_move_form_metanow_fiscal
+msgid "Receipt number"
+msgstr ""
+
+#. module: metanow_fiscalization
+#: model:ir.model.fields,field_description:metanow_fiscalization.field_account_move__metanow_fiscal_xk_totals
+msgid "Receipt totals"
+msgstr ""
+
+#. module: metanow_fiscalization
+#: model:ir.model.fields,field_description:metanow_fiscalization.field_account_tax__metanow_fiscal_receipts_first
+#: model:ir.model.fields,field_description:metanow_fiscalization.field_product_category__metanow_fiscal_receipts_first
+#: model:ir.model.fields,field_description:metanow_fiscalization.field_product_template__metanow_fiscal_receipts_first
+#: model:ir.model.fields,field_description:metanow_fiscalization.field_res_company__metanow_fiscal_receipts_first
+#: model:ir.model.fields,field_description:metanow_fiscalization.field_res_config_settings__metanow_fiscal_receipts_first
+#: model:ir.model.fields,field_description:metanow_fiscalization.field_uom_uom__metanow_fiscal_receipts_first
+msgid "Receipts registered before printing"
+msgstr ""
+
+#. module: metanow_fiscalization
+#: model:ir.model.fields.selection,name:metanow_fiscalization.selection__account_move__metanow_fiscal_xk_verdict__refused
+msgid "Refused"
+msgstr ""
+
+#. module: metanow_fiscalization
+#: model:ir.model.fields,field_description:metanow_fiscalization.field_res_company__metanow_fiscal_xk_sef_identifier
+#: model:ir.model.fields,field_description:metanow_fiscalization.field_res_config_settings__metanow_fiscal_xk_sef_identifier
+#: model_terms:ir.ui.view,arch_db:metanow_fiscalization.res_config_settings_view_form_metanow_fiscal
+msgid "SEF identifier"
+msgstr ""
+
+#. module: metanow_fiscalization
+#: model:ir.model.fields,field_description:metanow_fiscalization.field_res_company__metanow_fiscal_xk_sef_from_efis
+#: model:ir.model.fields,field_description:metanow_fiscalization.field_res_config_settings__metanow_fiscal_xk_sef_from_efis
+msgid "SEF identifier from efis"
+msgstr ""
+
+#. module: metanow_fiscalization
+#: model:ir.model.fields,help:metanow_fiscalization.field_res_company__metanow_fiscal_xk_sef_from_efis
+#: model:ir.model.fields,help:metanow_fiscalization.field_res_config_settings__metanow_fiscal_xk_sef_from_efis
+msgid "efis named the SEF identifier the last time its business profile was read."
+msgstr ""
+
+#. module: metanow_fiscalization
+#: model:ir.model.fields,help:metanow_fiscalization.field_account_move__metanow_fiscal_xk_qr
+msgid "The QR efis sealed with the receipt, exactly as efis returned it."
+msgstr ""
+
+#. module: metanow_fiscalization
+#. odoo-python
+#: code:addons/metanow_fiscalization/efis/kosovo.py:0
+msgid "The SEF identifier is missing; it is printed on every receipt."
+msgstr ""
+
+#. module: metanow_fiscalization
+#: model:ir.model.fields,help:metanow_fiscalization.field_res_company__metanow_fiscal_xk_business_unit_address
+#: model:ir.model.fields,help:metanow_fiscalization.field_res_config_settings__metanow_fiscal_xk_business_unit_address
+msgid "The business unit address printed on an invoice issued as a receipt."
+msgstr ""
+
+#. module: metanow_fiscalization
+#. odoo-python
+#: code:addons/metanow_fiscalization/efis/kosovo.py:0
+msgid "The business unit code %(code)s is not a positive whole number, which is how ATK identifies a branch."
+msgstr ""
+
+#. module: metanow_fiscalization
+#: model:ir.model.fields,help:metanow_fiscalization.field_product_category__metanow_fiscal_xk_category
+msgid "The category code from efis's Kosovo country profile; a child category inherits it."
+msgstr ""
+
+#. module: metanow_fiscalization
+#. odoo-python
+#: code:addons/metanow_fiscalization/efis/kosovo.py:0
+msgid "The change cannot be expressed with %(places)s decimals."
+msgstr ""
+
+#. module: metanow_fiscalization
+#. odoo-python
+#: code:addons/metanow_fiscalization/efis/kosovo.py:0
+msgid "The company has no name."
+msgstr ""
+
+#. module: metanow_fiscalization
+#. odoo-python
+#: code:addons/metanow_fiscalization/efis/kosovo.py:0
+msgid "The company has no tax number."
+msgstr ""
+
+#. module: metanow_fiscalization
+#. odoo-python
+#: code:addons/metanow_fiscalization/efis/kosovo.py:0
+msgid "The company is not paired with efis."
+msgstr ""
+
+#. module: metanow_fiscalization
+#. odoo-python
+#: code:addons/metanow_fiscalization/efis/kosovo.py:0
+msgid "The company's tax number %(code)s is not a positive whole number, which is how ATK identifies a business."
+msgstr ""
+
+#. module: metanow_fiscalization
+#. odoo-python
+#: code:addons/metanow_fiscalization/efis/kosovo.py:0
+msgid "The country profile does not publish how many decimals an amount carries."
+msgstr ""
+
+#. module: metanow_fiscalization
+#: model:ir.model.fields,help:metanow_fiscalization.field_account_tax__metanow_fiscal_receipts_first
+#: model:ir.model.fields,help:metanow_fiscalization.field_product_category__metanow_fiscal_receipts_first
+#: model:ir.model.fields,help:metanow_fiscalization.field_product_template__metanow_fiscal_receipts_first
+#: model:ir.model.fields,help:metanow_fiscalization.field_res_company__metanow_fiscal_receipts_first
+#: model:ir.model.fields,help:metanow_fiscalization.field_res_config_settings__metanow_fiscal_receipts_first
+#: model:ir.model.fields,help:metanow_fiscalization.field_uom_uom__metanow_fiscal_receipts_first
+msgid "The country profile of the efis this company is paired with sends a receipt to the authority before it is printed."
+msgstr ""
+
+#. module: metanow_fiscalization
+#. odoo-python
+#: code:addons/metanow_fiscalization/efis/kosovo.py:0
+msgid "The device code %(code)s is not a positive whole number, which is how ATK identifies a point of sale."
+msgstr ""
+
+#. module: metanow_fiscalization
+#. odoo-python
+#: code:addons/metanow_fiscalization/efis/kosovo.py:0
+msgid "The lines do not add up to the order's totals (untaxed %(untaxed)s, VAT %(tax)s, total %(total)s)."
+msgstr ""
+
+#. module: metanow_fiscalization
+#: model:ir.model.fields,help:metanow_fiscalization.field_res_company__metanow_fiscal_xk_location
+#: model:ir.model.fields,help:metanow_fiscalization.field_res_config_settings__metanow_fiscal_xk_location
+msgid "The location an invoice issued as a receipt states, which efis requires."
+msgstr ""
+
+#. module: metanow_fiscalization
+#. odoo-python
+#: code:addons/metanow_fiscalization/efis/kosovo.py:0
+msgid "The operator code is missing."
+msgstr ""
+
+#. module: metanow_fiscalization
+#. odoo-python
+#: code:addons/metanow_fiscalization/efis/kosovo.py:0
+msgid "The order has no lines."
+msgstr ""
+
+#. module: metanow_fiscalization
+#. odoo-python
+#: code:addons/metanow_fiscalization/efis/kosovo.py:0
+msgid "The order has no number."
+msgstr ""
+
+#. module: metanow_fiscalization
+#. odoo-python
+#: code:addons/metanow_fiscalization/efis/kosovo.py:0
+msgid "The order's totals cannot be expressed with %(places)s decimals."
+msgstr ""
+
+#. module: metanow_fiscalization
+#. odoo-python
+#: code:addons/metanow_fiscalization/efis/kosovo.py:0
+msgid "The payments (%(paid)s) do not add up to the receipt's total (%(total)s)."
+msgstr ""
+
+#. module: metanow_fiscalization
+#. odoo-python
+#: code:addons/metanow_fiscalization/efis/kosovo.py:0
+msgid "The point of sale has no address; it is printed on every receipt."
+msgstr ""
+
+#. module: metanow_fiscalization
+#. odoo-python
+#: code:addons/metanow_fiscalization/efis/kosovo.py:0
+msgid "The point of sale has no business unit code."
+msgstr ""
+
+#. module: metanow_fiscalization
+#. odoo-python
+#: code:addons/metanow_fiscalization/efis/kosovo.py:0
+msgid "The point of sale has no device code."
+msgstr ""
+
+#. module: metanow_fiscalization
+#. odoo-python
+#: code:addons/metanow_fiscalization/efis/kosovo.py:0
+msgid "The point of sale has no location."
+msgstr ""
+
+#. module: metanow_fiscalization
+#: model:ir.model.fields,help:metanow_fiscalization.field_account_tax__metanow_fiscal_xk_rate
+msgid "The rate code from efis's Kosovo country profile, such as 0, 8 or 18 from the list efis publishes."
+msgstr ""
+
+#. module: metanow_fiscalization
+#: model:ir.model.fields,help:metanow_fiscalization.field_account_move__metanow_fiscal_xk_tax_groups
+msgid "The receipt's totals per VAT letter, as efis sealed them."
+msgstr ""
+
+#. module: metanow_fiscalization
+#: model:ir.model.fields,help:metanow_fiscalization.field_account_move__metanow_fiscal_xk_totals
+msgid "The receipt's untaxed total, VAT and total, as efis sealed them."
+msgstr ""
+
+#. module: metanow_fiscalization
+#. odoo-python
+#: code:addons/metanow_fiscalization/efis/kosovo.py:0
+msgid "The software code %(code)s is not a positive whole number, which is how ATK identifies the software."
+msgstr ""
+
+#. module: metanow_fiscalization
+#. odoo-python
+#: code:addons/metanow_fiscalization/efis/kosovo.py:0
+msgid "The software code is missing."
+msgstr ""
+
+#. module: metanow_fiscalization
+#: model:ir.model.fields,help:metanow_fiscalization.field_uom_uom__metanow_fiscal_xk_unit
+msgid "The unit of measure code from efis's Kosovo country profile."
+msgstr ""
+
+#. module: metanow_fiscalization
+#: model_terms:ir.ui.view,arch_db:metanow_fiscalization.view_move_form_metanow_fiscal
+msgid "Transaction number"
+msgstr ""
+
+#. module: metanow_fiscalization
+#: model:ir.model.fields,field_description:metanow_fiscalization.field_account_move__metanow_fiscal_xk_tax_groups
+msgid "VAT groups"
+msgstr ""
+
+#. module: metanow_fiscalization
+#: model:ir.model.fields.selection,name:metanow_fiscalization.selection__account_move__metanow_fiscal_xk_verdict__wait
+msgid "Waiting for the answer"
+msgstr ""
+
+#. module: metanow_fiscalization
+#: model:ir.model.fields,help:metanow_fiscalization.field_account_move__metanow_fiscal_xk_verdict
+msgid "What efis said may be printed."
+msgstr ""
+
+#. module: metanow_fiscalization
+#. odoo-python
+#: code:addons/metanow_fiscalization/efis/kosovo.py:0
+msgid "efis does not know the receipt kind %(kind)s (%(published)s)."
+msgstr ""
+
+#. module: metanow_fiscalization
+#. odoo-python
+#: code:addons/metanow_fiscalization/efis/kosovo.py:0
+msgid "efis does not say this country's receipts are sent before they are printed."
+msgstr ""
+
+#. module: metanow_fiscalization
+#. odoo-python
+#: code:addons/metanow_fiscalization/efis/kosovo.py:0
+msgid "efis's country profile has not been fetched yet; run the configuration check."
+msgstr ""
