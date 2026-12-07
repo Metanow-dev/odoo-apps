@@ -1,6 +1,6 @@
 {
     "name": "Fiskalizimi POS me efis",
-    "summary": "Point of Sale through efis: the cash register's float and cash in and out, and fiscal receipts where the country registers a receipt before it is printed.",
+    "summary": "Albania and Kosovo Point of Sale through efis: fiscal receipts (e-kupon) registered with ATK in Kosovo, and the cash register's float and cash in and out in Albania.",
     "description": """
 Odoo Point of Sale with efis, an external service by Metanow (https://metanow.com). An add-on to
 the base module metanow_fiscalization, which pairs the company with efis.
@@ -25,11 +25,11 @@ guessed code.
 It does not sign, number or compute a security code, it holds no certificate and no key, and it
 never talks to the tax authority. It needs an efis account.
 """,
-    "version": "20.0.1.1.1",
+    "version": "20.0.1.1.2",
     "category": "Sales/Point of Sale",
     "author": "Metanow",
     "website": "https://metanow.com",
-    "support": "support@odoo.metanow.com",
+    "support": "info@metanow.com",
     "license": "OPL-1",
     "depends": ["metanow_fiscalization", "point_of_sale"],
     "data": [
@@ -46,7 +46,7 @@ never talks to the tax authority. It needs an efis account.
         "views/special_block_views.xml",
         "report/pos_order_receipt.xml",
     ],
-    "images": [],
+    "images": ["static/description/cover.png", "static/description/overview_screenshot.png"],
     "installable": True,
     "application": False,
     # Not auto_install: a business turns Point of Sale fiscalisation on deliberately. Which of the
