@@ -1,67 +1,131 @@
-<section class="oe_container">
-    <div class="oe_row oe_spaced">
-        <h2 class="oe_slogan">Point of Sale through efis</h2>
-        <h3 class="oe_slogan">An add-on to "Fiskalizimi me efis", for Albania and Kosovo</h3>
-        <p>
-            One add-on serves Albania and Kosovo. In Albania the cash in a register is declared to the tax authority: the day's opening
-            float, and each time cash is put in or taken out. This add-on declares them from Odoo
-            Point of Sale through efis, which registers them with the authority.
-        </p>
-        <ul>
-            <li>Each point of sale names its fiscal device, chosen from the codes efis confirmed.</li>
-            <li>Opening a session declares the day's opening float, once per device and day.</li>
-            <li>Cash in and out during the session is declared as it happens. A declared movement is never deleted.</li>
-            <li>A resend never declares the same movement twice.</li>
-        </ul>
-        <p>
-            What the add-on does follows the country profile of the efis the company is paired with,
-            never a country set in Odoo. In Albania it declares the cash register's movements and
-            does not fiscalise Point of Sale orders.
-        </p>
+<section class="container" style="padding-top: 24px; padding-bottom: 8px;">
+    <div class="row">
+        <div class="col-md-12 text-center">
+            <h2 style="color: #c4454d; font-weight: 800; font-size: 40px;">Fiskalizimi POS me efis</h2>
+            <h4 style="color: #1d1433; font-weight: 600;">Point of Sale through efis, for Albania &amp; Kosovo, on Odoo 19</h4>
+            <p style="margin-top: 14px;">
+                <span class="badge rounded-pill bg-danger text-white" style="font-size: 16px; padding: 8px 16px; margin: 4px;">AL &#183; Albania &#183; CIS</span>
+                <span class="badge rounded-pill bg-primary text-white" style="font-size: 16px; padding: 8px 16px; margin: 4px; border: 2px solid #d0a650;">KS &#183; Kosovo &#183; ATK</span>
+                <span class="badge rounded-pill bg-warning" style="color: #1d1433; font-size: 16px; padding: 8px 16px; margin: 4px;">Odoo 19 &#183; Community &amp; Enterprise</span>
+            </p>
+            <p class="lead" style="margin-top: 14px;">An add-on to "Fiskalizimi me efis". In Kosovo each till sale becomes a fiscal receipt (e-kupon) registered with ATK before it is printed. In Albania the cash register's opening float and every cash in and out are declared to the tax authority.</p>
+        </div>
+    </div>
+    <div class="row" style="margin-top: 12px;">
+        <div class="col-md-12">
+            <img src="cover.png" class="img img-fluid rounded shadow" alt="Fiskalizimi POS me efis"/>
+        </div>
     </div>
 </section>
-
-<section class="oe_container">
-    <div class="oe_row oe_spaced">
-        <h3 class="oe_slogan">Fiscal receipts where a receipt is registered before it is printed</h3>
-        <p>
-            Where the country profile says a receipt reaches the tax authority before it is printed,
-            as in Kosovo, each Point of Sale order is sent to efis and registered with the Tax
-            Administration of Kosovo (ATK) as a fiscal receipt (e-kupon), the till asks efis what it may
-            print, and prints what efis answered: the receipt number, the issuer security code, the
-            registration number and the QR code.
-        </p>
-        <ul>
-            <li>When the authority cannot be reached, the receipt is printed marked offline, with the count of receipts still to be delivered.</li>
-            <li>Receipts written on paper while a point of sale did not work are entered afterwards and registered against the device incident.</li>
-            <li>Units, product categories, taxes and payment methods are mapped to the codes efis publishes; an unmapped sale is refused before it is issued.</li>
-            <li>Albanian and Serbian (Latin) translations are included.</li>
-        </ul>
-        <p>
-            The add-on does not sign or number anything, holds no certificate or key, and never talks
-            to the tax authority.
-        </p>
+<section class="container" style="padding-top: 24px; padding-bottom: 24px; border-radius: 22px;">
+    <div class="row">
+        <div class="col-md-12">
+            <h3 style="color: #c4454d; font-weight: 800;">At the till</h3>
+        </div>
+    </div>
+    <div class="row" style="margin-top: 8px;">
+            <div class="col-md-4" style="margin-bottom: 18px;">
+                <div class="h-100 bg-white rounded shadow-sm" style="border-radius: 18px; padding: 20px; border: 1px solid #eee; border-top: 6px solid #3b5bdb;">
+                    <div style="font-size: 30px;">&#129534;</div>
+                    <h4 style="margin-top: 10px; font-weight: 700; color: #1d1433;">Kosovo: fiscal receipts</h4>
+                    <p style="margin: 0; color: #444;">Each order is sent to efis and registered with ATK; the till prints what efis answered: receipt number, codes and QR.</p>
+                </div>
+            </div>
+            <div class="col-md-4" style="margin-bottom: 18px;">
+                <div class="h-100 bg-white rounded shadow-sm" style="border-radius: 18px; padding: 20px; border: 1px solid #eee; border-top: 6px solid #ff7a59;">
+                    <div style="font-size: 30px;">&#128244;</div>
+                    <h4 style="margin-top: 10px; font-weight: 700; color: #1d1433;">Kosovo: offline-ready</h4>
+                    <p style="margin: 0; color: #444;">When ATK cannot be reached the receipt prints marked offline, with the count still to be delivered.</p>
+                </div>
+            </div>
+            <div class="col-md-4" style="margin-bottom: 18px;">
+                <div class="h-100 bg-white rounded shadow-sm" style="border-radius: 18px; padding: 20px; border: 1px solid #eee; border-top: 6px solid #2f9e44;">
+                    <div style="font-size: 30px;">&#9997;&#65039;</div>
+                    <h4 style="margin-top: 10px; font-weight: 700; color: #1d1433;">Kosovo: paper receipts</h4>
+                    <p style="margin: 0; color: #444;">Receipts written on paper during an outage are entered afterwards and registered against the device incident.</p>
+                </div>
+            </div>
+            <div class="col-md-4" style="margin-bottom: 18px;">
+                <div class="h-100 bg-white rounded shadow-sm" style="border-radius: 18px; padding: 20px; border: 1px solid #eee; border-top: 6px solid #c4454d;">
+                    <div style="font-size: 30px;">&#128182;</div>
+                    <h4 style="margin-top: 10px; font-weight: 700; color: #1d1433;">Albania: cash float</h4>
+                    <p style="margin: 0; color: #444;">Opening a session declares the day's opening float, once per device and day.</p>
+                </div>
+            </div>
+            <div class="col-md-4" style="margin-bottom: 18px;">
+                <div class="h-100 bg-white rounded shadow-sm" style="border-radius: 18px; padding: 20px; border: 1px solid #eee; border-top: 6px solid #c4454d;">
+                    <div style="font-size: 30px;">&#8596;&#65039;</div>
+                    <h4 style="margin-top: 10px; font-weight: 700; color: #1d1433;">Albania: cash in and out</h4>
+                    <p style="margin: 0; color: #444;">Cash in and out is declared as it happens. A declared movement is never deleted.</p>
+                </div>
+            </div>
+            <div class="col-md-4" style="margin-bottom: 18px;">
+                <div class="h-100 bg-white rounded shadow-sm" style="border-radius: 18px; padding: 20px; border: 1px solid #eee; border-top: 6px solid #3b5bdb;">
+                    <div style="font-size: 30px;">&#128257;</div>
+                    <h4 style="margin-top: 10px; font-weight: 700; color: #1d1433;">Never twice</h4>
+                    <p style="margin: 0; color: #444;">A resend never declares a movement or issues a receipt twice.</p>
+                </div>
+            </div>
     </div>
 </section>
-
-<section class="oe_container">
-    <div class="oe_row oe_spaced">
-        <h3 class="oe_slogan">Requires an efis account</h3>
-        <p>
-            efis is an external service run by Metanow. This add-on is its Odoo client and does
-            nothing on its own: your business needs an efis account, and the main module
-            "Fiskalizimi me efis" is what pairs Odoo with it. To get an account, write to
-            <a href="mailto:support@odoo.metanow.com">support@odoo.metanow.com</a> or visit
-            metanow.com.
-        </p>
-        <h3 class="oe_slogan">What is sent, and when</h3>
-        <p>
-            Nothing leaves Odoo until an administrator pairs the company with efis and names an
-            efis device on the point of sale. From then on, opening a session sends the day's
-            opening float, and each cash in or out sends its amount and the moment it happened,
-            under that device's code. efis declares them to the tax authority and returns the
-            result. Where the country registers a receipt before it is printed, each order's lines,
-            totals, payments and the till's codes are sent too, for the receipt efis issues.
-        </p>
+<section class="container bg-light rounded" style="padding-top: 24px; padding-bottom: 24px; border-radius: 22px;">
+    <div class="row">
+        <div class="col-md-12">
+            <h3 style="color: #c4454d; font-weight: 800;">Albania and Kosovo, side by side</h3>
+        </div>
+    </div>
+    <div class="row" style="margin-top: 8px;">
+            <div class="col-md-6" style="margin-bottom: 18px;">
+                <div class="h-100 text-white rounded shadow bg-danger" style="border-radius: 18px; padding: 22px;">
+                    <h4 style="font-weight: 800; color: #fff;">AL Albania</h4>
+                    <ul style="margin: 0; padding-left: 20px;">
+                        <li style="margin-bottom: 6px;">Each point of sale names its fiscal device, chosen from the codes efis confirmed.</li>
+                        <li style="margin-bottom: 6px;">The opening float and cash in/out are declared through efis.</li>
+                        <li style="margin-bottom: 6px;">Point of Sale orders themselves are not fiscalised by this add-on.</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="col-md-6" style="margin-bottom: 18px;">
+                <div class="h-100 text-white rounded shadow bg-primary" style="border-radius: 18px; padding: 22px;">
+                    <h4 style="font-weight: 800; color: #fff;">KS Kosovo</h4>
+                    <ul style="margin: 0; padding-left: 20px;">
+                        <li style="margin-bottom: 6px;">Every order is registered with ATK as an e-kupon before it prints.</li>
+                        <li style="margin-bottom: 6px;">Units, product categories, taxes and payment methods map to the codes efis publishes; an unmapped sale is refused before it is issued.</li>
+                        <li style="margin-bottom: 6px;">Albanian and Serbian (Latin) translations are included.</li>
+                    </ul>
+                </div>
+            </div>
+    </div>
+</section>
+<section class="container" style="padding-top: 24px; padding-bottom: 24px; border-radius: 22px;">
+    <div class="row">
+        <div class="col-md-12">
+            <h3 style="color: #c4454d; font-weight: 800;">Good to know</h3>
+        </div>
+    </div>
+    <div class="row" style="margin-top: 8px;">
+            <div class="col-md-12">
+                <p>What the add-on does follows the country profile of the efis the company is paired with, never a
+                country set in Odoo. It does not sign or number anything, holds no certificate or key, and never talks
+                to the tax authority. Nothing leaves Odoo until an administrator pairs the company with efis and names
+                an efis device on the point of sale. Odoo 19, Community or Enterprise.</p>
+            </div>
+    </div>
+</section>
+<section class="container" style="padding-top: 24px; padding-bottom: 32px;">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="bg-dark text-white text-center rounded shadow" style="border-radius: 22px; padding: 28px; border-bottom: 8px solid #c4454d;">
+                <h3 style="color: #fff; font-weight: 800; margin-top: 0;">Questions or a quote?</h3>
+                <p style="font-size: 18px; color: #f3e9ee;">
+                    efis is an external service run by Metanow, and this add-on module is its Odoo client: your
+                    business needs an efis account. Write to us for an account, a demo, pricing or help with setup.
+                </p>
+                <p style="margin-bottom: 0;">
+                    <a href="mailto:info@metanow.com" class="btn btn-warning btn-lg" style="color: #1d1433; font-weight: 800; font-size: 20px; border-radius: 14px; padding: 12px 26px;">info@metanow.com</a>
+                </p>
+                <p style="margin-top: 12px; margin-bottom: 0; color: #f3e9ee;">metanow.com</p>
+            </div>
+        </div>
     </div>
 </section>
