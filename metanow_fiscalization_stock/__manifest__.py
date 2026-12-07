@@ -15,11 +15,11 @@ The module does not sign, number or compute a code, and it holds no certificate 
 Where efis's country profile sends documents to the authority before they are printed (Kosovo),
 there is no transfer note: the add-on offers no button and issues nothing there.
 """,
-    "version": "19.0.1.1.0",
+    "version": "19.0.1.1.1",
     "category": "Inventory/Inventory",
     "author": "Metanow",
     "website": "https://metanow.com",
-    "support": "support@odoo.metanow.com",
+    "support": "info@metanow.com",
     "license": "OPL-1",
     "depends": ["metanow_fiscalization", "stock"],
     "data": [
@@ -30,7 +30,7 @@ there is no transfer note: the add-on offers no button and issues nothing there.
         "views/res_config_settings_views.xml",
         "report/report_deliveryslip.xml",
     ],
-    "images": [],
+    "images": ["static/description/cover.png", "static/description/overview_screenshot.png"],
     "installable": True,
     "application": False,
 }
