@@ -1064,8 +1064,8 @@ msgstr "Fiskalizimi POS me efis"
 
 #. module: metanow_fiscalization_pos
 #: model:ir.module.module,summary:base.module_metanow_fiscalization_pos
-msgid "Point of Sale through efis: the cash register's float and cash in and out, and fiscal receipts where the country registers a receipt before it is printed."
-msgstr "Pika e shitjes përmes efis: gjendja fillestare e arkës, futjet dhe tërheqjet e parave, dhe kuponat fiskalë aty ku vendi e regjistron kuponin para se të shtypet."
+msgid "Albania and Kosovo Point of Sale through efis: fiscal receipts (e-kupon) registered with ATK in Kosovo, and the cash register's float and cash in and out in Albania."
+msgstr "Pika e shitjes për Shqipërinë dhe Kosovën përmes efis: kuponat fiskalë (e-kupon) të regjistruar në ATK në Kosovë, dhe gjendja fillestare e arkës, futjet dhe tërheqjet e parave në Shqipëri."
 
 #. module: metanow_fiscalization_pos
 #: model:ir.module.module,description:base.module_metanow_fiscalization_pos
