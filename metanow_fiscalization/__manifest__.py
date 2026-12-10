@@ -10,8 +10,8 @@ The module sends each posted customer invoice to efis and stores what efis retur
 number, the issuer security code, the registration code and the verification URL. In Albania efis
 registers the invoice with the tax authority's central invoice system (CIS). In Kosovo efis issues
 it to the Tax Administration of Kosovo (ATK) as a fiscal receipt (e-kupon) without a buyer, in
-euros, and a credit note as a return or a cancellation of it; the invoice prints as efis's receipt
-with its NUIKF and QR code.
+euros, and a credit note as a return or a cancellation of it; the receipt number, NUIKF and QR
+code are stored on the invoice.
 It does not sign, number or compute a security code, it holds no certificate or key, and it never
 talks to the tax authority. It needs an efis account and pairs with efis using a single-use code
 from the efis web app. Nothing is sent until an administrator turns fiscalisation on and pairs the
@@ -21,7 +21,7 @@ company.
     "category": "Accounting/Localizations",
     "author": "Metanow",
     "website": "https://metanow.com",
-    "support": "support@odoo.metanow.com",
+    "support": "info@metanow.com",
     "license": "OPL-1",
     "depends": ["account"],
     "data": [
@@ -42,6 +42,7 @@ company.
     ],
     "images": [
         "static/description/cover.png",
+        "static/description/how_it_works.png",
         "static/description/efis_home_screenshot.png",
         "static/description/efis_documents_screenshot.png",
         "static/description/efis_document_screenshot.png",
