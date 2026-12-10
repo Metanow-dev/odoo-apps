@@ -770,7 +770,8 @@ class PosClientTests(unittest.TestCase):
 
     def test_the_till_is_given_the_sef_identifier_and_the_template_the_block_is_written_in(self):
         self.assertEqual(
-            ResCompany()._load_pos_data_fields("config"), ["name", "metanow_fiscal_xk_sef_identifier"])
+            ResCompany()._load_pos_data_fields("config"),
+            ["name", "metanow_fiscal_xk_sef_identifier", "metanow_fiscal_authority_environment"])
         self.assertEqual(
             IrUiView()._get_xml_ids_to_load(),
             ["point_of_sale.pos_order_receipt", "metanow_fiscalization_pos.pos_receipt_fiscal_values_metanow_fiscal_xk"])

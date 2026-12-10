@@ -75,6 +75,7 @@ class AccountMoveReceipt(models.Model):
             "verdict": self[kosovo.INVOICE_VERDICT],
             "kind": self[kosovo.KIND],
             "copy_marker": False,
+            "test": self.company_id._metanow_fiscal_is_test(),
             "sef": self.company_id.metanow_fiscal_xk_sef_identifier,
             "number": self.metanow_fiscal_number,
             "security_code": self.metanow_fiscal_security_code,

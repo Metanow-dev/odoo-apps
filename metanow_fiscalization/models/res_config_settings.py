@@ -195,6 +195,12 @@ class ResConfigSettings(models.TransientModel):
         if changes:
             company.write(changes)
 
+    def action_metanow_fiscal_disconnect(self):
+        """eFis step 1: disconnect this company from efis (res_company._metanow_fiscal_disconnect)."""
+        self.ensure_one()
+        self.company_id._metanow_fiscal_disconnect()
+        return {"type": "ir.actions.client", "tag": "reload"}
+
     def action_metanow_fiscal_refresh_profile(self):
         self.ensure_one()
         self.company_id._metanow_fiscal_refresh_profile()

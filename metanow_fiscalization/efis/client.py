@@ -41,6 +41,9 @@ LIST_WEBHOOKS = ("GET", "/v1/webhooks")
 CREATE_WEBHOOK = ("POST", "/v1/webhooks")
 DISABLE_WEBHOOK = ("POST", "/v1/webhooks/{id}/disable")
 GET_TENANT_HEALTH = ("GET", "/v1/tenants/{id}/health")
+# eFis step 1: the paired system disconnects itself. The credential it sends is revoked; documents
+# it already numbered are still sent by efis.
+REVOKE_CURRENT_CLIENT_SYSTEM = ("POST", "/v1/client-systems/current/revoke")
 # The printed fiscal document is efis's own PDF (decided 3 Dec 2026): the invoice as Instruction
 # 16/2020 Art. 9 prints it, and the warehouse transfer note (A4, or the 80 mm slip).
 GET_DOCUMENT_PDF = ("GET", "/v1/documents/{id}/pdf")
@@ -63,6 +66,7 @@ ROUTES = (
     SUBMIT_CASH_DEPOSIT, LIST_CASH_DEPOSITS,
     LIST_WEBHOOKS, CREATE_WEBHOOK, DISABLE_WEBHOOK, GET_TENANT_HEALTH,
     GET_DOCUMENT_PDF, GET_TRANSPORT_DOCUMENT_PDF,
+    REVOKE_CURRENT_CLIENT_SYSTEM,
 )
 
 # The routes the Kosovo till (metanow_fiscalization_pos) calls: the shared ones and the two above.
@@ -241,6 +245,11 @@ class EfisClient:
 
     def get_health(self):
         return self._call(GET_TENANT_HEALTH, {"id": self.tenant})
+
+    def disconnect(self):
+        """Revoke this company's own credential in efis (eFis step 1). Never retried: a second
+        call with a revoked credential is answered 401, which the caller reads as done."""
+        return self._call(REVOKE_CURRENT_CLIENT_SYSTEM, {}, body={})
 
     def get_registry(self):
         return self._call(GET_REGISTRY, {})

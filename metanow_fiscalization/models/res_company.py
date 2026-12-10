@@ -27,6 +27,8 @@ PAIRING_FIELDS = (
 # the To-Do the company's Settings administrators get for them (decided 12 Nov 2026). A missing
 # certificate is shown in Settings but sets no To-Do: it is the state of every new business.
 CERTIFICATE_ATTENTION = ("expiring", "expired")
+# eFis step 1, item 3: the environments efis names on its health read (authorityEnvironment).
+TEST_MARK_ENVIRONMENTS = ("test", "production")
 CERTIFICATE_ACTIVITY = "efis: certifikata e nënshkrimit / signing certificate"
 
 # DEV-2436: the company's codes, each of the kind efis's registry confirms it under.
@@ -135,6 +137,12 @@ class ResCompany(models.Model):
     metanow_fiscal_certificate_until = fields.Date(
         string="Certifikata skadon më / The certificate expires on", copy=False, readonly=True)
     metanow_fiscal_profile_stale = fields.Boolean(copy=False, readonly=True)
+    # eFis step 1, item 3: "test" or "production", as efis's health read says (authorityEnvironment).
+    # "test" means efis verifies this business's documents against the authority's test
+    # environment (a sandbox business, or a deployment pointed at the test endpoints, certification
+    # runs included): nothing it issues is a fiscal document, and every print here says so, as
+    # efis's own prints do. Empty means an efis that does not say, which marks nothing.
+    metanow_fiscal_authority_environment = fields.Char(copy=False, readonly=True)
 
     # ---- Where documents reach the authority before they are printed (Kosovo) ----
     # Whether the Kosovo settings apply: the paired efis's country profile says so
@@ -408,6 +416,49 @@ class ResCompany(models.Model):
         said = str(body.get("einvoicing") or "")
         if said in ("on", "off") and said != (self.metanow_fiscal_einvoice_platform or ""):
             self.sudo().write({"metanow_fiscal_einvoice_platform": said})
+        # eFis step 1, item 3: the same read says whether this business is on the test environment.
+        environment = str(body.get("authorityEnvironment") or "")
+        if environment in TEST_MARK_ENVIRONMENTS and environment != (self.metanow_fiscal_authority_environment or ""):
+            self.sudo().write({"metanow_fiscal_authority_environment": environment})
+
+    def _metanow_fiscal_is_test(self):
+        """Whether every print of this company carries the TEST mark (eFis step 1, item 3)."""
+        self.ensure_one()
+        return self.metanow_fiscal_authority_environment == "test"
+
+    def _metanow_fiscal_disconnect(self):
+        """eFis step 1: this Odoo disconnects itself from efis.
+
+        efis revokes the credential this company sends; documents already numbered are still
+        sent by efis. Here the credential, the business and the channel are forgotten, so the next
+        invoice asks for a new pairing instead of being refused. An efis that no longer knows the
+        credential (401) has disconnected it already, which is read as done. Any other answer
+        changes nothing here and says why.
+        """
+        self.ensure_one()
+        company = self.sudo()
+        if not company.metanow_fiscal_credential:
+            raise UserError("Kjo kompani nuk është e çiftuar me efis. / This company is not paired with efis.")
+        try:
+            response = self._metanow_fiscal_client().disconnect()
+        except efis_client.EfisUnavailable as error:
+            raise UserError(f"efis nuk u përgjigj; asgjë nuk ndryshoi. / efis did not answer; nothing changed. ({error})") from error
+        if response.status not in (200, 401):
+            code = response.body.get("code") if isinstance(response.body, dict) else None
+            raise UserError(
+                "efis nuk e shkëputi lidhjen; asgjë nuk ndryshoi. / efis did not disconnect; nothing changed. "
+                f"({response.status} {code or ''})".rstrip())
+        company.write({
+            "metanow_fiscal_credential": False,
+            "metanow_fiscal_tenant": False,
+            "metanow_fiscal_channel": False,
+            "metanow_fiscal_webhook_id": False,
+            "metanow_fiscal_webhook_secret": False,
+            "metanow_fiscal_webhook_status": False,
+            "metanow_fiscal_authority_environment": False,
+        })
+        _logger.info("company %s disconnected itself from efis", self.id)
+        return True
 
     def _metanow_fiscal_einvoice_on(self):
         """Whether an invoice to a business goes out as an e-invoice: the person's setting, and

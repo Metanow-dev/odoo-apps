@@ -86,6 +86,12 @@ number, no NUIKF and no copy marker. A test refuses t-esc anywhere in this modul
             <div t-if="fiscal['verdict'] == 'offline'" class="metanow-fiscal-xk-offline">
                 OFFLINE
             </div>
+            <!-- eFis step 1, item 3: the receipt layout's test notices, on every receipt of a
+                 business efis verifies against ATK's test environment. -->
+            <div t-if="fiscal['test']" class="metanow-fiscal-xk-test">
+                <div>TEST - NUK ËSHTË DOKUMENT FISKAL</div>
+                <div>TEST - NIJE FISKALNI DOKUMENT</div>
+            </div>
             <div t-if="fiscal['qr_src']" class="metanow-fiscal-xk-qr">
                 <img t-att-src="fiscal['qr_src']" alt="QR"
                      style="width: 30mm; height: 30mm;"/>
@@ -99,6 +105,7 @@ number, no NUIKF and no copy marker. A test refuses t-esc anywhere in this modul
             'verdict': order.metanow_fiscal_xk_verdict,
             'kind': order.metanow_fiscal_xk_kind,
             'copy_marker': order.metanow_fiscal_xk_copy_marker,
+            'test': order.company_id.metanow_fiscal_authority_environment == 'test',
             'sef': order.company_id.metanow_fiscal_xk_sef_identifier,
             'number': order.metanow_fiscal_xk_number,
             'security_code': order.metanow_fiscal_xk_security_code,
@@ -118,6 +125,7 @@ number, no NUIKF and no copy marker. A test refuses t-esc anywhere in this modul
                 'verdict': order.get('metanow_fiscal_xk_verdict'),
                 'kind': order.get('metanow_fiscal_xk_kind'),
                 'copy_marker': order.get('metanow_fiscal_xk_copy_marker'),
+                'test': company.get('metanow_fiscal_authority_environment') == 'test',
                 'sef': company.get('metanow_fiscal_xk_sef_identifier'),
                 'number': order.get('metanow_fiscal_xk_number'),
                 'security_code': order.get('metanow_fiscal_xk_security_code'),

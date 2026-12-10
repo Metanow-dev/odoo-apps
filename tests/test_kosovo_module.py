@@ -377,7 +377,7 @@ class TillReceiptTests(unittest.TestCase):
                 }.get(field)
                 self.assertTrue(constant is None or constant in source.split("POS_FIELDS = [", 1)[1].split("]", 1)[0], field)
         company = (MODULE / "models" / "res_company.py").read_text(encoding="utf-8")
-        self.assertIn('"metanow_fiscal_xk_sef_identifier"]', company)
+        self.assertIn('"metanow_fiscal_xk_sef_identifier", "metanow_fiscal_authority_environment"]', company)
         view = (MODULE / "models" / "ir_ui_view.py").read_text(encoding="utf-8")
         self.assertIn("metanow_fiscalization_pos.pos_receipt_fiscal_values_metanow_fiscal_xk", view)
 
