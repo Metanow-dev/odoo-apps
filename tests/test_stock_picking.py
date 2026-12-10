@@ -174,6 +174,16 @@ class PrintTests(unittest.TestCase):
         record.action_metanow_fiscal_print_wtn()
         self.assertTrue(seen[0].endswith("?paper=a4"))
 
+    def test_the_transport_invoice_prints_as_efis_a4_pdf(self):
+        # eFis step 1: the transport invoice has its own PDF route, A4 only.
+        env, record, seen, created = self.setup(b"%PDF-1.7 ti")
+        env.context = {"metanow_fiscal_paper": "slip"}
+        record.metanow_fiscal_transport_kind = transport.TRANSPORT_INVOICE
+        record.action_metanow_fiscal_print_wtn()
+        self.assertEqual(len(seen), 1)
+        self.assertIn("/v1/transport-invoices/d-1/pdf", seen[0])
+        self.assertTrue(created[0]["name"].endswith("-a4.pdf"))
+
     def test_nothing_is_printed_before_efis_numbered_the_note(self):
         env, record, seen, created = self.setup()
         env.context = {}

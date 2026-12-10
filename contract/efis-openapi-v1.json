@@ -31699,7 +31699,7 @@
     },
     "/v1/no-coverage-confirmations": {
       "get": {
-        "description": "Lists the no-coverage confirmations recorded for this business, by premise, with the dates each covers and who recorded it. Read by a signed-in person (X-Session), or by a partner key naming the business in X-Tenant-Id. A read states nothing, so no acting person is asked for. A paired business credential is refused (403 person_required).",
+        "description": "Lists the no-coverage confirmations recorded for this business, by premise, with the dates each covers and who recorded it. Read by a signed-in person (X-Session), by a partner key naming the business in X-Tenant-Id, or by the business's paired credential. A read states nothing, so no acting person is asked for.",
         "operationId": "ListNoCoverageConfirmations",
         "parameters": [
           {
@@ -31761,7 +31761,7 @@
         ]
       },
       "post": {
-        "description": "Records the authority's confirmation that a premise has no coverage, for the dates it states: one year at most (Udhëzim 16 Art. 34(5)). A NOINTERNET document of that premise issued inside the dates is due by the end of the 10th of the month after its issue (Art. 34(11)). A person records it: signed in (X-Session), or named by a partner key with X-Acting-User-Id and X-Acting-Via. A partner key without them is refused (400 acting_person_required), as is a paired business credential (403 person_required).",
+        "description": "Records the authority's confirmation that a premise has no coverage, for the dates it states: one year at most (Udhëzim 16 Art. 34(5)). A NOINTERNET document of that premise issued inside the dates is due by the end of the 10th of the month after its issue (Art. 34(11)). A person records it: signed in (X-Session), or named with X-Acting-User-Id and X-Acting-Via by a partner key or by the business's paired credential. Either without them is refused (400 acting_person_required).",
         "operationId": "RecordNoCoverageConfirmation",
         "parameters": [
           {
@@ -31786,7 +31786,7 @@
             }
           },
           {
-            "description": "With a partner key only: your own opaque id for the person who acted (not an email). Recorded on the activity this call writes, beside the partner's client system. Never used for authorisation.",
+            "description": "With a partner key or the business's paired credential only: your own opaque id for the person who acted (not an email). Recorded on the activity this call writes, beside the caller's client system. Never used for authorisation.",
             "in": "header",
             "name": "X-Acting-User-Id",
             "schema": {
@@ -31794,7 +31794,7 @@
             }
           },
           {
-            "description": "With a partner key only, optional: the person's display name, percent-encoded UTF-8; up to 200 characters once decoded.",
+            "description": "With a partner key or the business's paired credential only, optional: the person's display name, percent-encoded UTF-8; up to 200 characters once decoded.",
             "in": "header",
             "name": "X-Acting-User-Name",
             "schema": {
@@ -31802,7 +31802,7 @@
             }
           },
           {
-            "description": "With a partner key only, sent with X-Acting-User-Id: ui (pressed in your interface), api (through your API), or concierge (the person confirmed a Concierge proposal).",
+            "description": "With a partner key or the business's paired credential only, sent with X-Acting-User-Id: ui (pressed in your interface), api (through your API), or concierge (the person confirmed a Concierge proposal).",
             "in": "header",
             "name": "X-Acting-Via",
             "schema": {
@@ -31890,7 +31890,7 @@
     },
     "/v1/offline-notices": {
       "get": {
-        "description": "Lists the Shtojca 4 notices recorded for this business, the most recent drop first, each with its reconnection if one is recorded and who recorded both. Read by a signed-in person (X-Session), or by a partner key naming the business in X-Tenant-Id. A read states nothing, so no acting person is asked for. A paired business credential is refused (403 person_required).",
+        "description": "Lists the Shtojca 4 notices recorded for this business, the most recent drop first, each with its reconnection if one is recorded and who recorded both. Read by a signed-in person (X-Session), by a partner key naming the business in X-Tenant-Id, or by the business's paired credential. A read states nothing, so no acting person is asked for.",
         "operationId": "ListOfflineNotices",
         "parameters": [
           {
@@ -31952,7 +31952,7 @@
         ]
       },
       "post": {
-        "description": "Records the taxpayer's statement that it notified its tax administration that the connection was lost and could not be restored within the statutory window. For one premise (businessUnitCode) or one document (documentId). A NOINTERNET document it covers is then due by the 10th of the month after the drop, instead of 48 hours from it. Which notice this is, the article that requires it and the deadline it moves to are the taxpayer's own country's: the offlineNotice case of that country's deadline calendar, which cites its article and says where the authority has yet to confirm the reading. efis files nothing with the authority; it records what the taxpayer says it filed. A person records it: signed in (X-Session), or named by a partner key with X-Acting-User-Id and X-Acting-Via. A partner key without them is refused (400 acting_person_required), as is a paired business credential (403 person_required).",
+        "description": "Records the taxpayer's statement that it notified its tax administration that the connection was lost and could not be restored within the statutory window. For one premise (businessUnitCode) or one document (documentId). A NOINTERNET document it covers is then due by the 10th of the month after the drop, instead of 48 hours from it. Which notice this is, the article that requires it and the deadline it moves to are the taxpayer's own country's: the offlineNotice case of that country's deadline calendar, which cites its article and says where the authority has yet to confirm the reading. efis files nothing with the authority; it records what the taxpayer says it filed. A person records it: signed in (X-Session), or named with X-Acting-User-Id and X-Acting-Via by a partner key or by the business's paired credential. Either without them is refused (400 acting_person_required).",
         "operationId": "RecordOfflineNotice",
         "parameters": [
           {
@@ -31977,7 +31977,7 @@
             }
           },
           {
-            "description": "With a partner key only: your own opaque id for the person who acted (not an email). Recorded on the activity this call writes, beside the partner's client system. Never used for authorisation.",
+            "description": "With a partner key or the business's paired credential only: your own opaque id for the person who acted (not an email). Recorded on the activity this call writes, beside the caller's client system. Never used for authorisation.",
             "in": "header",
             "name": "X-Acting-User-Id",
             "schema": {
@@ -31985,7 +31985,7 @@
             }
           },
           {
-            "description": "With a partner key only, optional: the person's display name, percent-encoded UTF-8; up to 200 characters once decoded.",
+            "description": "With a partner key or the business's paired credential only, optional: the person's display name, percent-encoded UTF-8; up to 200 characters once decoded.",
             "in": "header",
             "name": "X-Acting-User-Name",
             "schema": {
@@ -31993,7 +31993,7 @@
             }
           },
           {
-            "description": "With a partner key only, sent with X-Acting-User-Id: ui (pressed in your interface), api (through your API), or concierge (the person confirmed a Concierge proposal).",
+            "description": "With a partner key or the business's paired credential only, sent with X-Acting-User-Id: ui (pressed in your interface), api (through your API), or concierge (the person confirmed a Concierge proposal).",
             "in": "header",
             "name": "X-Acting-Via",
             "schema": {
@@ -32081,7 +32081,7 @@
     },
     "/v1/offline-notices/{id}/reconnection": {
       "post": {
-        "description": "Records when the link a notice reports came back. Recorded once (409 reconnection_already_recorded). A premise's documents issued after it are no longer covered by the notice. A person records it: signed in (X-Session), or named by a partner key with X-Acting-User-Id and X-Acting-Via. A partner key without them is refused (400 acting_person_required), as is a paired business credential (403 person_required).",
+        "description": "Records when the link a notice reports came back. Recorded once (409 reconnection_already_recorded). A premise's documents issued after it are no longer covered by the notice. A person records it: signed in (X-Session), or named with X-Acting-User-Id and X-Acting-Via by a partner key or by the business's paired credential. Either without them is refused (400 acting_person_required).",
         "operationId": "RecordOfflineNoticeReconnection",
         "parameters": [
           {
@@ -32115,7 +32115,7 @@
             }
           },
           {
-            "description": "With a partner key only: your own opaque id for the person who acted (not an email). Recorded on the activity this call writes, beside the partner's client system. Never used for authorisation.",
+            "description": "With a partner key or the business's paired credential only: your own opaque id for the person who acted (not an email). Recorded on the activity this call writes, beside the caller's client system. Never used for authorisation.",
             "in": "header",
             "name": "X-Acting-User-Id",
             "schema": {
@@ -32123,7 +32123,7 @@
             }
           },
           {
-            "description": "With a partner key only, optional: the person's display name, percent-encoded UTF-8; up to 200 characters once decoded.",
+            "description": "With a partner key or the business's paired credential only, optional: the person's display name, percent-encoded UTF-8; up to 200 characters once decoded.",
             "in": "header",
             "name": "X-Acting-User-Name",
             "schema": {
@@ -32131,7 +32131,7 @@
             }
           },
           {
-            "description": "With a partner key only, sent with X-Acting-User-Id: ui (pressed in your interface), api (through your API), or concierge (the person confirmed a Concierge proposal).",
+            "description": "With a partner key or the business's paired credential only, sent with X-Acting-User-Id: ui (pressed in your interface), api (through your API), or concierge (the person confirmed a Concierge proposal).",
             "in": "header",
             "name": "X-Acting-Via",
             "schema": {
@@ -36596,12 +36596,19 @@
     },
     "/v1/reports/books/check": {
       "post": {
-        "description": "Asks for the period's sales to be read from the authority's book and compared. It reads; it registers nothing.",
+        "description": "Asks for the period's sales to be read from the authority's book and compared. It reads; it registers nothing. Asked by a person who operates the business (X-Session), or by the business's own system: its paired credential or a partner key naming it in X-Tenant-Id, as the books are read. A system may name the person who asked with X-Acting-User-Id and X-Acting-Via; the check is recorded under its client system.",
         "operationId": "RequestBooksCheck",
         "parameters": [
           {
             "in": "header",
             "name": "X-Session",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Credential",
             "schema": {
               "type": "string"
             }
@@ -36624,6 +36631,35 @@
             "in": "query",
             "name": "to",
             "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "With a partner key or the business's paired credential only: your own opaque id for the person who acted (not an email). Recorded on the activity this call writes, beside the caller's client system. Never used for authorisation.",
+            "in": "header",
+            "name": "X-Acting-User-Id",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "With a partner key or the business's paired credential only, optional: the person's display name, percent-encoded UTF-8; up to 200 characters once decoded.",
+            "in": "header",
+            "name": "X-Acting-User-Name",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "With a partner key or the business's paired credential only, sent with X-Acting-User-Id: ui (pressed in your interface), api (through your API), or concierge (the person confirmed a Concierge proposal).",
+            "in": "header",
+            "name": "X-Acting-Via",
+            "schema": {
+              "enum": [
+                "api",
+                "concierge",
+                "ui"
+              ],
               "type": "string"
             }
           }
@@ -39279,6 +39315,82 @@
                 }
               }
             },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformError"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformError"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformError"
+                }
+              }
+            },
+            "description": "Not Found"
+          }
+        },
+        "tags": [
+          "TransportInvoices"
+        ]
+      }
+    },
+    "/v1/transport-invoices/{id}/pdf": {
+      "get": {
+        "description": "The transport invoice as a PDF, on A4, from what it was issued with. It follows the transfer note's layout and adds the receiver; its codes are printed as TIIC and FTIC, the contract's own names. It carries no QR: no verification link is published for a transport invoice. A printout from the authority's test host or of a sandbox business carries the TEST mark.",
+        "operationId": "PrintTransportInvoice",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Tenant-Id",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Session",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Credential",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
             "description": "OK"
           },
           "401": {

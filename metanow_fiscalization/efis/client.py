@@ -56,6 +56,30 @@ GET_TRANSPORT_DOCUMENT_PDF = ("GET", "/v1/transport-documents/{id}/pdf")
 GET_PRINT_DECISION = ("GET", "/v1/documents/{id}/print-decision")
 COPY_DOCUMENT = ("POST", "/v1/documents/{id}/copies")
 
+# eFis step 3 (10 Dec 2026): the eFis screens inside Odoo, read and written with the company's own
+# paired credential. Where a person must be named (offline notices, the books check, the archive,
+# a stopped till), the module names the signed-in Odoo user with X-Acting-User-Id, -Name and -Via.
+LIST_OFFLINE_NOTICES = ("GET", "/v1/offline-notices")
+RECORD_OFFLINE_NOTICE = ("POST", "/v1/offline-notices")
+RECORD_RECONNECTION = ("POST", "/v1/offline-notices/{id}/reconnection")
+REQUEST_BOOKS_CHECK = ("POST", "/v1/reports/books/check")
+GET_BOOKS = ("GET", "/v1/reports/books")
+GET_PURCHASE_BOOK = ("GET", "/v1/einvoices/purchase-book")
+GET_PERIOD_CLOSE = ("GET", "/v1/reports/period-close")
+GET_ARCHIVE = ("GET", "/v1/exports/archive")
+GET_TRANSPORT_INVOICE_PDF = ("GET", "/v1/transport-invoices/{id}/pdf")
+ASK_TAXPAYER_LOOKUP = ("POST", "/v1/taxpayers/lookups")
+GET_TAXPAYER_LOOKUP = ("GET", "/v1/taxpayers/lookups/{id}")
+LIST_DEVICES = ("GET", "/v1/devices")
+REGISTER_DEVICE = ("POST", "/v1/devices")
+LIST_DEVICE_INCIDENTS = ("GET", "/v1/device-incidents")
+OPEN_DEVICE_INCIDENT = ("POST", "/v1/device-incidents")
+GET_STATUS_AUTHORITY = ("GET", "/v1/status/authority")
+# The Kosovo till certificates are not read here, although efis serves them read-only: the module
+# calls no certificate route at all (tests/test_client.py). The eFis screen links to the console.
+# The device kinds efis's registration takes, as its contract names them (DeviceEndpoints.cs).
+DEVICE_KINDS = ("REGULAR", "VENDING")
+
 ROUTES = (
     PAIR, SUBMIT_DOCUMENT, LIST_DOCUMENTS, GET_DOCUMENT, GET_PROFILE, GET_DOCUMENT_EINVOICE, GET_REGISTRY,
     GET_BUSINESS_PROFILE,
@@ -67,6 +91,10 @@ ROUTES = (
     LIST_WEBHOOKS, CREATE_WEBHOOK, DISABLE_WEBHOOK, GET_TENANT_HEALTH,
     GET_DOCUMENT_PDF, GET_TRANSPORT_DOCUMENT_PDF,
     REVOKE_CURRENT_CLIENT_SYSTEM,
+    LIST_OFFLINE_NOTICES, RECORD_OFFLINE_NOTICE, RECORD_RECONNECTION, REQUEST_BOOKS_CHECK,
+    GET_BOOKS, GET_PURCHASE_BOOK, GET_PERIOD_CLOSE, GET_ARCHIVE, GET_TRANSPORT_INVOICE_PDF,
+    ASK_TAXPAYER_LOOKUP, GET_TAXPAYER_LOOKUP, LIST_DEVICES, REGISTER_DEVICE,
+    LIST_DEVICE_INCIDENTS, OPEN_DEVICE_INCIDENT, GET_STATUS_AUTHORITY,
 )
 
 # The routes the Kosovo till (metanow_fiscalization_pos) calls: the shared ones and the two above.
@@ -268,13 +296,77 @@ class EfisClient:
         by efis and never used to decide anything; a till's own credential cannot say otherwise."""
         return self._call(COPY_DOCUMENT, {"id": document_id}, body={"operatorCode": operator_code})
 
-    def _call(self, route, parameters, body=None, headers=None, authenticated=True, query=None, raw=False):
+    # -- eFis step 3: the screens -------------------------------------------------------------
+    def list_offline_notices(self):
+        return self._call(LIST_OFFLINE_NOTICES, {})
+
+    def record_offline_notice(self, notice, person):
+        return self._call(RECORD_OFFLINE_NOTICE, {}, body=notice, headers=acting(person))
+
+    def record_reconnection(self, notice_id, reconnected_at, person):
+        return self._call(RECORD_RECONNECTION, {"id": notice_id}, body={"reconnectedAt": reconnected_at},
+                          headers=acting(person))
+
+    def request_books_check(self, date_from, date_to, person):
+        return self._call(REQUEST_BOOKS_CHECK, {}, body={}, headers=acting(person),
+                          query={"from": date_from, "to": date_to})
+
+    def get_books(self, date_from, date_to):
+        return self._call(GET_BOOKS, {}, query={"from": date_from, "to": date_to})
+
+    def get_purchase_book(self, date_from, date_to):
+        """The purchase book as efis serves it (CSV bytes)."""
+        return self._call(GET_PURCHASE_BOOK, {}, query={"from": date_from, "to": date_to}, raw=True,
+                          accept="text/csv")
+
+    def get_period_close(self, date_from, date_to):
+        return self._call(GET_PERIOD_CLOSE, {}, query={"from": date_from, "to": date_to})
+
+    def get_archive(self, date_from, date_to, person):
+        """The period's archive as efis serves it (zip bytes), asked for by a named person."""
+        return self._call(GET_ARCHIVE, {}, query={"from": date_from, "to": date_to}, raw=True,
+                          headers=acting(person), accept="application/zip")
+
+    def get_transport_invoice_pdf(self, invoice_id):
+        return self._call(GET_TRANSPORT_INVOICE_PDF, {"id": invoice_id}, raw=True)
+
+    def ask_taxpayer_lookup(self, tax_id, name, wait=10):
+        return self._call(ASK_TAXPAYER_LOOKUP, {}, body={"taxId": tax_id, "name": name}, query={"wait": wait})
+
+    def get_taxpayer_lookup(self, lookup_id):
+        return self._call(GET_TAXPAYER_LOOKUP, {"id": lookup_id})
+
+    def list_devices(self):
+        return self._call(LIST_DEVICES, {})
+
+    def register_device(self, device, idempotency_key):
+        if not idempotency_key:
+            raise ValueError("A device is never registered without an idempotency key.")
+        if device.get("kind") not in DEVICE_KINDS:
+            raise ValueError("A device is REGULAR or VENDING.")
+        return self._call(REGISTER_DEVICE, {}, body=device, headers={"Idempotency-Key": idempotency_key})
+
+    def list_device_incidents(self):
+        return self._call(LIST_DEVICE_INCIDENTS, {})
+
+    def open_device_incident(self, incident, person):
+        return self._call(OPEN_DEVICE_INCIDENT, {}, body=incident, headers=acting(person))
+
+    def get_authority_status(self):
+        return self._call(GET_STATUS_AUTHORITY, {}, authenticated=False)
+
+    def list_documents_to_act_on(self):
+        """The documents the business must act on (mustAct): the failed-documents list."""
+        return self._call(LIST_DOCUMENTS, {}, query={"mustAct": "true"})
+
+    def _call(self, route, parameters, body=None, headers=None, authenticated=True, query=None, raw=False,
+              accept=None):
         method, template = route
         path = template.format(**{key: urllib.parse.quote(str(value), safe="") for key, value in parameters.items()})
         if query:
             path += "?" + urllib.parse.urlencode({key: str(value) for key, value in query.items() if value is not None})
         request = urllib.request.Request(self.base_url + path, method=method)
-        request.add_header("Accept", "application/pdf" if raw else "application/json")
+        request.add_header("Accept", accept or ("application/pdf" if raw else "application/json"))
         request.add_header("User-Agent", self.user_agent)
         data = None
         if body is not None:
@@ -299,6 +391,19 @@ class EfisClient:
             return Response(error.code, _json(raw), error.headers.items() if error.headers else (), raw=raw)
         except (urllib.error.URLError, OSError, ValueError) as error:
             raise EfisUnavailable(str(error)) from error
+
+
+VIA = "odoo"
+
+
+def acting(person):
+    """The X-Acting-* headers naming the Odoo user a paired system acts for. efis records who; it
+    never uses the name to decide anything. A person with no id is refused here, not by efis."""
+    person = person or {}
+    if not person.get("id") or not person.get("name"):
+        raise ValueError("Who does this? An Odoo user must be named. / Kush e bën? Duhet emri i përdoruesit.")
+    return {"X-Acting-User-Id": str(person["id"]), "X-Acting-User-Name": str(person["name"])[:200],
+            "X-Acting-Via": VIA}
 
 
 def _json(raw):
