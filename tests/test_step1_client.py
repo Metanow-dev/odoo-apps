@@ -115,9 +115,14 @@ class TestMarkTests(unittest.TestCase):
         notices = support.kosovo_layout()["notices"]
         self.assertIn(notices["test"], receipt)
         self.assertIn(notices["testSr"], receipt)
-        # Each of the receipt's dicts says whether it is a test receipt, or the till would print
-        # the notices on no receipt at all.
-        self.assertEqual(receipt.count("'test':"), 2)
+        # Odoo 19: the server template prints an order from the back office (one dict); the till
+        # prints the OWL template point_of_sale.OrderReceipt, which must carry the same notices.
+        self.assertEqual(receipt.count("'test':"), 1)
+        till = (REPO / "metanow_fiscalization_pos" / "static" / "src" / "app" / "order_receipt.xml").read_text(
+            encoding="utf-8")
+        self.assertIn(notices["test"], till)
+        self.assertIn(notices["testSr"], till)
+        self.assertIn("order.company.metanow_fiscal_authority_environment === 'test'", till)
 
     def test_the_till_is_given_the_environment(self):
         source = (REPO / "metanow_fiscalization_pos" / "models" / "res_company.py").read_text(encoding="utf-8")
