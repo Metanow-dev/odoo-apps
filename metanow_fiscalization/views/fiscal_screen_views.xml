@@ -30,7 +30,7 @@
                             <field name="kind"/>
                             <field name="company_id" groups="base.group_multi_company"/>
                         </group>
-                        <group invisible="kind not in ('books','self_invoices','purchase_book','period_close','archive')">
+                        <group invisible="kind not in ('books','self_invoices','purchase_book','period_close','archive','usage')">
                             <field name="date_from"/>
                             <field name="date_to"/>
                         </group>
@@ -118,6 +118,13 @@
         <field name="target">current</field>
         <field name="context">{'default_kind': 'failed'}</field>
     </record>
+    <record id="action_metanow_fiscal_screen_usage" model="ir.actions.act_window">
+        <field name="name">Përdorimi i muajit / This month's use</field>
+        <field name="res_model">metanow.fiscal.screen</field>
+        <field name="view_mode">form</field>
+        <field name="target">current</field>
+        <field name="context">{'default_kind': 'usage'}</field>
+    </record>
     <record id="action_metanow_fiscal_screen_lookup" model="ir.actions.act_window">
         <field name="name">Kërko tatimpaguesin / Taxpayer lookup</field>
         <field name="res_model">metanow.fiscal.screen</field>
@@ -179,6 +186,8 @@
               action="action_metanow_fiscal_screen_archive" sequence="50"/>
     <menuitem id="menu_metanow_fiscal_screen_failed" name="Dokumentet që duan veprim / Documents to act on" parent="menu_metanow_fiscal_tools_root"
               action="action_metanow_fiscal_screen_failed" sequence="60"/>
+    <menuitem id="menu_metanow_fiscal_screen_usage" name="Përdorimi i muajit / This month's use" parent="menu_metanow_fiscal_tools_root"
+              action="action_metanow_fiscal_screen_usage" sequence="65"/>
     <menuitem id="menu_metanow_fiscal_screen_lookup" name="Kërko tatimpaguesin / Taxpayer lookup" parent="menu_metanow_fiscal_tools_root"
               action="action_metanow_fiscal_screen_lookup" sequence="70"/>
     <menuitem id="menu_metanow_fiscal_screen_notices" name="Njoftimet pa lidhje / Offline notices" parent="menu_metanow_fiscal_devices_root"

@@ -12719,6 +12719,12 @@
               }
             ]
           },
+          "suspended": {
+            "type": [
+              "null",
+              "boolean"
+            ]
+          },
           "tenantId": {
             "type": "string"
           },
@@ -39568,6 +39574,97 @@
               }
             },
             "description": "Forbidden"
+          }
+        },
+        "tags": [
+          "Usage"
+        ]
+      }
+    },
+    "/v1/usage/business/monthly": {
+      "get": {
+        "description": "eFis step 1: the business's own month (yyyy-MM, its own time zone), as /v1/billing/usage/monthly counts it: documents by kind, each accepted, failed and pending; billable, failed, tills, users and the quota. Read with a session or the business's own paired credential, with the same rule as its documents.",
+        "operationId": "GetBusinessMonthlyUsage",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Session",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Credential",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Tenant-Id",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "month",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MonthlyBusinessUsage"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformError"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformError"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformError"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformError"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
           }
         },
         "tags": [

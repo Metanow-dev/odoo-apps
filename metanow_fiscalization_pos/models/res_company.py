@@ -13,6 +13,8 @@ _logger = logging.getLogger(__name__)
 # expired cannot have a receipt signed, and a suspended one has every write refused.
 NO_SIGNING = ("certificate_missing", "certificate_expired")
 SUSPENDED = "business_suspended"
+# efis's quota state past the hard limit: every new document is refused (quota_exceeded).
+QUOTA_BLOCKED = "blocked"
 
 
 class ResCompany(models.Model):
@@ -50,6 +52,16 @@ class ResCompany(models.Model):
         if response.status == 403 and body.get("code") == SUSPENDED:
             return ("Biznesi është pezulluar në eFis; shitjet fiskale janë ndalur. Kontaktoni Metanow. "
                     "/ The business is suspended in eFis; fiscal sales are stopped. Contact Metanow.")
+        if response.status == 200 and body.get("suspended") is True:
+            # efis's health says so before a sale is refused (eFis step 1, 10 Dec 2026).
+            return ("Biznesi është pezulluar në eFis; shitjet fiskale janë ndalur. Kontaktoni Metanow. "
+                    "/ The business is suspended in eFis; fiscal sales are stopped. Contact Metanow.")
+        quota = body.get("quota") if isinstance(body.get("quota"), dict) else {}
+        if response.status == 200 and quota.get("state") == QUOTA_BLOCKED:
+            upgrade = quota.get("upgradeUrl") or ""
+            return ("Kuota mujore e dokumenteve në eFis është tejkaluar; shitjet fiskale janë ndalur. "
+                    "/ The monthly eFis document quota is exceeded; fiscal sales are stopped."
+                    + (f" {upgrade}" if upgrade else ""))
         if response.status in (401, 403):
             return ("eFis nuk e njeh më këtë Odoo; çiftojeni përsëri te Cilësimet. "
                     "/ eFis no longer knows this Odoo; pair it again in Settings.")

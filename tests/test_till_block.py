@@ -27,6 +27,17 @@ class TillTests(unittest.TestCase):
     def test_a_suspended_business_is_refused(self):
         self.assertIn("suspended", refusal((403, {"code": "business_suspended"})))
 
+    def test_health_that_says_suspended_is_refused_before_a_sale(self):
+        self.assertIn("suspended", refusal(healthy(suspended=True)))
+        self.assertIsNone(refusal(healthy(suspended=False)))
+
+    def test_a_quota_block_is_refused_with_the_upgrade_link(self):
+        words = refusal(healthy(quota={"state": "blocked", "upgradeUrl": "https://example.test/upgrade"}))
+        self.assertIn("quota", words)
+        self.assertIn("https://example.test/upgrade", words)
+        self.assertIsNone(refusal(healthy(quota={"state": "buffer"})), "the buffer still issues")
+        self.assertIsNone(refusal(healthy(quota=None)))
+
     def test_a_forgotten_credential_is_refused(self):
         self.assertIn("pair it again", refusal((401, {"code": "unauthenticated"})))
 
