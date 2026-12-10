@@ -98,7 +98,8 @@ class ClientTests(unittest.TestCase):
     def test_every_new_route_is_declared(self):
         for route in (efis_client.LIST_OFFLINE_NOTICES, efis_client.RECORD_RECONNECTION, efis_client.GET_ARCHIVE,
                       efis_client.REQUEST_BOOKS_CHECK, efis_client.GET_TRANSPORT_INVOICE_PDF,
-                      efis_client.OPEN_DEVICE_INCIDENT, efis_client.ASK_TAXPAYER_LOOKUP):
+                      efis_client.OPEN_DEVICE_INCIDENT, efis_client.ASK_TAXPAYER_LOOKUP,
+                      efis_client.GET_BUSINESS_MONTHLY_USAGE):
             self.assertIn(route, efis_client.ROUTES)
 
 
@@ -126,6 +127,14 @@ class ScreenTests(unittest.TestCase):
         record.action_load()
         self.assertIn("V-1", record.result_html)
         self.assertNotIn("S-1", record.result_html)
+
+    def test_this_months_use_is_read_for_the_month_of_from(self):
+        record, opener = self.screen((200, {"month": "2026-11", "documents": {"invoices": {"accepted": 7}},
+                                            "failed": 1, "tills": 2, "users": 3}), kind="usage")
+        record.action_load()
+        self.assertTrue(opener.requests[0]["url"].endswith("/v1/usage/business/monthly?month=2026-11"))
+        self.assertIn("2026-11", record.result_html)
+        self.assertIn("invoices", record.result_html)
 
     def test_an_offline_notice_needs_its_facts_before_anything_is_sent(self):
         record, opener = self.screen(kind="notices")

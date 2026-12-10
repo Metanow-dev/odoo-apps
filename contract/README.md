@@ -21,7 +21,7 @@ whole code base and serve both countries; the install job uses Albania's. The un
 the module's requests against the OpenAPI copy, and the `install` job runs the module against
 that image.
 
-Current version: **local, not yet in efis** -- efis branch `gleni/efis-step1` at `5f50e07a`
+Current version: **local, not yet in efis** -- efis branch `gleni/efis-step1` at `eb254ad4`
 (eFis step 1, 10 Dec 2026, on top of develop `eb46ba46`). It adds what this module's step-2 and
 step-3 changes call: `POST /v1/client-systems/current/revoke` (a paired system disconnects itself),
 `authorityEnvironment` on `GET /v1/tenants/{id}/health` (test or production, for the TEST mark),

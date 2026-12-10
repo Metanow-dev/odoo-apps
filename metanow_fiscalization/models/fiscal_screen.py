@@ -32,6 +32,7 @@ KINDS = [
     ("notices", "Njoftimet pa lidhje / Offline notices"),
     ("lookup", "Kërko tatimpaguesin / Taxpayer lookup"),
     ("authority", "Gjendja e autoritetit / Authority status"),
+    ("usage", "Përdorimi i muajit / This month's use"),
 ]
 # The screens that read a period.
 PERIOD_KINDS = ("books", "self_invoices", "purchase_book", "period_close", "archive")
@@ -119,6 +120,10 @@ class MetanowFiscalScreen(models.TransientModel):
             client = efis_client.EfisClient(self.company_id.metanow_fiscal_api_url)
             return self._show(screens.page(self._ask(client.get_authority_status).body))
         client = self._client()
+        if self.kind == "usage":
+            # The month of "From": documents by kind, failed, tills, users and the quota.
+            month = (self.date_from or fields.Date.context_today(self)).strftime("%Y-%m")
+            return self._show(screens.page(self._ask(client.get_monthly_usage, month).body))
         if self.kind in PERIOD_KINDS:
             start, end = self._period()
             if self.kind == "books":

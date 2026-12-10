@@ -107,6 +107,7 @@ FROZEN_XML_IDS = {
     "action_metanow_fiscal_screen_incidents",
     "action_metanow_fiscal_screen_registry",
     "action_metanow_fiscal_screen_authority",
+    "action_metanow_fiscal_screen_usage",
     "menu_metanow_fiscal_screen_books",
     "menu_metanow_fiscal_screen_self_invoices",
     "menu_metanow_fiscal_screen_purchase_book",
@@ -119,6 +120,7 @@ FROZEN_XML_IDS = {
     "menu_metanow_fiscal_screen_incidents",
     "menu_metanow_fiscal_screen_registry",
     "menu_metanow_fiscal_screen_authority",
+    "menu_metanow_fiscal_screen_usage",
 }
 
 

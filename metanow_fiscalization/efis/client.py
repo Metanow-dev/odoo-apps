@@ -64,6 +64,8 @@ RECORD_OFFLINE_NOTICE = ("POST", "/v1/offline-notices")
 RECORD_RECONNECTION = ("POST", "/v1/offline-notices/{id}/reconnection")
 REQUEST_BOOKS_CHECK = ("POST", "/v1/reports/books/check")
 GET_BOOKS = ("GET", "/v1/reports/books")
+# eFis step 1: the business's own month by document kind, read with its own credential.
+GET_BUSINESS_MONTHLY_USAGE = ("GET", "/v1/usage/business/monthly")
 GET_PURCHASE_BOOK = ("GET", "/v1/einvoices/purchase-book")
 GET_PERIOD_CLOSE = ("GET", "/v1/reports/period-close")
 GET_ARCHIVE = ("GET", "/v1/exports/archive")
@@ -94,7 +96,7 @@ ROUTES = (
     LIST_OFFLINE_NOTICES, RECORD_OFFLINE_NOTICE, RECORD_RECONNECTION, REQUEST_BOOKS_CHECK,
     GET_BOOKS, GET_PURCHASE_BOOK, GET_PERIOD_CLOSE, GET_ARCHIVE, GET_TRANSPORT_INVOICE_PDF,
     ASK_TAXPAYER_LOOKUP, GET_TAXPAYER_LOOKUP, LIST_DEVICES, REGISTER_DEVICE,
-    LIST_DEVICE_INCIDENTS, OPEN_DEVICE_INCIDENT, GET_STATUS_AUTHORITY,
+    LIST_DEVICE_INCIDENTS, OPEN_DEVICE_INCIDENT, GET_STATUS_AUTHORITY, GET_BUSINESS_MONTHLY_USAGE,
 )
 
 # The routes the Kosovo till (metanow_fiscalization_pos) calls: the shared ones and the two above.
@@ -310,6 +312,10 @@ class EfisClient:
     def request_books_check(self, date_from, date_to, person):
         return self._call(REQUEST_BOOKS_CHECK, {}, body={}, headers=acting(person),
                           query={"from": date_from, "to": date_to})
+
+    def get_monthly_usage(self, month):
+        """One month (yyyy-MM, the business's own time zone) by document kind, as efis bills it."""
+        return self._call(GET_BUSINESS_MONTHLY_USAGE, {}, query={"month": month})
 
     def get_books(self, date_from, date_to):
         return self._call(GET_BOOKS, {}, query={"from": date_from, "to": date_to})
