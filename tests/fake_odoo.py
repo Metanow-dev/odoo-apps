@@ -93,6 +93,9 @@ class Parameters:
     def get_param(self, name, default=False):
         return self.values.get(name, default)
 
+    def set_param(self, name, value):
+        self.values[name] = value
+
 
 def _calling_module(frame):
     """The add-on a frame's code belongs to, as Odoo's get_translated_module reads it."""

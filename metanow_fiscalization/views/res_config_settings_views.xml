@@ -35,6 +35,33 @@
                             </div>
                         </div>
                     </setting>
+                    <!-- eFis step 3: activate eFis through Metanow, where Metanow hosts this database. -->
+                    <setting string="Aktivizo eFis / Activate eFis" groups="base.group_system"
+                             invisible="not metanow_fiscal_activation_offered"
+                             help="Metanow krijon biznesin tuaj në eFis dhe e çifton këtë Odoo vetë. Pronari merr një e-mail për të hyrë dhe për të ngarkuar certifikatën fiskale. / Metanow creates your business in eFis and pairs this Odoo by itself. The owner receives an e-mail to sign in and upload the fiscal certificate.">
+                        <div class="content-group">
+                            <field name="metanow_fiscal_activation_offered" invisible="1"/>
+                            <field name="metanow_fiscal_activation_choice" invisible="1"/>
+                            <div class="row mt8" invisible="not metanow_fiscal_activation_choice or metanow_fiscal_activation_state in ('requested', 'ready')">
+                                <label for="metanow_fiscal_activation_numbering" class="col-lg-4 o_light_label"/>
+                                <field name="metanow_fiscal_activation_numbering"/>
+                            </div>
+                            <div class="mt8" invisible="metanow_fiscal_activation_state in ('requested', 'ready')">
+                                <!-- One button: eFis for the company's own country (Albania or Kosovo), as Metanow offers it. -->
+                                <button name="action_metanow_fiscal_activate" type="object" class="btn-primary"
+                                        string="Aktivizo eFis për shtetin e kompanisë / Activate eFis for the company's country"
+                                        confirm="Metanow krijon biznesin në eFis për shtetin e kësaj kompanie, me numërimin e zgjedhur, që nuk ndryshon më. Vazhdoni? / Metanow creates the business in eFis for this company's country, with the numbering chosen, which cannot change later. Continue?"/>
+                            </div>
+                            <div class="mt8" invisible="not metanow_fiscal_activation_state">
+                                <field name="metanow_fiscal_activation_country" readonly="1"/>
+                                <field name="metanow_fiscal_activation_state" readonly="1" class="ms-2"/>
+                                <div><field name="metanow_fiscal_activation_message" readonly="1"/></div>
+                                <button name="action_metanow_fiscal_activation_check" type="object" class="btn-link"
+                                        icon="oi-arrow-right" invisible="metanow_fiscal_activation_state not in ('requested', 'ready')"
+                                        string="Kontrollo tani / Check now"/>
+                            </div>
+                        </div>
+                    </setting>
                     <setting string="Lidhja me efis / Connection to efis" groups="base.group_system">
                         <div class="content-group">
                             <div class="row mt8">

@@ -88,6 +88,7 @@ FROZEN_XML_IDS = {
     # eFis step 1, item 3 (10 Dec 2026): added, never renamed.
     "report_invoice_document_metanow_fiscal_test_mark",
     # eFis step 3 (10 Dec 2026): the eFis app and its screens. Added, never renamed; a human merges.
+    "ir_cron_metanow_fiscal_activation",
     "metanow_fiscal_screen_view_form",
     "menu_metanow_fiscal_root",
     "menu_metanow_fiscal_books_root",

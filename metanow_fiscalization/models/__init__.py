@@ -15,4 +15,5 @@ from . import res_country
 from . import res_partner
 from . import res_users
 from . import fiscal_screen
+from . import activation
 from . import uom_uom
