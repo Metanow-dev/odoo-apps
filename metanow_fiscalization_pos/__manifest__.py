@@ -25,7 +25,7 @@ guessed code.
 It does not sign, number or compute a security code, it holds no certificate and no key, and it
 never talks to the tax authority. It needs an efis account.
 """,
-    "version": "20.0.1.1.1",
+    "version": "20.0.1.2.0",
     "category": "Sales/Point of Sale",
     "author": "Metanow",
     "website": "https://metanow.com",

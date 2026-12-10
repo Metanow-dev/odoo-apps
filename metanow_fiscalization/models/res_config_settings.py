@@ -16,6 +16,17 @@ class ResConfigSettings(models.TransientModel):
     metanow_fiscal_api_url = fields.Char(related="company_id.metanow_fiscal_api_url", readonly=False)
     metanow_fiscal_tenant = fields.Char(related="company_id.metanow_fiscal_tenant")
     metanow_fiscal_channel = fields.Char(related="company_id.metanow_fiscal_channel")
+    # eFis step 3: activating eFis through Metanow, where Metanow hosts this database.
+    metanow_fiscal_activation_offered = fields.Boolean(compute="_compute_metanow_fiscal_activation_offered")
+    metanow_fiscal_activation_choice = fields.Boolean(compute="_compute_metanow_fiscal_activation_offered")
+    metanow_fiscal_activation_state = fields.Selection(related="company_id.metanow_fiscal_activation_state")
+    metanow_fiscal_activation_country = fields.Many2one(related="company_id.metanow_fiscal_activation_country")
+    metanow_fiscal_activation_message = fields.Char(related="company_id.metanow_fiscal_activation_message")
+    metanow_fiscal_activation_numbering = fields.Selection(
+        selection="_selection_metanow_fiscal_activation_numbering",
+        string="Numërimi i faturave / Invoice numbering",
+        help="Si numëron biznesi faturat. efis e ngrin këtë zgjedhje. "
+             "/ How the business numbers its invoices. efis freezes this choice.")
     metanow_fiscal_business_unit_code_pick = fields.Selection(
         selection="_metanow_fiscal_business_unit_choices", string="Kodi i njësisë së biznesit / Business unit code")
     metanow_fiscal_operator_code_pick = fields.Selection(
@@ -194,6 +205,37 @@ class ResConfigSettings(models.TransientModel):
                 changes[name] = chosen
         if changes:
             company.write(changes)
+
+    @api.model
+    def _selection_metanow_fiscal_activation_numbering(self):
+        # Metanow's options, never a list written here (efis/activation.py).
+        models_ = []
+        for offered in self.env["res.company"]._metanow_fiscal_activation_options().values():
+            models_ += [model for model in offered if model not in models_]
+        return [(model, model) for model in models_]
+
+    @api.depends("company_id")
+    def _compute_metanow_fiscal_activation_offered(self):
+        door = bool(self.env["res.company"]._metanow_fiscal_activation_door())
+        for settings in self:
+            company = settings.company_id
+            offered = door and not company.metanow_fiscal_tenant
+            settings.metanow_fiscal_activation_offered = offered
+            settings.metanow_fiscal_activation_choice = offered and len(company._metanow_fiscal_activation_models()) > 1
+
+    def _metanow_fiscal_activation_reload(self):
+        return {"type": "ir.actions.client", "tag": "reload"}
+
+    def action_metanow_fiscal_activate(self):
+        """eFis step 3: ask Metanow for this company's eFis business, in its own country."""
+        self.ensure_one()
+        self.company_id._metanow_fiscal_activate(self.metanow_fiscal_activation_numbering)
+        return self._metanow_fiscal_activation_reload()
+
+    def action_metanow_fiscal_activation_check(self):
+        self.ensure_one()
+        self.company_id._metanow_fiscal_activation_step("status")
+        return self._metanow_fiscal_activation_reload()
 
     def action_metanow_fiscal_disconnect(self):
         """eFis step 1: disconnect this company from efis (res_company._metanow_fiscal_disconnect)."""
