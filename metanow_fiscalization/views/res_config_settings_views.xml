@@ -62,6 +62,12 @@
                                 <button name="action_metanow_fiscal_refresh_profile" type="object" class="btn-link"
                                         icon="oi-arrow-right"
                                         string="Kontrollo konfigurimin / Check the configuration"/>
+                                <!-- eFis step 1: the paired system disconnects itself. -->
+                                <button name="action_metanow_fiscal_disconnect" type="object" class="btn-link text-danger"
+                                        icon="fa-unlink" groups="base.group_system"
+                                        invisible="not metanow_fiscal_tenant"
+                                        confirm="Ky Odoo do të shkëputet nga efis dhe faturat e reja nuk do të fiskalizohen derisa të çiftohet përsëri. Dokumentet e numëruara tashmë dërgohen gjithsesi. / This Odoo will be disconnected from efis, and new invoices are not fiscalised until it is paired again. Documents already numbered are still sent."
+                                        string="Shkëput nga efis / Disconnect from efis"/>
                             </div>
                         </div>
                     </setting>

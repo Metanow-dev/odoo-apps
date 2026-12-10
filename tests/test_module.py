@@ -85,6 +85,8 @@ FROZEN_XML_IDS = {
     "product_template_form_view_metanow_fiscal_xk",
     "view_tax_form_metanow_fiscal_xk",
     "report_invoice_document_metanow_fiscal_xk",
+    # eFis step 1, item 3 (10 Dec 2026): added, never renamed.
+    "report_invoice_document_metanow_fiscal_test_mark",
 }
 
 

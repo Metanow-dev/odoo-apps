@@ -358,8 +358,9 @@ class TillReceiptTests(unittest.TestCase):
                     "metanow_fiscal_xk_registration_code": "REGISTRATION_CODE"}[field]
                 self.assertIn(constant, handed)
         company = (MODULE / "models" / "res_company.py").read_text(encoding="utf-8")
-        self.assertIn('"metanow_fiscal_xk_sef_identifier"]', company)
+        self.assertIn('"metanow_fiscal_xk_sef_identifier", "metanow_fiscal_authority_environment"]', company)
         self.assertIn("order.company.metanow_fiscal_xk_sef_identifier", till)
+        self.assertIn("order.company.metanow_fiscal_authority_environment", till)
 
 
 def _package_tool():
