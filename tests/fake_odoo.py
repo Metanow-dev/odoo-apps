@@ -405,7 +405,8 @@ def install():
     addons.__path__ = []
     odoo.addons = addons
     fields = types.ModuleType("odoo.fields")
-    for name in ("Char", "Text", "Selection", "Boolean", "Many2one", "One2many", "Datetime", "Float", "Monetary", "Json"):
+    for name in ("Char", "Text", "Selection", "Boolean", "Many2one", "One2many", "Datetime", "Float", "Monetary", "Json",
+                 "Html", "Binary"):
         setattr(fields, name, type(name, (Field,), {}))
     fields.Integer = Integer
     fields.Date = Date

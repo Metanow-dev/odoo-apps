@@ -1,0 +1,197 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- eFis step 3: the eFis screens inside Odoo. XML IDs in this module are frozen for its life
+     (BUILD_SPEC 10.1): these are new ones, never a rename. -->
+<odoo>
+    <record id="metanow_fiscal_screen_view_form" model="ir.ui.view">
+        <field name="name">metanow.fiscal.screen.form</field>
+        <field name="model">metanow.fiscal.screen</field>
+        <field name="arch" type="xml">
+            <form string="efis">
+                <header>
+                    <button name="action_load" type="object" class="btn-primary" string="Lexo nga efis / Read from efis"
+                            invisible="kind == 'lookup'"/>
+                    <button name="action_books_check" type="object" string="Krahaso me autoritetin / Check with the authority"
+                            invisible="kind != 'books'"/>
+                    <button name="action_lookup" type="object" class="btn-primary" string="Kërko / Look up"
+                            invisible="kind != 'lookup'"/>
+                    <button name="action_record_notice" type="object" string="Regjistro njoftimin / Record the notice"
+                            invisible="kind != 'notices'"/>
+                    <button name="action_record_reconnection" type="object" string="Regjistro rikthimin / Record the reconnection"
+                            invisible="kind != 'notices'"/>
+                    <button name="action_register_device" type="object" string="Regjistro pajisjen / Register the device"
+                            invisible="kind != 'devices'"/>
+                    <button name="action_open_incident" type="object" string="Regjistro ndalimin / Record the stop"
+                            invisible="kind != 'incidents'"
+                            confirm="efis regjistron që arka u ndal plotësisht dhe nis afatet e riparimit dhe regjistrimit. / efis records that the till stopped completely and starts the repair and registration deadlines."/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="kind"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                        <group invisible="kind not in ('books','self_invoices','purchase_book','period_close','archive')">
+                            <field name="date_from"/>
+                            <field name="date_to"/>
+                        </group>
+                    </group>
+                    <group string="Tatimpaguesi / Taxpayer" invisible="kind != 'lookup'">
+                        <field name="lookup_tax_id"/>
+                        <field name="lookup_name"/>
+                    </group>
+                    <group invisible="kind != 'notices'">
+                        <group string="Njoftimi (Shtojca 4) / The notice">
+                            <field name="notice_unit"/>
+                            <field name="notice_disconnected_at"/>
+                            <field name="notice_filed_on"/>
+                            <field name="notice_filed_by"/>
+                        </group>
+                        <group string="Rikthimi / Reconnection">
+                            <field name="notice_id"/>
+                            <field name="notice_reconnected_at"/>
+                        </group>
+                    </group>
+                    <group string="Pajisja e re / New device" invisible="kind != 'devices'">
+                        <field name="device_unit"/>
+                        <field name="device_internal_id"/>
+                        <field name="device_software"/>
+                        <field name="device_maintainer"/>
+                        <field name="device_valid_from"/>
+                        <field name="device_valid_to"/>
+                        <field name="device_kind"/>
+                    </group>
+                    <group string="Arka që u ndal / The till that stopped" invisible="kind != 'incidents'">
+                        <field name="incident_unit"/>
+                        <field name="incident_device"/>
+                        <field name="incident_stopped_at"/>
+                        <field name="incident_cause"/>
+                    </group>
+                    <group invisible="not file_name">
+                        <field name="file_name" invisible="1"/>
+                        <field name="file_data" filename="file_name"/>
+                    </group>
+                    <field name="result_html" nolabel="1"/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_metanow_fiscal_screen_books" model="ir.actions.act_window">
+        <field name="name">Librat / Books</field>
+        <field name="res_model">metanow.fiscal.screen</field>
+        <field name="view_mode">form</field>
+        <field name="target">current</field>
+        <field name="context">{'default_kind': 'books'}</field>
+    </record>
+    <record id="action_metanow_fiscal_screen_self_invoices" model="ir.actions.act_window">
+        <field name="name">Vetëfaturat / Self-invoices</field>
+        <field name="res_model">metanow.fiscal.screen</field>
+        <field name="view_mode">form</field>
+        <field name="target">current</field>
+        <field name="context">{'default_kind': 'self_invoices'}</field>
+    </record>
+    <record id="action_metanow_fiscal_screen_purchase_book" model="ir.actions.act_window">
+        <field name="name">Libri i blerjeve / Purchase book</field>
+        <field name="res_model">metanow.fiscal.screen</field>
+        <field name="view_mode">form</field>
+        <field name="target">current</field>
+        <field name="context">{'default_kind': 'purchase_book'}</field>
+    </record>
+    <record id="action_metanow_fiscal_screen_period_close" model="ir.actions.act_window">
+        <field name="name">Mbyllja e periudhës / Period close</field>
+        <field name="res_model">metanow.fiscal.screen</field>
+        <field name="view_mode">form</field>
+        <field name="target">current</field>
+        <field name="context">{'default_kind': 'period_close'}</field>
+    </record>
+    <record id="action_metanow_fiscal_screen_archive" model="ir.actions.act_window">
+        <field name="name">Arkivi / Archive and export</field>
+        <field name="res_model">metanow.fiscal.screen</field>
+        <field name="view_mode">form</field>
+        <field name="target">current</field>
+        <field name="context">{'default_kind': 'archive'}</field>
+    </record>
+    <record id="action_metanow_fiscal_screen_failed" model="ir.actions.act_window">
+        <field name="name">Dokumentet që duan veprim / Documents to act on</field>
+        <field name="res_model">metanow.fiscal.screen</field>
+        <field name="view_mode">form</field>
+        <field name="target">current</field>
+        <field name="context">{'default_kind': 'failed'}</field>
+    </record>
+    <record id="action_metanow_fiscal_screen_lookup" model="ir.actions.act_window">
+        <field name="name">Kërko tatimpaguesin / Taxpayer lookup</field>
+        <field name="res_model">metanow.fiscal.screen</field>
+        <field name="view_mode">form</field>
+        <field name="target">current</field>
+        <field name="context">{'default_kind': 'lookup'}</field>
+    </record>
+    <record id="action_metanow_fiscal_screen_notices" model="ir.actions.act_window">
+        <field name="name">Njoftimet pa lidhje / Offline notices</field>
+        <field name="res_model">metanow.fiscal.screen</field>
+        <field name="view_mode">form</field>
+        <field name="target">current</field>
+        <field name="context">{'default_kind': 'notices'}</field>
+    </record>
+    <record id="action_metanow_fiscal_screen_devices" model="ir.actions.act_window">
+        <field name="name">Pajisjet TCR / TCR devices</field>
+        <field name="res_model">metanow.fiscal.screen</field>
+        <field name="view_mode">form</field>
+        <field name="target">current</field>
+        <field name="context">{'default_kind': 'devices'}</field>
+    </record>
+    <record id="action_metanow_fiscal_screen_incidents" model="ir.actions.act_window">
+        <field name="name">Arka e ndalur / Stopped till</field>
+        <field name="res_model">metanow.fiscal.screen</field>
+        <field name="view_mode">form</field>
+        <field name="target">current</field>
+        <field name="context">{'default_kind': 'incidents'}</field>
+    </record>
+    <record id="action_metanow_fiscal_screen_registry" model="ir.actions.act_window">
+        <field name="name">Regjistri / Registry</field>
+        <field name="res_model">metanow.fiscal.screen</field>
+        <field name="view_mode">form</field>
+        <field name="target">current</field>
+        <field name="context">{'default_kind': 'registry'}</field>
+    </record>
+    <record id="action_metanow_fiscal_screen_authority" model="ir.actions.act_window">
+        <field name="name">Gjendja e autoritetit / Authority status</field>
+        <field name="res_model">metanow.fiscal.screen</field>
+        <field name="view_mode">form</field>
+        <field name="target">current</field>
+        <field name="context">{'default_kind': 'authority'}</field>
+    </record>
+
+    <menuitem id="menu_metanow_fiscal_root" name="eFis" sequence="45"
+              web_icon="metanow_fiscalization,static/description/icon.png"
+              groups="account.group_account_invoice"/>
+    <menuitem id="menu_metanow_fiscal_books_root" name="Librat / Books" parent="menu_metanow_fiscal_root" sequence="10"/>
+    <menuitem id="menu_metanow_fiscal_devices_root" name="Arkat dhe pajisjet / Tills and devices" parent="menu_metanow_fiscal_root" sequence="20"/>
+    <menuitem id="menu_metanow_fiscal_tools_root" name="Mjetet / Tools" parent="menu_metanow_fiscal_root" sequence="30"/>
+    <menuitem id="menu_metanow_fiscal_screen_books" name="Librat / Books" parent="menu_metanow_fiscal_books_root"
+              action="action_metanow_fiscal_screen_books" sequence="10"/>
+    <menuitem id="menu_metanow_fiscal_screen_self_invoices" name="Vetëfaturat / Self-invoices" parent="menu_metanow_fiscal_books_root"
+              action="action_metanow_fiscal_screen_self_invoices" sequence="20"/>
+    <menuitem id="menu_metanow_fiscal_screen_purchase_book" name="Libri i blerjeve / Purchase book" parent="menu_metanow_fiscal_books_root"
+              action="action_metanow_fiscal_screen_purchase_book" sequence="30"/>
+    <menuitem id="menu_metanow_fiscal_screen_period_close" name="Mbyllja e periudhës / Period close" parent="menu_metanow_fiscal_books_root"
+              action="action_metanow_fiscal_screen_period_close" sequence="40"/>
+    <menuitem id="menu_metanow_fiscal_screen_archive" name="Arkivi / Archive and export" parent="menu_metanow_fiscal_books_root"
+              action="action_metanow_fiscal_screen_archive" sequence="50"/>
+    <menuitem id="menu_metanow_fiscal_screen_failed" name="Dokumentet që duan veprim / Documents to act on" parent="menu_metanow_fiscal_tools_root"
+              action="action_metanow_fiscal_screen_failed" sequence="60"/>
+    <menuitem id="menu_metanow_fiscal_screen_lookup" name="Kërko tatimpaguesin / Taxpayer lookup" parent="menu_metanow_fiscal_tools_root"
+              action="action_metanow_fiscal_screen_lookup" sequence="70"/>
+    <menuitem id="menu_metanow_fiscal_screen_notices" name="Njoftimet pa lidhje / Offline notices" parent="menu_metanow_fiscal_devices_root"
+              action="action_metanow_fiscal_screen_notices" sequence="80"/>
+    <menuitem id="menu_metanow_fiscal_screen_devices" name="Pajisjet TCR / TCR devices" parent="menu_metanow_fiscal_devices_root"
+              action="action_metanow_fiscal_screen_devices" sequence="90"/>
+    <menuitem id="menu_metanow_fiscal_screen_incidents" name="Arka e ndalur / Stopped till" parent="menu_metanow_fiscal_devices_root"
+              action="action_metanow_fiscal_screen_incidents" sequence="100"/>
+    <menuitem id="menu_metanow_fiscal_screen_registry" name="Regjistri / Registry" parent="menu_metanow_fiscal_tools_root"
+              action="action_metanow_fiscal_screen_registry" sequence="110"/>
+    <menuitem id="menu_metanow_fiscal_screen_authority" name="Gjendja e autoritetit / Authority status" parent="menu_metanow_fiscal_tools_root"
+              action="action_metanow_fiscal_screen_authority" sequence="120"/>
+    <menuitem id="menu_metanow_fiscal_settings" name="Lidhja dhe aktivizimi / Connection and activation"
+              parent="menu_metanow_fiscal_root" action="account.action_account_config" sequence="90"
+              groups="base.group_system"/>
+</odoo>

@@ -83,6 +83,37 @@ FROZEN_XML_IDS = {
     "report_invoice_document_metanow_fiscal_xk",
     # eFis step 1, item 3 (10 Dec 2026): added, never renamed.
     "report_invoice_document_metanow_fiscal_test_mark",
+    # eFis step 3 (10 Dec 2026): the eFis app and its screens. Added, never renamed; a human merges.
+    "metanow_fiscal_screen_view_form",
+    "menu_metanow_fiscal_root",
+    "menu_metanow_fiscal_books_root",
+    "menu_metanow_fiscal_devices_root",
+    "menu_metanow_fiscal_tools_root",
+    "menu_metanow_fiscal_settings",
+    "action_metanow_fiscal_screen_books",
+    "action_metanow_fiscal_screen_self_invoices",
+    "action_metanow_fiscal_screen_purchase_book",
+    "action_metanow_fiscal_screen_period_close",
+    "action_metanow_fiscal_screen_archive",
+    "action_metanow_fiscal_screen_failed",
+    "action_metanow_fiscal_screen_lookup",
+    "action_metanow_fiscal_screen_notices",
+    "action_metanow_fiscal_screen_devices",
+    "action_metanow_fiscal_screen_incidents",
+    "action_metanow_fiscal_screen_registry",
+    "action_metanow_fiscal_screen_authority",
+    "menu_metanow_fiscal_screen_books",
+    "menu_metanow_fiscal_screen_self_invoices",
+    "menu_metanow_fiscal_screen_purchase_book",
+    "menu_metanow_fiscal_screen_period_close",
+    "menu_metanow_fiscal_screen_archive",
+    "menu_metanow_fiscal_screen_failed",
+    "menu_metanow_fiscal_screen_lookup",
+    "menu_metanow_fiscal_screen_notices",
+    "menu_metanow_fiscal_screen_devices",
+    "menu_metanow_fiscal_screen_incidents",
+    "menu_metanow_fiscal_screen_registry",
+    "menu_metanow_fiscal_screen_authority",
 }
 
 
@@ -187,6 +218,8 @@ class InvariantTests(unittest.TestCase):
 class ManifestTests(unittest.TestCase):
     MODULE = MODULE
     FROZEN = FROZEN_XML_IDS
+    ACCESS_FILES = ["security/ir.access.csv"]
+    OWN_MODELS = {"metanow.fiscal.screen"}
 
     def test_one_major_version(self):
         self.assertTrue(manifest(self.MODULE)["version"].startswith("20.0."), "this tree builds the Odoo 20 module only")
@@ -222,11 +255,17 @@ class ManifestTests(unittest.TestCase):
         self.assertEqual(clashes, {})
 
     def test_no_access_file_is_needed(self):
-        # The module adds fields to existing models and no model of its own, so it ships no
-        # access CSV, whose file and model were renamed between Odoo 19 and 20.
-        self.assertFalse([name for name in manifest(self.MODULE)["data"] if name.endswith(".csv")])
+        # Each module ships an access file only for models of its own, whose file and model were
+        # renamed between Odoo 19 and 20 (ir.access.csv here, ir.model.access.csv on 19.0). The
+        # main module has one since eFis step 3: the transient eFis screen.
+        self.assertEqual([name for name in manifest(self.MODULE)["data"] if name.endswith(".csv")],
+                         self.ACCESS_FILES)
         source = "\n".join(path.read_text(encoding="utf-8") for path in module_files(self.MODULE, ".py"))
-        self.assertNotRegex(source, r"^\s*_name\s*=", "a new model needs an access rule")
+        self.assertEqual(set(re.findall(r'^\s*_name\s*=\s*"([^"]+)"', source, re.MULTILINE)), self.OWN_MODELS,
+                         "a new model needs an access rule")
+        for model in self.OWN_MODELS:
+            rules = (self.MODULE / self.ACCESS_FILES[0]).read_text(encoding="utf-8")
+            self.assertIn(model + ",", rules)
 
     def test_xml_ids_are_frozen(self):
         found = set()
@@ -371,6 +410,8 @@ class StockInvariantTests(InvariantTests):
 class StockManifestTests(ManifestTests):
     MODULE = STOCK
     FROZEN = FROZEN_STOCK_XML_IDS
+    ACCESS_FILES = []
+    OWN_MODELS = set()
 
     def test_it_is_an_add_on_to_the_main_module_and_stock(self):
         self.assertEqual(manifest(STOCK)["depends"], ["metanow_fiscalization", "stock"])
