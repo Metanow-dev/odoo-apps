@@ -1,5 +1,5 @@
 from odoo import api, fields, models
-from odoo.exceptions import ValidationError
+from odoo.exceptions import UserError, ValidationError
 
 from odoo.addons.metanow_fiscalization.efis import registry as efis_registry
 
@@ -67,3 +67,11 @@ class PosConfig(models.Model):
     def _metanow_fiscal_declares(self):
         self.ensure_one()
         return bool(self.company_id.metanow_fiscal_enabled and self.metanow_fiscal_device_code)
+
+    def open_ui(self):
+        """eFis step 3: a fiscal till does not open while eFis cannot fiscalise its sales."""
+        for config in self:
+            refusal = config.company_id._metanow_fiscal_till_refusal()
+            if refusal:
+                raise UserError(f"{config.name}: {refusal}")
+        return super().open_ui()

@@ -233,12 +233,19 @@ class StockPicking(models.Model):
         the note is numbered, because its QR is printed before the authority answers."""
         self.ensure_one()
         paper = self.env.context.get("metanow_fiscal_paper") or "a4"
-        if self.metanow_fiscal_transport_kind != transport.TRANSFER_NOTE or not self.metanow_fiscal_wtn_document_id:
+        # eFis step 1 (10 Dec 2026): the transport invoice prints too, on A4 only.
+        invoice = self.metanow_fiscal_transport_kind == transport.TRANSPORT_INVOICE
+        if not invoice and self.metanow_fiscal_transport_kind != transport.TRANSFER_NOTE or not self.metanow_fiscal_wtn_document_id:
             raise UserError(f"{self.name}: efis nuk ka numëruar ende një faturë shoqëruese për këtë transferim. "
                             "/ efis has not numbered a transfer note for this transfer yet.")
+        if invoice:
+            paper = "a4"
         try:
-            response = self.company_id._metanow_fiscal_client().get_transport_document_pdf(
-                self.metanow_fiscal_wtn_document_id, paper)
+            client = self.company_id._metanow_fiscal_client()
+            if invoice:
+                response = client.get_transport_invoice_pdf(self.metanow_fiscal_wtn_document_id)
+            else:
+                response = client.get_transport_document_pdf(self.metanow_fiscal_wtn_document_id, paper)
         except efis_client.EfisUnavailable as error:
             raise UserError(f"efis nuk u përgjigj; provoni përsëri. / efis did not answer; try again. ({error})") from error
         if response.status != 200 or not isinstance(response.body, bytes) or not response.body.startswith(b"%PDF"):

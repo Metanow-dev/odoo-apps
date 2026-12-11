@@ -1,0 +1,2 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_metanow_fiscal_screen,metanow.fiscal.screen,model_metanow_fiscal_screen,account.group_account_invoice,1,1,1,1

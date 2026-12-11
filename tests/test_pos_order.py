@@ -769,7 +769,7 @@ class PosClientTests(unittest.TestCase):
 
     def test_the_till_is_given_the_sef_identifier(self):
         self.assertEqual(
-            ResCompany()._load_pos_data_fields("config"), ["name", "metanow_fiscal_xk_sef_identifier"])
+            ResCompany()._load_pos_data_fields("config"), ["name", "metanow_fiscal_xk_sef_identifier", "metanow_fiscal_authority_environment"])
 
 
 if __name__ == "__main__":

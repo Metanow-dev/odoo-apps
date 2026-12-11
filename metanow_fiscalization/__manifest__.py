@@ -17,7 +17,7 @@ talks to the tax authority. It needs an efis account and pairs with efis using a
 from the efis web app. Nothing is sent until an administrator turns fiscalisation on and pairs the
 company.
 """,
-    "version": "19.0.1.2.1",
+    "version": "19.0.1.3.0",
     "category": "Accounting/Localizations",
     "author": "Metanow",
     "website": "https://metanow.com",
@@ -25,6 +25,7 @@ company.
     "license": "OPL-1",
     "depends": ["account"],
     "data": [
+        "security/ir.model.access.csv",
         "data/ir_cron.xml",
         "views/account_move_views.xml",
         "views/account_move_reversal_views.xml",
@@ -37,6 +38,7 @@ company.
         "views/res_users_views.xml",
         "views/base_module_uninstall_views.xml",
         "report/report_invoice.xml",
+        "views/fiscal_screen_views.xml",
     ],
     "images": [
         "static/description/cover.png",

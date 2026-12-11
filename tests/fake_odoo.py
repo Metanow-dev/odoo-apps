@@ -93,6 +93,9 @@ class Parameters:
     def get_param(self, name, default=False):
         return self.values.get(name, default)
 
+    def set_param(self, name, value):
+        self.values[name] = value
+
 
 def _calling_module(frame):
     """The add-on a frame's code belongs to, as Odoo's get_translated_module reads it."""
@@ -406,7 +409,8 @@ def install():
     addons.__path__ = []
     odoo.addons = addons
     fields = types.ModuleType("odoo.fields")
-    for name in ("Char", "Text", "Selection", "Boolean", "Many2one", "One2many", "Datetime", "Float", "Monetary", "Json"):
+    for name in ("Char", "Text", "Selection", "Boolean", "Many2one", "One2many", "Datetime", "Float", "Monetary", "Json",
+                 "Html", "Binary"):
         setattr(fields, name, type(name, (Field,), {}))
     fields.Integer = Integer
     fields.Date = Date

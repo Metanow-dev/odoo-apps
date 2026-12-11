@@ -51,6 +51,12 @@ fiscal block at all. The words are fixed legal text and are never translated (t-
                 <div t-if="order.metanow_fiscal_xk_verdict === 'offline'" class="metanow-fiscal-xk-offline">
                     OFFLINE
                 </div>
+                <!-- eFis step 1, item 3: the receipt layout's test notices, on every receipt of a
+                     business efis verifies against ATK's test environment. -->
+                <div t-if="order.company.metanow_fiscal_authority_environment === 'test'" class="metanow-fiscal-xk-test">
+                    <div>TEST - NUK ËSHTË DOKUMENT FISKAL</div>
+                    <div>TEST - NIJE FISKALNI DOKUMENT</div>
+                </div>
                 <div t-if="order.metanow_fiscal_xk_qr_src" class="metanow-fiscal-xk-qr">
                     <img t-att-src="order.metanow_fiscal_xk_qr_src" alt="QR"
                          style="width: 30mm; height: 30mm;"/>
