@@ -78,4 +78,22 @@ Sale add-on prints its block, and this one stays off for it. -->
             </t>
         </xpath>
     </template>
+    <!-- eFis step 1, item 3 (Gleni, 10 Dec 2026): a business efis verifies against the authority's
+         test environment issues nothing fiscal, so every invoice printed here says so at its top,
+         in the words efis prints on its own PDF (Efis.Printing InvoicePrint.SandboxBanner). An
+         invoice issued as a Kosovo receipt carries the receipt layout's own test notices
+         (contract/efis-kosovo-receipt-layout.json, Albanian and Serbian). Fixed legal text,
+         never translated. -->
+    <template id="report_invoice_document_metanow_fiscal_test_mark" inherit_id="account.report_invoice_document">
+        <xpath expr="//div[hasclass('page')]" position="before">
+            <div id="metanow_fiscal_test_mark" class="text-center fw-bold border border-dark p-2 mb-3"
+                 t-translation="off" t-if="o.company_id._metanow_fiscal_is_test()">
+                <t t-if="o.metanow_fiscal_receipts_first">
+                    <div>TEST - NUK ËSHTË DOKUMENT FISKAL</div>
+                    <div>TEST - NIJE FISKALNI DOKUMENT</div>
+                </t>
+                <div t-else="">TEST – NUK ËSHTË DOKUMENT FISKAL</div>
+            </div>
+        </xpath>
+    </template>
 </odoo>

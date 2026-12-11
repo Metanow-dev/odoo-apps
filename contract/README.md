@@ -13,7 +13,7 @@ OpenAPI copy for both countries.
 | `ci/efis-postgres/apply-app-role.sh` | `deploy/postgres/apply-app-role.sh` |
 | `contract/efis-profile-kosovo.json` | `spec/profiles/kosovo.json` (the Kosovo till's reference data) |
 | `contract/efis-kosovo-receipt-layout.json` | `spec/kosovo/receipt-layout/receipt.json` (the printed receipt's words) |
-| `contract/efis-ks-KosovoReceiptDraft.cs` | `src/Efis.Api/Documents/Kosovo/KosovoReceiptDraft.cs` (the refusal codes a receipt can get) |
+| `contract/efis-ks-KosovoReceiptDraft.cs` | `src/Efis.Country.Kosovo.Api/Documents/KosovoReceiptDraft.cs` (the refusal codes a receipt can get) |
 
 `EFIS_IMAGE` in `.gitlab-ci.yml` names the efis image built from that same commit. efis builds one
 image per country (`$CI_REGISTRY_IMAGE/al` and `/xk`, tagged with the commit). Both carry the
@@ -21,12 +21,13 @@ whole code base and serve both countries; the install job uses Albania's. The un
 the module's requests against the OpenAPI copy, and the `install` job runs the module against
 that image.
 
-Current version: efis commit `ffdbe148420277711d8b164a2f3e6368e35ed7a8` (develop, 2026-12-06,
-the merge of efis MR !77, a CI-only fix on top of MR !76, `feat/profile-currency-sef-ks-pdf`,
-whose develop pipeline built no image). Of the copies, only the OpenAPI
-document changed from !73: `nationalCurrency` in the country profile, `sefIdentifier` on
-`GET /v1/business/profile` (readable with the business's own credential), and the Kosovo receipt
-layout on `GET /v1/documents/{id}/pdf`.
+Current version: efis `develop` at `15529c06` (11 Dec 2026), the merge of eFis step 1 (MR !101).
+It adds what this module's step-2 and step-3 changes call: `POST /v1/client-systems/current/revoke`
+(a paired system disconnects itself), `authorityEnvironment` on `GET /v1/tenants/{id}/health` (test or
+production, for the TEST mark), the Kosovo receipt layout's `test` notices, offline notices and
+no-coverage confirmations from the paired credential naming the person, the books check asked by the
+business's own system, and `GET /v1/transport-invoices/{id}/pdf`. The Kosovo till-certificate POST
+routes stay out of the published document. `EFIS_IMAGE` names that commit's Albania image.
 
 To move to a newer efis: copy every file above from the efis commit or tag, set `EFIS_IMAGE` to
 that commit's image, update the line above, and merge it like any other change. Never edit the

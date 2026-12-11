@@ -30,7 +30,7 @@ variables:
   # commit); both carry the whole code base and serve both countries, and the tenant's country
   # decides which rules a document follows. The install job runs Albania's and provisions a
   # Kosovo business beside the Albanian ones.
-  EFIS_IMAGE: "cloud3.cloud-blueberry.com/efis/efis/al:ffdbe148420277711d8b164a2f3e6368e35ed7a8"
+  EFIS_IMAGE: "cloud3.cloud-blueberry.com/efis/efis/al:15529c06acf212bca624d6cd3d233ed7fbaf587a"
   EFIS_ODOO_IMAGE: "odoo:20.0"
 
 test:
