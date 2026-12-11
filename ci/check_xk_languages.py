@@ -85,7 +85,9 @@ check("stored tax groups", kosovo.stored_tax_groups(groups)[1]["taxable"], "4.50
 check("stored totals", kosovo.stored_totals(totals)["total"], "8.51")
 
 # The printed block: fixed legal text, rendered in each language and compared byte for byte.
-company = SimpleNamespace(metanow_fiscal_xk_sef_identifier="SEFTEST-900000000-0")
+# metanow_fiscal_authority_environment: what efis last said it verifies against (eFis step 1).
+company = SimpleNamespace(metanow_fiscal_xk_sef_identifier="SEFTEST-900000000-0",
+                          metanow_fiscal_authority_environment="production")
 order = SimpleNamespace(
     metanow_fiscal_xk_verdict="offline", metanow_fiscal_xk_kind="return",
     metanow_fiscal_xk_copy_marker="KOPJE E KUPONIT", metanow_fiscal_xk_number="17",
@@ -112,6 +114,15 @@ for word in ("e-kupon", "KUPON I KTHIMIT", "<span>KOPJE E KUPONIT</span>", "OFFL
 bare = SimpleNamespace(**{**vars(order), "_metanow_fiscal_xk_tax_groups": lambda: [],
                           "_metanow_fiscal_xk_totals": lambda: None})
 bare_receipt = str(env["ir.qweb"]._render(RECEIPT, {"order": bare}))
+
+# eFis step 1, item 3: a business efis verifies against ATK's test environment prints the test
+# notices on every receipt; one verified against production never does.
+check("a production receipt prints no test notice", b"NUK \xc3\x8bSHT\xc3\x8b DOKUMENT FISKAL" in rendered["en_US"], False)
+test_order = SimpleNamespace(**{**vars(order), "company_id": SimpleNamespace(
+    **{**vars(company), "metanow_fiscal_authority_environment": "test"})})
+test_receipt = str(env["ir.qweb"]._render(RECEIPT, {"order": test_order}))
+for word in ("TEST - NUK \u00cbSHT\u00cb DOKUMENT FISKAL", "TEST - NIJE FISKALNI DOKUMENT"):
+    check(f"a test receipt prints {word!r}", word in test_receipt, True)
 for word in ("Grupet e TVSH", "Totali pa TVSH", "TOTALI"):
     check(f"a receipt without figures prints no {word!r}", word in bare_receipt, False)
 for lang in LANGUAGES:
@@ -137,12 +148,15 @@ check("the till is given the SEF identifier",
 
 # The block over the plain values the till's receipt hands it prints what the record block prints.
 fiscal = {
-    "verdict": "offline", "kind": "return", "copy_marker": "KOPJE E KUPONIT", "sef": "SEFTEST-900000000-0",
+    "verdict": "offline", "kind": "return", "copy_marker": "KOPJE E KUPONIT", "test": False,
+    "sef": "SEFTEST-900000000-0",
     "number": "17", "security_code": "0123456789012345",
     "registration_code": "d9b0b4a1-0000-4000-8000-000000000001", "qr_src": False,
     "tax_groups": kosovo.stored_tax_groups(groups), "totals": kosovo.stored_totals(totals),
 }
 plain = str(env["ir.qweb"]._render(VALUES, {"fiscal": fiscal})).encode("utf-8")
 check("the till's block prints what the record block prints", plain == rendered["en_US"], True)
+check("the till's block prints the test notices for a test business",
+      "TEST - NIJE FISKALNI DOKUMENT" in str(env["ir.qweb"]._render(VALUES, {"fiscal": {**fiscal, "test": True}})), True)
 
 print("XK-LANGUAGES-PASSED")
