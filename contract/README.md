@@ -21,15 +21,13 @@ whole code base and serve both countries; the install job uses Albania's. The un
 the module's requests against the OpenAPI copy, and the `install` job runs the module against
 that image.
 
-Current version: **local, not yet in efis** -- efis branch `gleni/efis-step1` at `eb254ad4`
-(eFis step 1, 10 Dec 2026, on top of develop `eb46ba46`). It adds what this module's step-2 and
-step-3 changes call: `POST /v1/client-systems/current/revoke` (a paired system disconnects itself),
-`authorityEnvironment` on `GET /v1/tenants/{id}/health` (test or production, for the TEST mark),
-the Kosovo receipt layout's `test` notices, offline notices and no-coverage confirmations from the
-paired credential naming the person, the books check asked by the business's own system, and
-`GET /v1/transport-invoices/{id}/pdf`. Only the OpenAPI copy changed from `085ff223`. **`EFIS_IMAGE`
-still names `ffdbe148`**: no image exists for the step-1 branch until it is merged, so before this
-module merges, move the pin to the efis commit the step-1 branch lands as, with its image.
+Current version: efis `develop` at `15529c06` (11 Dec 2026), the merge of eFis step 1 (MR !101).
+It adds what this module's step-2 and step-3 changes call: `POST /v1/client-systems/current/revoke`
+(a paired system disconnects itself), `authorityEnvironment` on `GET /v1/tenants/{id}/health` (test or
+production, for the TEST mark), the Kosovo receipt layout's `test` notices, offline notices and
+no-coverage confirmations from the paired credential naming the person, the books check asked by the
+business's own system, and `GET /v1/transport-invoices/{id}/pdf`. The Kosovo till-certificate POST
+routes stay out of the published document. `EFIS_IMAGE` names that commit's Albania image.
 
 To move to a newer efis: copy every file above from the efis commit or tag, set `EFIS_IMAGE` to
 that commit's image, update the line above, and merge it like any other change. Never edit the
