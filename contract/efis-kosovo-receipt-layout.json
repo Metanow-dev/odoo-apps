@@ -96,10 +96,13 @@
   "notices": {
     "offline": "OFFLINE",
     "copy": "KOPJE E KUPONIT",
+    "test": "TEST - NUK ËSHTË DOKUMENT FISKAL",
+    "testSr": "TEST - NIJE FISKALNI DOKUMENT",
     "notRegisteredYet": "-"
   },
   "noticesSource": "docs/design/09-second-jurisdiction.md phase 4 and PrintGate: a receipt the authority has not accepted is printed marked OFFLINE and delivered later by the queue (Spec Art. 26.13, 28.5; AI MF 01/2026 Art. 44). A reprint is marked a copy and is never a second fiscal original.",
   "copySource": "Technical requirements (doc 03), the fiscal software section: a copy of the original receipt may be printed at any time and must be marked clearly \"KOPJE E KUPONIT\"; the fiscal printing section says the same. The plain \"KOPJE\" in double width is the cash-register rule, not the software one. Decided by Gleni, 2026-11-23 (DEV-2579).",
+  "testSource": "eFis step 1, item 3 (Gleni, 10 Dec 2026): every receipt of a sandbox business or of a deployment pointed at ATK's test endpoints, certification runs included, is marked TEST in Albanian and Serbian, top and bottom. The decided wording has an en dash; the receipt's character set (cp1252 as Latin-1 agrees with it) has none, so the paper prints a hyphen.",
   "noticesPending": "DEV-2583: whether Annex F prints OFFLINE alone or inside a sentence, and in which language, is unread.",
 
   "items": {
@@ -115,6 +118,8 @@
     { "kind": "text", "value": "labels.coupon", "align": "center", "emphasis": "bold" },
     { "kind": "text", "value": "caption", "align": "center", "emphasis": "bold" },
     { "kind": "notice", "notice": "copy", "align": "center", "emphasis": "bold", "when": "copy" },
+    { "kind": "notice", "notice": "test", "align": "center", "emphasis": "bold", "when": "test" },
+    { "kind": "notice", "notice": "testSr", "align": "center", "emphasis": "bold", "when": "test" },
     { "kind": "blank" },
     { "kind": "text", "value": "seller.name", "align": "center", "emphasis": "bold" },
     { "kind": "text", "value": "seller.address", "align": "center" },
@@ -144,6 +149,8 @@
     { "kind": "pair", "label": "labels.verificationNo", "value": "verificationNo" },
     { "kind": "pair", "label": "labels.transactionNo", "value": "transactionNo" },
     { "kind": "notice", "notice": "offline", "align": "center", "emphasis": "bold", "when": "offline" },
+    { "kind": "notice", "notice": "test", "align": "center", "emphasis": "bold", "when": "test" },
+    { "kind": "notice", "notice": "testSr", "align": "center", "emphasis": "bold", "when": "test" },
     { "kind": "blank" },
     { "kind": "qr" },
     { "kind": "blank" }

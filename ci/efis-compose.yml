@@ -126,7 +126,9 @@ services:
       Efis__Webhooks__Key: "${EFIS_WEBHOOKS_KEY:-}"
       # Two-factor sign-in (DEV-2171). Seals each person's authenticator secret (AES-256-GCM);
       # at least 32 characters, generated (openssl rand -base64 32). Optional: empty means
-      # nobody can turn two-factor on. Keep it with the database backups' secrets: if it is
+      # nobody can turn two-factor on, and a platform Admin's requirement cannot be enforced.
+      # Two-factor is optional for everyone (6 Dec 2026); who must have it is a setting a
+      # platform Admin keeps in the console (Two-factor sign-in), not a deployment setting. Keep it with the database backups' secrets: if it is
       # lost or changed, everyone who turned two-factor on cannot sign in until an admin turns
       # it off for them -- and an admin who turned it on is locked out the same way.
       Efis__Accounts__TwoFactorKey: "${EFIS_TWO_FACTOR_KEY:-}"
@@ -137,10 +139,6 @@ services:
       # platform admin without it every platform route; both keep their sign-in and My account,
       # where they turn it on. Needs Efis__Accounts__TwoFactorKey set, or nobody can comply.
       Efis__Accounts__TwoFactorRequired: "${EFIS_TWO_FACTOR_REQUIRED:-}"
-      # DEV-2596: two-factor for the admin roles at sign-in. Empty means required; offered puts
-      # back the behaviour before DEV-2596 for a rollout that needs time (docs/runbooks.md,
-      # "Two-factor for admin roles"). Any other value reads as required.
-      Efis__Accounts__AdminTwoFactor: "${EFIS_ADMIN_TWO_FACTOR:-}"
       # How many hours a password reset code stays usable. Empty means 24 (decided 5 Nov 2026).
       # A code works once, and the next code for the same person cancels it.
       Efis__Accounts__ResetCodeHours: "${EFIS_RESET_CODE_HOURS:-}"
@@ -204,6 +202,8 @@ services:
       # while a browser is already following the redirect that asked for it, and while it
       # lives it is worth as much as that person's password.
       Efis__Partners__SignInLinkMinutes: "${EFIS_PARTNER_SIGN_IN_LINK_MINUTES:-}"
+      # eFis step 1: how long a pairing code pairs, in minutes. Empty means 15 (decided 10 Dec 2026).
+      Efis__Pairing__CodeMinutes: "${EFIS_PAIRING_CODE_MINUTES:-}"
       # Authenticates the billing system on /v1/usage, in X-Billing-Key; at least 32 characters,
       # generated (openssl rand -base64 32). Optional: empty means those routes refuse
       # everything -- there is no default key. An admin reads the same usage with a session.
@@ -421,6 +421,9 @@ services:
       # goes with the worker's EFIS_DATA_ENDPOINT -- one without the other checks nothing.
       EFIS_READBACK_SIGNATURES_PER_HOUR: "${EFIS_READBACK_SIGNATURES_PER_HOUR:-}"
       Efis__AuthorityEnvironment: "${EFIS_AUTHORITY_ENVIRONMENT:?EFIS_AUTHORITY_ENVIRONMENT is required: Test or Production}"
+      # eFis step 1: ATK's id for this deployment's certified SEF, as ATK issued it at
+      # certification. Never a default: empty means no POS certificate is onboarded.
+      Efis__Kosovo__AtkApplicationId: "${EFIS_KOSOVO_ATK_APPLICATION_ID:-}"
       EFIS_HEARTBEAT_FILE: /tmp/efis-heartbeat
     volumes:
       - signer-socket:/run/efis-signer
@@ -446,11 +449,18 @@ services:
   # and so a partner has somewhere to integrate: real test access is identity-bound to a
   # named company. It never submits anywhere -- it is the thing being submitted to.
   #
-  # It runs on every deployment, production included, because sandbox twins live beside their
-  # businesses (builder-log 30.7): the worker sends a sandbox tenant's documents here and nowhere
-  # else, and a live tenant's never here. Reachable only from the stack's network and the host's
-  # loopback.
+  # It runs on every Albanian deployment, production included, because sandbox twins live beside
+  # their businesses (builder-log 30.7): the worker sends a sandbox tenant's documents here and
+  # nowhere else, and a live tenant's never here. Reachable only from the stack's network and the
+  # host's loopback.
+  #
+  # It is CIS's, so Albania's (docs/design/13-country-images.md, phase 3): an XK image does not
+  # carry it, and deploy/remote-up.sh sets EFIS_MOCK_CIS_SCALE=0 on an XK deployment, so compose
+  # starts none there and removes one an earlier image left running. An XK image holds no Albanian
+  # business, so no sandbox twin there is ever sent to it. Unset, as on a laptop and in the stack
+  # and console-e2e stages (images built for both countries), it is one.
   mock-cis:
+    scale: ${EFIS_MOCK_CIS_SCALE:-1}
     image: "${EFIS_IMAGE:-efis:local}"
     pull_policy: "${EFIS_PULL_POLICY:-missing}"
     restart: unless-stopped
