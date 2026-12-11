@@ -153,12 +153,15 @@ check("the till is given the SEF identifier",
 
 # The block over the plain values the till's receipt hands it prints what the record block prints.
 fiscal = {
-    "verdict": "offline", "kind": "return", "copy_marker": "KOPJE E KUPONIT", "sef": "SEFTEST-900000000-0",
+    "verdict": "offline", "kind": "return", "copy_marker": "KOPJE E KUPONIT", "test": False,
+    "sef": "SEFTEST-900000000-0",
     "number": "17", "security_code": "0123456789012345",
     "registration_code": "d9b0b4a1-0000-4000-8000-000000000001", "qr_src": False,
     "tax_groups": kosovo.stored_tax_groups(groups), "totals": kosovo.stored_totals(totals),
 }
 plain = str(env["ir.qweb"]._render(VALUES, {"fiscal": fiscal})).encode("utf-8")
 check("the till's block prints what the record block prints", plain == rendered["en_US"], True)
+check("the till's block prints the test notices for a test business",
+      "TEST - NIJE FISKALNI DOKUMENT" in str(env["ir.qweb"]._render(VALUES, {"fiscal": {**fiscal, "test": True}})), True)
 
 print("XK-LANGUAGES-PASSED")
