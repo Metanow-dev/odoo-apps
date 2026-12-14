@@ -10,7 +10,18 @@ Sale add-on prints its block, and this one stays off for it. -->
 <odoo>
     <template id="report_invoice_document_metanow_fiscal" inherit_id="account.report_invoice_document">
         <xpath expr="//div[@id='payment_term']" position="after">
-            <div id="metanow_fiscal" class="mt-3" t-if="o.metanow_fiscal_security_code and not o.metanow_fiscal_receipts_first">
+            <!-- Walkthrough 14 Dec 2026, items 21 and 22: the fiscal values only once the authority
+                 registered the invoice. This layout is also the customer portal's preview, so a
+                 refused invoice shows none of them, and one still waiting says so. -->
+            <t t-set="metanow_fiscal_printed" t-value="not o.metanow_fiscal_receipts_first and o._metanow_fiscal_printed_state()"/>
+            <div id="metanow_fiscal_pending" class="mt-3 p-2 border border-warning fw-bold" t-if="metanow_fiscal_printed == 'pending'">
+                <div>Në pritje të regjistrimit / Waiting for registration</div>
+                <div><strong>NIVF:</strong> në pritje / pending</div>
+            </div>
+            <div id="metanow_fiscal_invalid" class="mt-3 p-2 border border-danger fw-bold" t-if="metanow_fiscal_printed == 'invalid'">
+                Kjo nuk është faturë fiskale e vlefshme. / This is not a valid fiscal invoice.
+            </div>
+            <div id="metanow_fiscal" class="mt-3" t-if="metanow_fiscal_printed == 'fiscal' and o.metanow_fiscal_security_code">
                 <div class="row">
                     <div class="col-8">
                         <div t-if="o.metanow_fiscal_number">

@@ -42,6 +42,29 @@
                            style="white-space: pre-wrap;"/>
                 </div>
             </xpath>
+            <!-- Walkthrough 14 Dec 2026, items 20 and 22: why the authority refused the invoice, or
+                 why it waits for a person, at the top of the form, as efis said it. -->
+            <xpath expr="//header" position="after">
+                <div class="alert alert-danger mb-0" role="alert"
+                     invisible="metanow_fiscal_state != 'rejected'">
+                    <strong>Autoriteti e refuzoi këtë faturë; nuk është faturë fiskale e vlefshme. Korrigjojeni me një dokument korrigjues.
+                        / The authority rejected this invoice; it is not a valid fiscal invoice. Correct it with a corrective document.</strong>
+                    <field name="metanow_fiscal_error" readonly="1" nolabel="1" class="d-block text-break"
+                           style="white-space: pre-wrap;" invisible="not metanow_fiscal_error"/>
+                </div>
+                <div class="alert alert-warning mb-0" role="alert"
+                     invisible="metanow_fiscal_state != 'parked'">
+                    <strong>Fiskalizimi pret veprimin tuaj. Ndreqni shkakun, pastaj "Dërgo përsëri te efis".
+                        / Fiscalisation is waiting for you. Fix the cause, then "Send to efis again".</strong>
+                    <field name="metanow_fiscal_error" readonly="1" nolabel="1" class="d-block text-break"
+                           style="white-space: pre-wrap;" invisible="not metanow_fiscal_error"/>
+                </div>
+                <div class="alert alert-info mb-0" role="alert"
+                     invisible="metanow_fiscal_state not in ('to_send', 'sent', 'deferred')">
+                    Në pritje të regjistrimit nga autoriteti; faturës i mungojnë ende kodet fiskale dhe nuk paguhet online.
+                    / Waiting for registration by the authority; the invoice has no fiscal codes yet and cannot be paid online.
+                </div>
+            </xpath>
             <!-- DEV-2431: what a credit note is, for efis. Chosen in draft, never after sending. -->
             <xpath expr="//field[@name='invoice_date']" position="after">
                 <field name="metanow_fiscal_receipts_first" invisible="1"/>
