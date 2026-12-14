@@ -104,7 +104,11 @@ class CompanyTests(unittest.TestCase):
         settings._compute_metanow_fiscal_software_code_fixed()
         self.assertTrue(settings.metanow_fiscal_software_code_fixed)
         view = (support.MODULE_DIR / "views" / "res_config_settings_views.xml").read_text(encoding="utf-8")
-        self.assertIn('<field name="metanow_fiscal_software_code_pick" readonly="metanow_fiscal_software_code_fixed"/>', view)
+        # Walkthrough 14 Dec 2026, item 17: as read-only text, never as a read-only pick list,
+        # whose options are read before pairing fills the code in (OwlError "reading '1'").
+        self.assertIn('<div class="row mt8" invisible="metanow_fiscal_software_code_fixed">', view)
+        self.assertIn('<div class="row mt8" invisible="not metanow_fiscal_software_code_fixed">', view)
+        self.assertIn('<field name="metanow_fiscal_software_code_confirmed" readonly="1"/>', view)
 
     def test_an_error_or_an_unreadable_answer_stores_nothing(self):
         for answer in ((403, {"code": "forbidden", "retryable": False, "authorityCode": None}),

@@ -299,6 +299,15 @@ class Model:
         self.base_calls.append("unlink")
         return True
 
+    # Odoo's standard fields a module reads off a record, unset as Odoo leaves them.
+    invoice_user_id = False
+    create_uid = False
+
+    # mail.activity.mixin's To-Do, recorded. Odoo's account.move inherits it.
+    def activity_schedule(self, act_type_xmlid="", date_deadline=None, summary="", note="", **kwargs):
+        self.__dict__.setdefault("activities", []).append(dict(kwargs, act_type=act_type_xmlid, summary=summary, note=note))
+        return True
+
     # mail.thread's chatter, recorded. Odoo's account.move inherits it.
     def message_post(self, body=None, **kwargs):
         self.__dict__.setdefault("messages", []).append(body)

@@ -9,7 +9,7 @@
             <xpath expr="//app[@name='account']" position="inside">
                 <block title="Fiskalizimi me efis / Fiscalisation with efis" name="metanow_fiscal_block">
                     <setting string="Fiskalizimi / Fiscalisation"
-                             help="Faturat e klientëve fiskalizohen nga efis kur postohen. / Customer invoices are fiscalised by efis when they are posted.">
+                             help="Faturat e klientëve fiskalizohen nga efis kur postohen. Ndizet vetë kur kompania çiftohet me efis. / Customer invoices are fiscalised by efis when they are posted. Turned on by itself when the company is paired with efis.">
                         <field name="metanow_fiscal_enabled"/>
                     </setting>
                     <setting string="Fatura elektronike / E-invoices"
@@ -79,6 +79,23 @@
                             <div class="row mt8">
                                 <label for="metanow_fiscal_pairing_code" class="col-lg-4 o_light_label"/>
                                 <field name="metanow_fiscal_pairing_code"/>
+                            </div>
+                            <!-- Walkthrough 14 Dec 2026, item 15: where the code comes from, in the
+                                 steps of efis's guide (docs/guide/odoo.md, "2. Pair with efis"). -->
+                            <div class="alert alert-info mt8 mb-0" role="note" invisible="metanow_fiscal_tenant">
+                                <strong>Si çiftohet / How to pair</strong>
+                                <ol class="mb-0 ps-3">
+                                    <li>Në efis, në faqen <em>Lidhja</em> të biznesit, lëshoni një kod çiftimi për kanalin <code>odoo</code>. Kodi përdoret një herë.
+                                        / In efis, on the business's <em>Lidhja</em> (Pairing) page, issue a pairing code for the channel <code>odoo</code>. The code is used once.</li>
+                                    <li>Këtu, shkruani "Adresa e efis / efis address": adresa bazë e API-së së efis.
+                                        / Here, enter "Adresa e efis / efis address": the base address of efis's API.</li>
+                                    <li>Ngjitni kodin te "Kodi i çiftimit / Pairing code".
+                                        / Paste the code into "Kodi i çiftimit / Pairing code".</li>
+                                    <li>Shtypni "Çifto me efis / Pair with efis". Fiskalizimi ndizet vetë.
+                                        / Press "Çifto me efis / Pair with efis". Fiscalisation is turned on by itself.</li>
+                                    <li>Te "Kodet e regjistrimit / Registration codes" zgjidhni kodet, ruani, dhe shtypni "Kontrollo konfigurimin / Check the configuration".
+                                        / Under "Kodet e regjistrimit / Registration codes" choose the codes, save, and press "Kontrollo konfigurimin / Check the configuration".</li>
+                                </ol>
                             </div>
                             <div class="mt8">
                                 <!-- "execute" is the settings save: it runs set_values, which
@@ -159,11 +176,16 @@
                                 <label for="metanow_fiscal_operator_code_pick" class="col-lg-4 o_light_label"/>
                                 <field name="metanow_fiscal_operator_code_pick"/>
                             </div>
-                            <div class="row mt8">
+                            <field name="metanow_fiscal_software_code_fixed" invisible="1"/>
+                            <div class="row mt8" invisible="metanow_fiscal_software_code_fixed">
                                 <label for="metanow_fiscal_software_code_pick" class="col-lg-4 o_light_label"/>
-                                <field name="metanow_fiscal_software_code_fixed" invisible="1"/>
-                                <!-- Filled in from efis, read-only, where efis confirms one code. -->
-                                <field name="metanow_fiscal_software_code_pick" readonly="metanow_fiscal_software_code_fixed"/>
+                                <field name="metanow_fiscal_software_code_pick"/>
+                            </div>
+                            <!-- Filled in from efis, read-only, where efis confirms one code: shown as
+                                 text, never as a read-only pick list (walkthrough 14 Dec 2026, item 17). -->
+                            <div class="row mt8" invisible="not metanow_fiscal_software_code_fixed">
+                                <label for="metanow_fiscal_software_code_confirmed" class="col-lg-4 o_light_label"/>
+                                <field name="metanow_fiscal_software_code_confirmed" readonly="1"/>
                             </div>
                             <div class="row mt8">
                                 <label for="metanow_fiscal_device_code_pick" class="col-lg-4 o_light_label"/>
