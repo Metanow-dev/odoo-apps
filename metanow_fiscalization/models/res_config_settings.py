@@ -39,6 +39,13 @@ class ResConfigSettings(models.TransientModel):
     metanow_fiscal_registry_notice = fields.Text(compute="_compute_metanow_fiscal_registry_notice")
     # True when efis confirms exactly one software code: it is filled in from efis and not chosen.
     metanow_fiscal_software_code_fixed = fields.Boolean(compute="_compute_metanow_fiscal_software_code_fixed")
+    # Walkthrough 14 Dec 2026, item 17: that one code is shown as text, never as a read-only pick
+    # list. A pick list's options are read when the page loads, and pairing or "Check the
+    # configuration" fills the code in afterwards: Odoo's read-only selection then looked up a
+    # value missing from its options and failed (OwlError, "reading '1'").
+    metanow_fiscal_software_code_confirmed = fields.Char(
+        related="company_id.metanow_fiscal_software_code",
+        string="Kodi i programit, nga efis / Software code, from efis")
     metanow_fiscal_vat_status = fields.Selection(related="company_id.metanow_fiscal_vat_status", readonly=False)
     # Where documents reach the authority before they are printed (Kosovo).
     metanow_fiscal_receipts_first = fields.Boolean(related="company_id.metanow_fiscal_receipts_first")

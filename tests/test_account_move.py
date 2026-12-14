@@ -98,6 +98,10 @@ def environment():
     env.refs["metanow_fiscalization.ir_cron_metanow_fiscal_poll"] = fake_odoo.Trigger()
     # The person posting, with no operator code of their own unless a test gives one.
     env.user = ResUsers(env, id=2)
+    # Where a disconnect or a pairing to another business clears codes (item 23). Their search
+    # answers env.search_results, empty unless a test sets it.
+    env.models.setdefault("account.journal", fake_odoo.Model(env))
+    env.models.setdefault("res.users", ResUsers(env, id=1))
     return env
 
 
@@ -478,6 +482,8 @@ class PairingTests(unittest.TestCase):
             "metanow_fiscal_credential": "c-9",
             "metanow_fiscal_tenant": "shembull",
             "metanow_fiscal_channel": "odoo",
+            # Walkthrough 14 Dec 2026, item 16: pairing turns fiscalisation on.
+            "metanow_fiscal_enabled": True,
         })
         self.assertEqual(opener.requests[1]["url"], "https://efis.example.invalid/v1/profiles/AL")
         self.assertIsNotNone(record._metanow_fiscal_profile())

@@ -59,6 +59,11 @@ PAYMENT_REFUSALS = {
 # reverse. A superseded invoice was corrected before, and may be credited again.
 CORRECTABLE_STATES = (outcome.REGISTERED, outcome.SUPERSEDED)
 
+# Walkthrough 14 Dec 2026, items 21 and 22: what a print or the portal shows, by fiscal state.
+PRINTED_FISCAL_STATES = (outcome.REGISTERED, outcome.SUPERSEDED)
+PRINTED_INVALID_STATES = (outcome.REJECTED, outcome.REFUSED)
+REJECTED_ACTIVITY = "efis: fatura u refuzua / invoice rejected"
+
 BATCH = 50
 # DEV-2443: invoices restored from efis in one run of the restore job. A larger history is
 # restored over several runs, each one starting where the last stopped.
@@ -455,6 +460,77 @@ class AccountMove(models.Model):
                 + outcome.error_text(response))
         return response.body
 
+    # ------------------------------------------------------------------ walkthrough 14 Dec 2026
+
+    def _metanow_fiscal_printed_state(self):
+        """What a print or the customer portal may show of this invoice's fiscal values.
+
+        "fiscal": the authority registered it; every fiscal value is shown. "pending": sent, not
+        registered yet; only the notice that it waits for registration is shown, never a code.
+        "invalid": efis or the authority refused it; no fiscal value is shown, and it says it is
+        not a fiscal invoice. None: not an invoice this module fiscalises.
+        """
+        self.ensure_one()
+        state = self.metanow_fiscal_state
+        if not state or not self._metanow_fiscal_applies():
+            return None
+        if state in PRINTED_FISCAL_STATES:
+            return "fiscal"
+        if state in PRINTED_INVALID_STATES:
+            return "invalid"
+        return "pending"
+
+    def _metanow_fiscal_waiting_registration(self):
+        """True for an invoice efis's PDF prints with the waiting mark. A receipt (Kosovo) is
+        printed only once efis's print decision allows it, in its own layout, and gets no mark."""
+        self.ensure_one()
+        return self._metanow_fiscal_printed_state() == "pending" and not self._metanow_fiscal_receipts_first()
+
+    def _metanow_fiscal_payment_blocked(self):
+        """Why the customer may not pay this invoice online yet, or None (item 21): only an
+        invoice the authority registered is paid through the portal."""
+        self.ensure_one()
+        printed = self._metanow_fiscal_printed_state()
+        if printed == "pending":
+            return ("Kjo faturë pret regjistrimin fiskal dhe nuk paguhet ende online. "
+                    "/ This invoice is waiting for fiscal registration and cannot be paid online yet.")
+        if printed == "invalid":
+            return ("Kjo faturë nuk është faturë fiskale e vlefshme dhe nuk paguhet online. "
+                    "/ This invoice is not a valid fiscal invoice and cannot be paid online.")
+        return None
+
+    # account_payment's portal payment (Pay now). This module depends on Invoicing alone, so
+    # these only take effect where account_payment is installed; Odoo loads account_payment
+    # before this module (same depth, sorted by name), so super() is account_payment's.
+    def _has_to_be_paid(self):
+        payable = super()._has_to_be_paid()
+        return bool(payable) and not self._metanow_fiscal_payment_blocked()
+
+    def _get_online_payment_error(self):
+        error = super()._get_online_payment_error()
+        blocked = self._metanow_fiscal_payment_blocked()
+        return "\n".join(part for part in (error, blocked) if part)
+
+    def _metanow_fiscal_warn_rejected(self):
+        """A chatter note and a To-Do for the invoice's responsible person (item 22)."""
+        self.ensure_one()
+        reason = self.metanow_fiscal_error or ""
+        text = (f"{self.name}: autoriteti e refuzoi këtë faturë. Nuk është faturë fiskale e vlefshme; "
+                "korrigjojeni me një dokument korrigjues dhe njoftoni klientin. "
+                f"/ The authority rejected this invoice. It is not a valid fiscal invoice; correct it with "
+                f"a corrective document and tell the customer.")
+        if reason:
+            text += f"\n{reason}"
+        self.message_post(body=plaintext2html(text))
+        user = self.invoice_user_id or self.create_uid
+        if user:
+            try:
+                with self.env.cr.savepoint():
+                    self.activity_schedule(
+                        "mail.mail_activity_data_todo", user_id=user.id, summary=REJECTED_ACTIVITY, note=text)
+            except (UserError, ValueError) as error:
+                _logger.warning("no To-Do for rejected invoice %s: %s", self.id, error)
+
     # ------------------------------------------------------------------ write-back
 
     def _metanow_fiscal_current(self):
@@ -580,9 +656,15 @@ class AccountMove(models.Model):
         noting = bool(values) and values.get(outcome.STATE) == outcome.REGISTERED and not self.metanow_fiscal_noted
         if noting:
             values["metanow_fiscal_noted"] = True
+        # Walkthrough 14 Dec 2026, item 22: an invoice the authority refuses after it was sent
+        # (and perhaps printed or sent to the customer while it waited) is said to a person.
+        rejected = (bool(values) and values.get(outcome.STATE) == outcome.REJECTED
+                    and self.metanow_fiscal_state != outcome.REJECTED)
         self._metanow_fiscal_store(values)
         if noting:
             self._metanow_fiscal_post_note(REGISTERED_NOTE)
+        if rejected:
+            self._metanow_fiscal_warn_rejected()
         if values and (values.get(outcome.STATE) in outcome.POLLED
                        or outcome.einvoice_pending(self._metanow_fiscal_current())):
             self._metanow_fiscal_trigger("metanow_fiscalization.ir_cron_metanow_fiscal_poll")

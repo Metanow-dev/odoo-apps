@@ -136,8 +136,30 @@ def document_values(current, document, names=None):
     efis_state = str(document.get("state") or "")
     values[names.efis_state] = efis_state
     values[names.state] = odoo_state(efis_state)
-    values[names.error] = False
+    # Walkthrough 14 Dec 2026, item 20: a refused document says why on the record itself, so a
+    # person does not look it up in efis. Any other state has no error to show.
+    values[names.error] = (rejection_reason(document) or False) if values[names.state] == REJECTED else False
     return values
+
+
+def rejection_reason(document):
+    """Why the authority refused a document, as efis's read says it, or None.
+
+    DocumentDetailResponse.attempts: the latest attempt that carries the authority's message or
+    code. Without one, efis's own reason for holding the document (heldReason).
+    """
+    attempts = document.get("attempts") if isinstance(document, dict) else None
+    for attempt in reversed(attempts if isinstance(attempts, list) else []):
+        if not isinstance(attempt, dict):
+            continue
+        message = str(attempt.get("authorityMessage") or "").strip()
+        code = str(attempt.get("authorityCode") or "").strip()
+        if message and code:
+            return f"{message}\nKodi / Code: {code}"
+        if message or code:
+            return message or f"Kodi / Code: {code}"
+    held = str(document.get("heldReason") or "").strip() if isinstance(document, dict) else ""
+    return held or None
 
 
 def merge(current, answer, mapping, write_once):

@@ -178,10 +178,13 @@ class ResCompany(models.Model):
     def _compute_metanow_fiscal_receipts_first(self):
         mapping.set_receipts_first(self)
 
-    @api.constrains(*(name for name, _ in COMPANY_CODES))
-    def _check_metanow_fiscal_codes(self):
+    def _check_metanow_fiscal_codes(self, names=None):
         # Only a code efis has confirmed may be chosen. Before the company has read its registry
         # from efis there is nothing to check against; posting checks again (account_move).
+        # Walkthrough 14 Dec 2026, item 23: only the codes being written are checked (write and
+        # create call this, not @api.constrains, which would check all four on any one), so an
+        # old code nobody touched never blocks saving the others. Posting still refuses it.
+        checked = [(name, kind) for name, kind in COMPANY_CODES if names is None or name in names]
         for company in self:
             # Where documents reach the authority before they are printed (the profile's
             # sendBeforePrint), the authority identifies the branch, the point of sale and the
@@ -191,7 +194,7 @@ class ResCompany(models.Model):
             if profile is not None and profile.has_flag(SEND_BEFORE_PRINT):
                 wrong = [
                     f"{efis_registry.LABELS[kind]}: {company[name]}"
-                    for name, kind in COMPANY_CODES
+                    for name, kind in checked
                     if name in WHOLE_NUMBER_CODES and company[name] and not efis_kosovo.whole_number(company[name])
                 ]
                 if wrong:
@@ -203,7 +206,7 @@ class ResCompany(models.Model):
                 continue
             problems = [
                 f"{efis_registry.LABELS[kind]}: {company[name]}"
-                for name, kind in COMPANY_CODES
+                for name, kind in checked
                 if company[name] and not registry.confirms(kind, company[name])
             ]
             if problems:
@@ -242,18 +245,29 @@ class ResCompany(models.Model):
             raise UserError(
                 "Kodi i çiftimit nuk u pranua; kërkoni një kod të ri në efis. "
                 "/ The pairing code was not accepted; ask efis for a new one.")
+        previous = self.sudo().metanow_fiscal_tenant
+        # Walkthrough 14 Dec 2026, item 23: paired to another business, the codes and the
+        # registry of the one before are not this business's, so none of them is kept.
+        if previous and previous != body["tenantId"]:
+            self._metanow_fiscal_forget_codes()
+        # Item 16: pairing is the step that makes fiscalisation work, so it turns it on.
         self.sudo().write({
             "metanow_fiscal_credential": body["credential"],
             "metanow_fiscal_tenant": body["tenantId"],
             "metanow_fiscal_channel": body.get("channel") or False,
+            "metanow_fiscal_enabled": True,
         })
         self._metanow_fiscal_refresh_profile()
         # The codes are read too, so they can be chosen at once. Pairing has succeeded by now,
         # so a failed read does not undo it: "Check the configuration" reads them again.
         try:
-            self._metanow_fiscal_refresh_registry()
+            registry = self._metanow_fiscal_refresh_registry()
         except UserError as error:
             _logger.warning("efis registry not read after pairing company %s: %s", self.id, error)
+        else:
+            # Item 23: a stored code the business just paired with does not confirm is from an
+            # earlier pairing; it is cleared so it is chosen again, never left to block a save.
+            self._metanow_fiscal_forget_unconfirmed_codes(registry)
         # Kosovo: efis's SEF identifier, from the business profile. A failed read changes nothing.
         self._metanow_fiscal_refresh_sef_identifier()
         # DEV-2451: whether this platform builds e-invoices, before the first invoice is sent. A
@@ -448,6 +462,8 @@ class ResCompany(models.Model):
             raise UserError(
                 "efis nuk e shkëputi lidhjen; asgjë nuk ndryshoi. / efis did not disconnect; nothing changed. "
                 f"({response.status} {code or ''})".rstrip())
+        # Walkthrough 14 Dec 2026, item 23: the codes belong to the business disconnected from.
+        self._metanow_fiscal_forget_codes()
         company.write({
             "metanow_fiscal_credential": False,
             "metanow_fiscal_tenant": False,
@@ -459,6 +475,30 @@ class ResCompany(models.Model):
         })
         _logger.info("company %s disconnected itself from efis", self.id)
         return True
+
+    def _metanow_fiscal_forget_codes(self):
+        """Clear the codes of the business this company was paired with (item 23): the company's
+        four codes and its registry, the device codes of its journals and its people's operator
+        codes. The next pairing reads the new business's codes, to be chosen again."""
+        self.ensure_one()
+        company = self.sudo()
+        company.write(dict({name: False for name, _ in COMPANY_CODES}, metanow_fiscal_registry=False))
+        journals = self.env["account.journal"].sudo().search(
+            [("company_id", "=", self.id), ("metanow_fiscal_device_code", "!=", False)])
+        for journal in journals:
+            journal.write({"metanow_fiscal_device_code": False})
+        users = self.env["res.users"].sudo().with_company(self).search([("metanow_fiscal_operator_code", "!=", False)])
+        for user in users:
+            user.write({"metanow_fiscal_operator_code": False})
+
+    def _metanow_fiscal_forget_unconfirmed_codes(self, registry):
+        """Clear each of the company's codes that registry does not confirm (item 23)."""
+        self.ensure_one()
+        stale = {name: False for name, kind in COMPANY_CODES
+                 if self[name] and not registry.confirms(kind, self[name])}
+        if stale:
+            self.sudo().write(stale)
+        return sorted(stale)
 
     def _metanow_fiscal_einvoice_on(self):
         """Whether an invoice to a business goes out as an e-invoice: the person's setting, and
@@ -637,7 +677,24 @@ class ResCompany(models.Model):
             "einvoice": company._metanow_fiscal_einvoice_on(),
         }
 
+    @api.model_create_multi
+    def create(self, vals_list):
+        companies = super().create(vals_list)
+        for company, vals in zip(companies, vals_list):
+            company._metanow_fiscal_check_written_codes(vals)
+        return companies
+
     def write(self, vals):
+        result = self._metanow_fiscal_write(vals)
+        self._metanow_fiscal_check_written_codes(vals)
+        return result
+
+    def _metanow_fiscal_check_written_codes(self, vals):
+        written = [name for name, _ in COMPANY_CODES if vals.get(name)]
+        if written:
+            self._check_metanow_fiscal_codes(written)
+
+    def _metanow_fiscal_write(self, vals):
         # Turned on without a day: from today, so the business's whole history is not imported.
         if not (vals.get("metanow_fiscal_inbound_enabled") and not vals.get("metanow_fiscal_inbound_since")):
             return super().write(vals)
