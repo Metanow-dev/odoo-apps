@@ -17,7 +17,7 @@ talks to the tax authority. It needs an efis account and pairs with efis using a
 from the efis web app. Nothing is sent until an administrator turns fiscalisation on and pairs the
 company.
 """,
-    "version": "19.0.1.3.1",
+    "version": "19.0.1.3.2",
     "category": "Accounting/Localizations",
     "author": "Metanow",
     "website": "https://metanow.com",

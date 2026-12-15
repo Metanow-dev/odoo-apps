@@ -231,13 +231,29 @@ def build(invoice, config, profile):
     return body
 
 
-def _line(number, line, issuer_in_vat, rates, exemptions, sign=1):
+# Walkthrough 14 Dec 2026, item 19: the longest description of an invoice line the authority
+# accepts. efis passes the description on as the item's name, which the authority's schema (efis
+# spec/contract/2026-10-12/production/alimc-fiscalization-service.xsd, InvoiceItemType: a
+# String50SType, "String of up to 50 characters") caps at 50; efis itself does not check it, so a
+# longer one would be numbered and then rejected. It is refused here, before a number is spent,
+# never shortened: the description is fiscal data. Albania only: the Kosovo receipt builder
+# (kosovo.py) states no limit, as efis's Kosovo profile publishes none.
+LINE_DESCRIPTION_LIMIT = 50
+
+
+def _line(number, line, issuer_in_vat, rates, exemptions, sign=1, description_limit=LINE_DESCRIPTION_LIMIT):
     problems = []
     label = f"Rreshti {number} / Line {number}"
     description = _text(line.get("description"))
     unit = _text(line.get("unit"))
     if not description:
         problems.append(f"{label}: mungon përshkrimi. / the description is missing.")
+    elif description_limit and len(description) > description_limit:
+        problems.append(
+            f"{label}: përshkrimi \"{description[:description_limit]}...\" ka {len(description)} shkronja; "
+            f"autoriteti pranon deri në {description_limit}. Shkurtojeni te rreshti i faturës. "
+            f"/ the description has {len(description)} characters; the authority accepts at most "
+            f"{description_limit}. Shorten it on the invoice line.")
     if not unit:
         problems.append(f"{label}: mungon njësia. / the unit of measure is missing.")
 
